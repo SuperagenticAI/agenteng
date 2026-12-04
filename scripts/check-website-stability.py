@@ -63,6 +63,40 @@ with tempfile.TemporaryDirectory(prefix="agenteng-export-stability-") as directo
     rejected = export("bad.json", False)
     assert "unique, stable public id" in rejected.stderr
     assert not (root / "bad.json").exists()
+    # London 2027 curated override drift guards (scripts/curated/london-2027.json).
+    p.write_text(original)
+    l27 = root / "src/data/london-2027.ts"
+    l27_original = l27.read_text()
+    curated = json.loads((exporter.parent / "curated" / "london-2027.json").read_text())
+    stale = curated["expect_site"]["venue_name"]
+    assert f'name: "{stale}"' in l27_original, "London 2027 fixture no longer has the stale venue"
+    ok = export("l27-base.json")
+    london27 = next(e for e in ok["events"] if e["id"] == "agenteng-london-2027")
+    assert curated["venue"] == london27["venue"] and "Everyman" not in json.dumps(london27)
+    assert "Everyman" not in json.dumps([f for f in ok["faqs"] if f["event_id"] == london27["id"]])
+
+    def mutate(old_text, new_text):
+        assert old_text in l27_original, old_text
+        l27.write_text(l27_original.replace(old_text, new_text, 1))
+
+    mutate(f'name: "{stale}"', f'name: "{curated["venue_details"]["name"]}"')
+    caught_up = subprocess.run(
+        ["node", str(exporter), str(root), str(root / "l27-venue.json")],
+        capture_output=True,
+        text=True,
+    )
+    assert caught_up.returncode == 0 and "venue override is redundant" in caught_up.stdout
+    mutate(f'name: "{stale}"', 'name: "Somewhere Else"')
+    assert "London 2027 venue drift" in export("l27-bad-venue.json", False).stderr
+    mutate('date: "2027-02-17"', 'date: "2027-03-17"')
+    assert "London 2027 date drift" in export("l27-bad-date.json", False).stderr
+    mutate(
+        "export const london2027Speakers: London2027Speaker[] = [];",
+        "export const london2027Speakers: London2027Speaker[] = "
+        '[{ slug: "x", name: "Someone New", role: "Engineer", company: "Acme" }];',
+    )
+    assert "London 2027 speaker drift" in export("l27-bad-speaker.json", False).stderr
+    l27.write_text(l27_original)
     print(
-        "Full exporter stability check passed: running-order reversal retains session/source IDs; duplicate IDs fail before writing."
+        "Full exporter stability check passed: running-order reversal retains session/source IDs; duplicate IDs fail before writing; the London 2027 curated override fails on venue, date and speaker drift and notes when the site catches up."
     )

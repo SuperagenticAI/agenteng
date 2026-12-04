@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-570b6be2da7a",
-  "published_at": "2026-11-24T13:35:38.495Z",
-  "source_commit": "2e0393961640b6b05e99973e7af072983ff7b0fd",
-  "source_hash": "570b6be2da7a147c2486611d079b24e85a1a14c932e071155e82d673648f5435",
+  "version": "website-0f42107366c6",
+  "published_at": "2026-12-04T10:03:01.092Z",
+  "source_commit": "ec2b37ed500af4f63f669cc396b048f4d8e19916",
+  "source_hash": "0f42107366c621f887426fd40680ac9f519c6a25a7488a9596b723e4764fe7ff",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -229,16 +229,29 @@
       "timezone": "Europe/London",
       "date": "2027-02-17",
       "date_precision": "day",
-      "venue": "Everyman Canary Wharf, Crossrail Place, Level Minus Two, London E14 5AR",
-      "venue_tour_url": "https://my.matterport.com/show/?m=WL1mZonGN11",
+      "venue": "Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL",
+      "venue_details": {
+        "name": "Crowne Plaza London Docklands",
+        "address": "Royal Victoria Dock, Western Gateway, London E16 1AL",
+        "latitude": 51.50847,
+        "longitude": 0.0199,
+        "travel": [
+          "Next to Royal Victoria DLR.",
+          "A few minutes' walk to Custom House (Elizabeth line).",
+          "About 5 minutes' walk from ExCeL London."
+        ]
+      },
       "page_url": "https://agentengineering.world/london-2027",
       "track": "single",
-      "start": "2027-02-17T08:30:00+00:00",
-      "end": "2027-02-17T16:15:00+00:00",
+      "start": "2027-02-17T09:00:00+00:00",
+      "end": "2027-02-17T17:00:00+00:00",
       "speaker_submission_status": "invited_only",
       "tagline": "One day. One track. The engineering behind AI agents.",
+      "format_note": "One day, single track, about 100 attendees.",
+      "programme_note": "Tentative programme: 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon.",
+      "talks_announced": false,
       "registration_status": "coming_soon",
-      "registration_note": "Early registration opening soon. Limited spaces. Speakers announcing soon.",
+      "registration_note": "Registration opening soon.",
       "source_ids": [
         "agenteng-london-2027"
       ]
@@ -731,11 +744,13 @@
         "linkedin": "https://www.linkedin.com/in/petruzalek/"
       },
       "event_ids": [
-        "london-mongodb-2026"
+        "london-mongodb-2026",
+        "agenteng-london-2027"
       ],
       "talk_title": "AI Agents from Scratch with Google ADK",
       "source_ids": [
-        "london-mongodb-2026-daniela-petruzalek"
+        "london-mongodb-2026-daniela-petruzalek",
+        "london2027-speaker-daniela-petruzalek"
       ]
     },
     {
@@ -865,6 +880,42 @@
       "talk_title": "Fresh Context for Coding Agents",
       "source_ids": [
         "sf-harness-engineering-2026-linghua-jin"
+      ]
+    },
+    {
+      "id": "sultan-al-awar",
+      "name": "Sultan Al Awar",
+      "role": "Solutions Architect",
+      "company": "Databricks",
+      "event_ids": [
+        "agenteng-london-2027"
+      ],
+      "source_ids": [
+        "london2027-speaker-sultan-al-awar"
+      ]
+    },
+    {
+      "id": "nikolai-chisler",
+      "name": "Nikolai Chisler",
+      "role": "",
+      "company": "JetBrains",
+      "event_ids": [
+        "agenteng-london-2027"
+      ],
+      "source_ids": [
+        "london2027-speaker-nikolai-chisler"
+      ]
+    },
+    {
+      "id": "xiaowei-zhu",
+      "name": "Xiaowei Zhu",
+      "role": "International Business Development Leader",
+      "company": "AWS",
+      "event_ids": [
+        "agenteng-london-2027"
+      ],
+      "source_ids": [
+        "london2027-speaker-xiaowei-zhu"
       ]
     }
   ],
@@ -1528,7 +1579,7 @@
     {
       "id": "london2027-faq-0",
       "question": "When is Agent Engineering London 2027?",
-      "answer": "Wednesday, 17 February 2027.",
+      "answer": "Wednesday, 17 February 2027. This is the Builders Edition.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-0"
@@ -1536,8 +1587,8 @@
     },
     {
       "id": "london2027-faq-1",
-      "question": "Where is the conference taking place?",
-      "answer": "Everyman Canary Wharf, Crossrail Place, Level Minus Two, London E14 5AR, United Kingdom.",
+      "question": "Where is Agent Engineering London 2027?",
+      "answer": "Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-1"
@@ -1545,8 +1596,8 @@
     },
     {
       "id": "london2027-faq-2",
-      "question": "What makes Agent Engineering London 2027 different from other AI conferences in London?",
-      "answer": "Agent Engineering London 2027 (Builders Edition) is a single-track, engineering-first conference dedicated exclusively to the systems behind production AI agents: runtimes, harnesses, context, memory, evaluation, inference, protocols (MCP, A2A, ACP) and coding agents. Speaking slots are never sold, sponsors do not shape the technical agenda, and the conference ships its own open-source CLI, MCP server and A2A 1.0 agent.",
+      "question": "How do I get to the Agent Engineering London 2027 venue?",
+      "answer": "The venue is next to Royal Victoria DLR. It is a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-2"
@@ -1554,8 +1605,8 @@
     },
     {
       "id": "london2027-faq-3",
-      "question": "Is this a full-day, single-track conference?",
-      "answer": "Yes. Builders Edition is planned as a one-day, in-person, single-track technical conference with limited spaces, around 8 main talks and 2 lightning talks.",
+      "question": "What is the format of Agent Engineering London 2027?",
+      "answer": "One day, single track, about 100 attendees.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-3"
@@ -1563,8 +1614,8 @@
     },
     {
       "id": "london2027-faq-4",
-      "question": "How can developers and AI agents query London 2027 via MCP, A2A, ACP or CLI?",
-      "answer": "Install the open-source agenteng tool (curl -fsSL https://agentengineering.world/install.sh | sh), connect over hosted Streamable HTTP MCP at https://a2a.agentengineering.world/mcp/, discover the live A2A 1.0 agent card at https://a2a.agentengineering.world/.well-known/agent-card.json, or read the machine-readable summary at https://agentengineering.world/llms.txt.",
+      "question": "What is the programme for Agent Engineering London 2027?",
+      "answer": "The programme is tentative: 09:00 to 17:00 of 20-minute talks. Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-4"
@@ -1572,8 +1623,8 @@
     },
     {
       "id": "london2027-faq-5",
-      "question": "Who should attend?",
-      "answer": "AI engineers, agent builders, software engineers, infrastructure engineers, research engineers, developer tooling engineers, Staff and Principal engineers, and technical founders building production AI agents.",
+      "question": "Who is speaking at Agent Engineering London 2027?",
+      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-5"
@@ -1581,8 +1632,8 @@
     },
     {
       "id": "london2027-faq-6",
-      "question": "When will speakers be announced?",
-      "answer": "Speakers are announcing soon. The programme is currently being curated around practical production engineering depth and real-world implementations.",
+      "question": "When does registration open for Agent Engineering London 2027?",
+      "answer": "Registration is opening soon. Details will be published at https://agentengineering.world/london-2027.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-6"
@@ -1590,8 +1641,8 @@
     },
     {
       "id": "london2027-faq-7",
-      "question": "How can I recommend a speaker or express interest in speaking?",
-      "answer": "Speakers are curated directly by the programme team for technical depth rather than job title, and speaking slots are never sold. Engineers building production agent systems can reach out or recommend a practitioner via events@agentengineering.world.",
+      "question": "Will there be food and refreshments at Agent Engineering London 2027?",
+      "answer": "Lunch and refreshments are planned. Final catering details will be shared before the event.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-7"
@@ -1599,38 +1650,11 @@
     },
     {
       "id": "london2027-faq-8",
-      "question": "When will early registration open?",
-      "answer": "Early registration is opening soon. Ticket details and registration links will be published on this page as soon as early registration opens.",
+      "question": "Is Agent Engineering London 2027 the same as London 2026?",
+      "answer": "No. Builders Edition is the second London edition, on Wednesday 17 February 2027, at a different venue from London 2026. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-8"
-      ]
-    },
-    {
-      "id": "london2027-faq-9",
-      "question": "Will there be food and refreshments?",
-      "answer": "Lunch and refreshments are planned. Final catering details will be shared before the event.",
-      "event_id": "agenteng-london-2027",
-      "source_ids": [
-        "london2027-faq-9"
-      ]
-    },
-    {
-      "id": "london2027-faq-10",
-      "question": "Can companies sponsor or support Agent Engineering London 2027?",
-      "answer": "Yes. Agent labs, model and inference providers, developer toolmakers, database and memory platforms, and cloud infrastructure teams interested in supporting Builders Edition can contact events@agentengineering.world. Supporting partners help make the event accessible to engineers and do not influence the technical programme.",
-      "event_id": "agenteng-london-2027",
-      "source_ids": [
-        "london2027-faq-10"
-      ]
-    },
-    {
-      "id": "london2027-faq-11",
-      "question": "Is this the same as London 2026?",
-      "answer": "No. Builders Edition is the second London edition on Wednesday 17 February 2027. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026",
-      "event_id": "agenteng-london-2027",
-      "source_ids": [
-        "london2027-faq-11"
       ]
     },
     {
@@ -4089,91 +4113,98 @@
     {
       "id": "agenteng-london-2027",
       "url": "https://agentengineering.world/london-2027",
-      "text": "Agent Engineering London 2027: Builders Edition. Wednesday, 17 February 2027. Everyman Canary Wharf, Crossrail Place, Level Minus Two, London E14 5AR. One-day, single-track technical conference with limited spaces. One day. One track. The engineering behind AI agents. Speakers announcing soon; early registration opening soon.",
+      "text": "Agent Engineering London 2027: Builders Edition. Wednesday, 17 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London. One day, single track, about 100 attendees. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration opening soon.",
       "event_id": "agenteng-london-2027",
       "kind": "event"
     },
     {
+      "id": "london2027-speaker-daniela-petruzalek",
+      "url": "https://agentengineering.world/london-2027",
+      "text": "Daniela Petruzalek, Senior Developer Relations Engineer, Google. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
+      "event_id": "agenteng-london-2027",
+      "kind": "speaker"
+    },
+    {
+      "id": "london2027-speaker-sultan-al-awar",
+      "url": "https://agentengineering.world/london-2027",
+      "text": "Sultan Al Awar, Solutions Architect, Databricks. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
+      "event_id": "agenteng-london-2027",
+      "kind": "speaker"
+    },
+    {
+      "id": "london2027-speaker-nikolai-chisler",
+      "url": "https://agentengineering.world/london-2027",
+      "text": "Nikolai Chisler, JetBrains. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
+      "event_id": "agenteng-london-2027",
+      "kind": "speaker"
+    },
+    {
+      "id": "london2027-speaker-xiaowei-zhu",
+      "url": "https://agentengineering.world/london-2027",
+      "text": "Xiaowei Zhu, International Business Development Leader, AWS. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
+      "event_id": "agenteng-london-2027",
+      "kind": "speaker"
+    },
+    {
       "id": "london2027-faq-0",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "When is Agent Engineering London 2027?\nWednesday, 17 February 2027.",
+      "text": "When is Agent Engineering London 2027?\nWednesday, 17 February 2027. This is the Builders Edition.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-1",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Where is the conference taking place?\nEveryman Canary Wharf, Crossrail Place, Level Minus Two, London E14 5AR, United Kingdom.",
+      "text": "Where is Agent Engineering London 2027?\nCrowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-2",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "What makes Agent Engineering London 2027 different from other AI conferences in London?\nAgent Engineering London 2027 (Builders Edition) is a single-track, engineering-first conference dedicated exclusively to the systems behind production AI agents: runtimes, harnesses, context, memory, evaluation, inference, protocols (MCP, A2A, ACP) and coding agents. Speaking slots are never sold, sponsors do not shape the technical agenda, and the conference ships its own open-source CLI, MCP server and A2A 1.0 agent.",
+      "text": "How do I get to the Agent Engineering London 2027 venue?\nThe venue is next to Royal Victoria DLR. It is a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-3",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Is this a full-day, single-track conference?\nYes. Builders Edition is planned as a one-day, in-person, single-track technical conference with limited spaces, around 8 main talks and 2 lightning talks.",
+      "text": "What is the format of Agent Engineering London 2027?\nOne day, single track, about 100 attendees.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-4",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "How can developers and AI agents query London 2027 via MCP, A2A, ACP or CLI?\nInstall the open-source agenteng tool (curl -fsSL https://agentengineering.world/install.sh | sh), connect over hosted Streamable HTTP MCP at https://a2a.agentengineering.world/mcp/, discover the live A2A 1.0 agent card at https://a2a.agentengineering.world/.well-known/agent-card.json, or read the machine-readable summary at https://agentengineering.world/llms.txt.",
+      "text": "What is the programme for Agent Engineering London 2027?\nThe programme is tentative: 09:00 to 17:00 of 20-minute talks. Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-5",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Who should attend?\nAI engineers, agent builders, software engineers, infrastructure engineers, research engineers, developer tooling engineers, Staff and Principal engineers, and technical founders building production AI agents.",
+      "text": "Who is speaking at Agent Engineering London 2027?\nConfirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-6",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "When will speakers be announced?\nSpeakers are announcing soon. The programme is currently being curated around practical production engineering depth and real-world implementations.",
+      "text": "When does registration open for Agent Engineering London 2027?\nRegistration is opening soon. Details will be published at https://agentengineering.world/london-2027.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-7",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "How can I recommend a speaker or express interest in speaking?\nSpeakers are curated directly by the programme team for technical depth rather than job title, and speaking slots are never sold. Engineers building production agent systems can reach out or recommend a practitioner via events@agentengineering.world.",
+      "text": "Will there be food and refreshments at Agent Engineering London 2027?\nLunch and refreshments are planned. Final catering details will be shared before the event.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-8",
       "url": "https://agentengineering.world/london-2027#faq",
-      "text": "When will early registration open?\nEarly registration is opening soon. Ticket details and registration links will be published on this page as soon as early registration opens.",
-      "event_id": "agenteng-london-2027",
-      "kind": "faq"
-    },
-    {
-      "id": "london2027-faq-9",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Will there be food and refreshments?\nLunch and refreshments are planned. Final catering details will be shared before the event.",
-      "event_id": "agenteng-london-2027",
-      "kind": "faq"
-    },
-    {
-      "id": "london2027-faq-10",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Can companies sponsor or support Agent Engineering London 2027?\nYes. Agent labs, model and inference providers, developer toolmakers, database and memory platforms, and cloud infrastructure teams interested in supporting Builders Edition can contact events@agentengineering.world. Supporting partners help make the event accessible to engineers and do not influence the technical programme.",
-      "event_id": "agenteng-london-2027",
-      "kind": "faq"
-    },
-    {
-      "id": "london2027-faq-11",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Is this the same as London 2026?\nNo. Builders Edition is the second London edition on Wednesday 17 February 2027. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026",
+      "text": "Is Agent Engineering London 2027 the same as London 2026?\nNo. Builders Edition is the second London edition, on Wednesday 17 February 2027, at a different venue from London 2026. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },

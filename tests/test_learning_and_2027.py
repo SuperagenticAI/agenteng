@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 
 import pytest
 from click.testing import CliRunner
@@ -27,17 +26,16 @@ def test_london_2027_and_sf_2027_in_catalogue_and_cli():
     london27 = service.events["agenteng-london-2027"]
     assert london27.date == "2027-02-17"
     assert london27.city == "London"
-    assert "Everyman Canary Wharf" in london27.venue
+    assert "Crowne Plaza London Docklands" in london27.venue
+    assert "Everyman" not in london27.venue
     assert london27.registration_status == "coming_soon"
     assert london27.offers == []
     assert london27.registration_url is None
     assert str(london27.page_url) == f"{SITE}/london-2027"
-    # Verify "limited spaces" and zero "100" capacity wording or ticket prices
+    # Curated facts: about 100 attendees, no talk counts, no prices.
     london27_json = json.dumps(service.event_data(london27))
-    assert "limited spaces" in london27_json.casefold()
-    assert not re.search(
-        r"(?:~|around\s+)?100\s+(?:engineers|attendees|builders)", london27_json, re.I
-    )
+    assert "about 100 attendees" in london27_json
+    assert "limited spaces" not in london27_json.casefold()
     assert "\u2014" not in london27_json
 
     sf27 = service.events["agenteng-sf-2027"]

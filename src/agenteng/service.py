@@ -72,6 +72,27 @@ def long_date(iso: str) -> str:
     return f"{day.day} {day.strftime('%B')} {day.year}"
 
 
+def weekday_date(iso: str) -> str:
+    """2027-02-17 -> Wednesday 17 February 2027."""
+    return f"{date.fromisoformat(iso):%A} {long_date(iso)}"
+
+
+ANNOUNCING_SOON = "announcing soon"
+VENUE_INTENT = re.compile(
+    r"\b(?:where|venue|address|location|located|directions?|travel|transport|dlr|station|hotel"
+    r"|map|held|hosted|postcode|coordinates|geo|nearest)\b|\bget(?:ting)? (?:to|there)\b",
+    re.I,
+)
+DATE_INTENT = re.compile(r"\b(?:when|date|dates|day|weekday)\b", re.I)
+SPEAKER_INTENT = re.compile(r"\b(?:who|speakers?|speaking|line-?up|presenters?|presenting)\b", re.I)
+AGENDA_INTENT = re.compile(
+    r"\b(?:agenda|schedule|programme|program|talks?|topics?|titles?|sessions?|timetable)\b",
+    re.I,
+)
+REGISTRATION_INTENT = re.compile(
+    r"\b(?:tickets?|register|registration|price|prices|cost|sign ?up|apply)\b", re.I
+)
+CONFERENCE_ID_PREFIX = "agenteng-"
 A2A_TALKS_QUESTION = re.compile(r"\bagent[- ]to[- ]agent\b|\ba2a\b", re.I)
 A2A_TALKS_WORDS = re.compile(r"\b(?:talks?|videos?|series|conversations?|clips?)\b", re.I)
 
@@ -227,6 +248,10 @@ class Service:
         data = {**event.model_dump(mode="json"), "state": self.state(event)}
         if data["state"] == "past" and event.registration_status == "fully_booked":
             data["registration_note"] = PAST_FULLY_BOOKED
+        if data["state"] in {"past", "cancelled"}:
+            # Past ticket windows stay on the tickets operation, not in event lists
+            # or next/upcoming answers.
+            data["offers"] = []
         titles = {
             s.speaker_id: s.title
             for s in self.catalogue.sessions
@@ -238,7 +263,11 @@ class Service:
                 "name": sp.name,
                 "role": sp.role,
                 "company": sp.company,
-                "talk_title": titles.get(sp.id) or sp.talk_title,
+                **(
+                    {"talk_title": None, "talk_status": ANNOUNCING_SOON}
+                    if not event.talks_announced
+                    else {"talk_title": titles.get(sp.id) or sp.talk_title}
+                ),
             }
             for sp in self.catalogue.speakers
             if event.id in sp.event_ids
@@ -411,6 +440,14 @@ class Service:
         talk (one item) looks in both, so any gallery slug, session ID or speaker ID works.
         """
         mode = request.operation
+        pending = self.events.get(request.event_id or "")
+        if pending and not pending.talks_announced and mode in {"talks", "gallery"}:
+            return self.result(
+                f"{pending.title}: talk topics and titles {ANNOUNCING_SOON}."
+                + (f" Details: {pending.page_url}" if pending.page_url else ""),
+                [],
+                pending.source_ids,
+            )
         gallery_mode = mode == "gallery"
         city = (request.city or "").casefold()
         online = city == "online"
@@ -594,6 +631,126 @@ class Service:
         if not city and re.search(r"\bsf\b", plain):
             city = "San Francisco"
         return city
+
+    def conferences(self, city: str | None = None) -> list[Event]:
+        """Flagship AgentEng editions (not meetups), optionally for one city."""
+        return [
+            e
+            for e in self.catalogue.events
+            if e.id.startswith(CONFERENCE_ID_PREFIX)
+            and (not city or e.city.casefold() == city.casefold())
+        ]
+
+    def ahead_conferences(self, city: str | None = None) -> list[Event]:
+        return sorted(
+            (e for e in self.conferences(city) if self.state(e) in {"upcoming", "ongoing"}),
+            key=lambda e: (e.date, e.id),
+        )
+
+    def unannounced(self, ids) -> bool:
+        """True when every event in scope has not published talk topics or titles."""
+        known = [self.events[i] for i in ids if i in self.events]
+        return bool(known) and all(not e.talks_announced for e in known)
+
+    def speaker_row(self, speaker: Speaker, mask: bool) -> dict:
+        row = speaker.model_dump(mode="json")
+        if mask:
+            row.update(talk_title=None, abstract=None, talk_status=ANNOUNCING_SOON)
+        return row
+
+    def event_brief(self, event: Event) -> str:
+        """One line: title, date and venue."""
+        return f"{event.title}, {long_date(event.date)}, {event.venue}"
+
+    def upcoming_first(self, result: Result) -> Result:
+        """Events answers lead with what is next; past events follow in date order."""
+        rows = result.data
+        if not (isinstance(rows, list) and rows and all(isinstance(r, dict) for r in rows)):
+            return result
+        ordered = sorted(rows, key=lambda r: r.get("state") not in {"upcoming", "ongoing"})
+        if ordered[0].get("state") not in {"upcoming", "ongoing"}:
+            return result
+        first = self.events.get(ordered[0].get("id"))
+        answer = result.answer
+        if first and not answer.startswith("Next:"):
+            answer = f"{answer} Next: {self.event_brief(first)}."
+        return result.model_copy(update={"data": ordered, "answer": answer})
+
+    def event_summary(self, event: Event) -> str:
+        """Plain answer for an upcoming edition: date, venue, format, programme, speakers."""
+        parts = [f"{event.title} is on {weekday_date(event.date)} at {event.venue}."]
+        for note in (event.format_note, event.programme_note):
+            if note:
+                parts.append(note)
+        lineup = [s for s in self.catalogue.speakers if event.id in s.event_ids]
+        if lineup:
+            parts.append(
+                "Confirmed speakers: "
+                + ", ".join(f"{s.name} ({s.company})" if s.company else s.name for s in lineup)
+                + "."
+            )
+        if event.registration_note:
+            parts.append(event.registration_note.rstrip(".") + ".")
+        if event.page_url:
+            parts.append(f"Details: {event.page_url}")
+        return " ".join(parts)
+
+    def edition_event(self, plain: str) -> Event | None:
+        """The flagship edition a question names by city and year ('London 2027')."""
+        years = set(re.findall(r"\b(20\d\d)\b", plain))
+        if not years:
+            return None
+        sf = bool(re.search(r"\bsf\b|san francisco", plain))
+        london = "london" in plain
+        city = "London" if london and not sf else "San Francisco" if sf and not london else None
+        if not city:
+            return None
+        return next(
+            (
+                e
+                for e in sorted(self.conferences(city), key=lambda e: e.date)
+                if e.date[:4] in years
+            ),
+            None,
+        )
+
+    def edition_answer(self, request: Request, plain: str) -> Result | None:
+        """Questions that name an edition: London 2027 facts, and London 2026 venue and date."""
+        event = self.edition_event(plain)
+        if event is None:
+            return None
+        state = self.state(event)
+        venue = bool(VENUE_INTENT.search(plain))
+        when = bool(DATE_INTENT.search(plain))
+        if state == "past":
+            guide = self.catalogue.guide
+            if not (venue or when) or not guide or guide.event_id != event.id:
+                return None
+            text = f"{event.title} took place on {long_date(event.date)} at {event.venue}."
+            if venue and guide.venue:
+                text += f" {guide.venue.getting_there}"
+            return self.result(
+                text,
+                {
+                    "event_id": event.id,
+                    "state": "past",
+                    "venue": event.venue,
+                    "getting_there": guide.venue.getting_there if guide.venue else None,
+                },
+                guide.venue.source_ids if guide.venue else event.source_ids,
+            )
+        if state not in {"upcoming", "ongoing"}:
+            return None
+        scope = request.model_copy(update={"event_id": event.id, "city": None, "query": ""})
+        if SPEAKER_INTENT.search(plain) and not venue:
+            return self.lookup(scope.model_copy(update={"operation": "speakers"}))
+        if AGENDA_INTENT.search(plain) and not venue:
+            return self.lookup(scope.model_copy(update={"operation": "agenda"}))
+        if REGISTRATION_INTENT.search(plain):
+            return self.lookup(scope.model_copy(update={"operation": "tickets"}))
+        if venue and not when:
+            return self.lookup(scope.model_copy(update={"operation": "venue"}))
+        return self.lookup(scope.model_copy(update={"operation": "event"}))
 
     def past_conference(self) -> Event | None:
         """The guide event once it is over, while no other day-guide conference is upcoming."""
@@ -877,6 +1034,7 @@ class Service:
             from .discovery import coming_label, discovery, featured_events
 
             answer = "Agent Engineering HQ runs AgentEng conferences and technical events in London and San Francisco."
+            nxt = self.catalogue.site_links.next_event if self.catalogue.site_links else None
             if request.city:
                 ahead = [
                     e
@@ -885,12 +1043,16 @@ class Service:
                     and self.state(e) in {"upcoming", "ongoing"}
                 ]
                 if ahead:
-                    answer += (
-                        f" Next in {ahead[0].city}: {ahead[0].title}, {long_date(ahead[0].date)}."
-                    )
-                nxt = self.catalogue.site_links.next_event if self.catalogue.site_links else None
+                    answer += f" Next in {ahead[0].city}: {self.event_brief(ahead[0])}."
                 if nxt and request.city.casefold() in nxt.name.casefold():
                     answer += f" {nxt.name} is {coming_label(nxt)}: {nxt.url}"
+            else:
+                ahead = sorted(
+                    (e for e in featured_events(self) if self.state(e) in {"upcoming", "ongoing"}),
+                    key=lambda e: (e.date, e.id),
+                )
+                if ahead:
+                    answer += f" Next: {self.event_brief(ahead[0])}."
             return self.result(
                 answer,
                 discovery(self, request.city),
@@ -958,6 +1120,10 @@ class Service:
                 )
                 if faq:
                     return self.result(faq.answer, faq.model_dump(mode="json"), faq.source_ids)
+
+            edition = self.edition_answer(request, request.query.casefold())
+            if edition is not None:
+                return edition
 
             if terms(request.query) & {"travel", "accommodation", "visa", "visas"}:
                 return focused_search(self, request.query, request.limit, allow_faq=True)
@@ -1137,11 +1303,45 @@ class Service:
                 operation = "speakers"
             elif query_terms & {"recording", "recordings", "videos"}:
                 operation = "recordings"
-            elif query_terms & {"when", "where", "date", "dates", "venue", "events", "conference"}:
+            elif query_terms & {
+                "when",
+                "where",
+                "date",
+                "dates",
+                "venue",
+                "events",
+                "conference",
+                "conferences",
+            }:
                 # 'when'/'where' are stop words in search but valid intent markers.
                 operation = "events"
             elif re.search(r"\b(when|where)\b", request.query.casefold()):
                 operation = "events"
+            if (
+                operation == "events"
+                and not request.event_id
+                and not default
+                and query_terms & {"conference", "conferences"}
+            ):
+                ahead = self.ahead_conferences(city)
+                held = sorted(
+                    (e for e in self.conferences(city) if e not in ahead),
+                    key=lambda e: (e.date, e.id),
+                    reverse=True,
+                )
+                ordered = [*ahead, *held][: request.limit]
+                if ordered:
+                    lead = ordered[0]
+                    answer = (
+                        f"Next: {self.event_brief(lead)}."
+                        if ahead
+                        else f"{lead.title} took place on {long_date(lead.date)} at {lead.venue}."
+                    )
+                    return self.result(
+                        answer,
+                        [self.event_data(e) for e in ordered],
+                        [i for e in ordered for i in e.source_ids],
+                    )
             if operation:
                 if operation in {"tickets", "agenda"} and not target:
                     return self.result(
@@ -1187,6 +1387,8 @@ class Service:
                             )
                         }
                     )
+                if operation == "events":
+                    return self.upcoming_first(self.lookup(routed))
                 return self.lookup(routed)
         events = self.matching_events(request)
         ids = {e.id for e in events}
@@ -1197,8 +1399,14 @@ class Service:
                 pool = held or rows
                 rows = [max(pool, key=lambda e: (e.date, e.id))]
             rows = rows[: request.limit]
+            answer = f"{len(rows)} published event(s)."
+            ahead = [e for e in rows if self.state(e) in {"upcoming", "ongoing"}]
+            if len(rows) == 1 and ahead and (ahead[0].venue_details or ahead[0].programme_note):
+                answer = self.event_summary(ahead[0])
+            elif request.upcoming and ahead:
+                answer = f"{len(rows)} upcoming event(s). Next: {self.event_brief(ahead[0])}."
             return self.result(
-                f"{len(rows)} published event(s).",
+                answer,
                 [self.event_data(e) for e in rows],
                 [s for e in rows for s in e.source_ids],
                 status="ok" if rows else "not_found",
@@ -1229,9 +1437,22 @@ class Service:
                     )
                 ]
             rows = rows[: request.limit]
+            mask = self.unannounced(ids)
+            answer = f"{len(rows)} published speaker(s)."
+            if mask and rows:
+                only = self.events[next(iter(ids))] if len(ids) == 1 else None
+                answer = (
+                    f"{len(rows)} confirmed speaker(s)"
+                    + (f" for {only.title}" if only else "")
+                    + ": "
+                    + ", ".join(
+                        f"{s.name} ({', '.join(p for p in (s.company, s.role) if p)})" for s in rows
+                    )
+                    + f". Talk topics and titles: {ANNOUNCING_SOON}."
+                )
             return self.result(
-                f"{len(rows)} published speaker(s).",
-                [s.model_dump(mode="json") for s in rows],
+                answer,
+                [self.speaker_row(s, mask) for s in rows],
                 [i for s in rows for i in s.source_ids],
                 status="ok" if rows else "not_found",
             )
@@ -1255,13 +1476,27 @@ class Service:
                 ),
                 None,
             )
-            data = speaker.model_dump(mode="json")
-            data["talk"] = talk
-            return self.result(
-                f"{speaker.name}: {speaker.talk_title or 'talk not announced'}.",
-                data,
-                speaker.source_ids,
-            )
+            mask = self.unannounced(ids)
+            data = self.speaker_row(speaker, mask)
+            data["talk"] = None if mask else talk
+            ahead = [
+                self.events[i]
+                for i in speaker.event_ids
+                if i in self.events
+                and not self.events[i].talks_announced
+                and self.state(self.events[i]) in {"upcoming", "ongoing"}
+            ]
+            if mask or (ahead and not speaker.talk_title):
+                answer = f"{speaker.name}: talk topic and title {ANNOUNCING_SOON}."
+            else:
+                answer = f"{speaker.name}: {speaker.talk_title or 'talk not announced'}."
+            if ahead and not mask:
+                answer += (
+                    f" Confirmed for {ahead[0].title}"
+                    + (f" (talk topic and title {ANNOUNCING_SOON})" if speaker.talk_title else "")
+                    + "."
+                )
+            return self.result(answer, data, speaker.source_ids)
         if request.operation in {"talks", "talk", "gallery"}:
             return self.talks_result(request, ids)
         if request.operation == "faq":
@@ -1317,13 +1552,19 @@ class Service:
                 if not past:
                     data["help"] = guide.help.model_dump(mode="json")
             data["state"] = self.state(event)
+            answer = f"Venue for {event.title}: {event.venue}."
+            if event.venue_details:
+                details = event.venue_details.model_dump(mode="json")
+                data["venue_details"] = details
+                data["latitude"] = details["latitude"]
+                data["longitude"] = details["longitude"]
+                data["getting_there"] = " ".join(details["travel"])
+                if event.format_note:
+                    data["format_note"] = event.format_note
+                answer = f"{event.title} is at {event.venue}. {data['getting_there']}"
             if accessibility:
                 source_ids.extend(accessibility.source_ids)
-            return self.result(
-                f"Venue for {event.title}: {event.venue}.",
-                data,
-                source_ids,
-            )
+            return self.result(answer, data, source_ids)
         if request.operation == "sponsors":
             sponsors = list(self.catalogue.sponsors)
             if request.city:
@@ -1472,6 +1713,19 @@ class Service:
                 ]
             rows = rows[: request.limit]
             artifact = None
+            lone = self.events.get(request.event_id or "")
+            if not rows and lone and lone.programme_note and not lone.talks_announced:
+                return self.result(
+                    f"{lone.title}: {lone.programme_note} Details: {lone.page_url}",
+                    {
+                        "event_id": lone.id,
+                        "state": self.state(lone),
+                        "programme_note": lone.programme_note,
+                        "talks_announced": False,
+                        "page_url": str(lone.page_url) if lone.page_url else None,
+                    },
+                    lone.source_ids,
+                )
             if request.format == "ics":
                 event = self.events[request.event_id]
                 timed = [s for s in rows if s.start and s.end]
@@ -1512,7 +1766,7 @@ class Service:
                 and self.state(event) not in {"past", "cancelled"}
             ]
             if event.registration_status == "coming_soon":
-                note = event.registration_note or "Early registration opening soon."
+                note = event.registration_note or "Registration opening soon."
                 page = str(event.page_url) if event.page_url else "https://agentengineering.world"
                 return self.result(
                     f"{event.title}: {note} Watch {page} for updates.",

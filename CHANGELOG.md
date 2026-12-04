@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- London 2027 facts now come from a curated override (`scripts/curated/london-2027.json`) layered on the site export, because the site still lists Everyman Canary Wharf. Agent Engineering London 2027, Builders Edition is Wednesday 17 February 2027 at Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990), next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London. It is one day, single track, about 100 attendees, with a tentative programme of 09:00 to 17:00 of 20-minute talks. Registration is opening soon at https://agentengineering.world/london-2027. Confirmed speakers: Daniela Petruzalek (Google), Sultan Al Awar (Databricks), Nikolai Chisler (JetBrains) and Xiaowei Zhu (AWS). Talk topics and titles are announcing soon. London 2026 stays at Everyman. San Francisco 2027 stays 29 June 2027, venue to be announced.
+- `agenteng events --next` and London AI agent / AI engineering conference questions, across the CLI, REST, MCP and A2A, now return London 2027 first. Venue, travel, speaker and date questions about London 2027 use the curated facts. The exporter and `scripts/check-website-stability.py` fail if the site drifts in a way the override does not expect, and note when the site has caught up so the override can be retired.
+- London 2027 output has no talk counts, prices, ticket tiers, offers, sponsors, other conference names, or wording such as best, largest or premier. Past London 2026 ticket offers are omitted from event lists and from next or upcoming answers.
+
 ## 0.0.30 - 2026-11-24
 
 - Catalogue re-exported with the 2027 conference editions (14 published events, 51 FAQs): **Agent Engineering London 2027: Builders Edition** (`agenteng-london-2027`, 17 February 2027, Everyman Canary Wharf, `coming_soon`, limited spaces, speakers announcing soon) and **Agent Engineering San Francisco 2027** (`agenteng-sf-2027`, 29 June 2027, `coming_soon`), plus `london-2027`, `london-2026`, `sf-2027` and `san-francisco-2027` aliases.
