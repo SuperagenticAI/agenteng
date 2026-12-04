@@ -26,15 +26,15 @@ PyPI release (override with `AGENTENG_VERSION` at install time). Update the chan
 and release-facing documentation. Check locally:
 
 ```sh
-uv run --frozen python scripts/check-release-metadata.py --tag v0.0.30
+uv run --frozen python scripts/check-release-metadata.py --tag v0.0.31
 ```
 
 Commit and push the workflow and version changes first. Then tag the intended
 commit and push that tag:
 
 ```sh
-git tag -a v0.0.30 -m 'AgentEng 0.0.30'
-git push origin v0.0.30
+git tag -a v0.0.31 -m 'AgentEng 0.0.31'
+git push origin v0.0.31
 ```
 
 The tag must exactly match `v` plus the package version. Canonical tags such as
