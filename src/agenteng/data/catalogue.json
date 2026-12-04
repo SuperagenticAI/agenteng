@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-31701caeabf5",
-  "published_at": "2026-12-04T21:45:53.639Z",
+  "version": "website-fec07f6ddb54",
+  "published_at": "2026-12-04T21:49:26.252Z",
   "source_commit": "ec2b37ed500af4f63f669cc396b048f4d8e19916",
-  "source_hash": "31701caeabf5401509e4fe142a6a925970bdd714404b696eedc7ce4ad8d3ede7",
+  "source_hash": "fec07f6ddb54071d8909ca270bf4d68090b07ee1bdc9d071c371aa9d273fa075",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -3072,6 +3072,13 @@
         "label": "Introduced at AWS re:Invent 2026 by Martin Beeby, Principal Developer Advocate at AWS",
         "href": "https://www.youtube.com/watch?v=4AiKCcx825g"
       }
+    },
+    {
+      "id": "verification",
+      "title": "Verification Engineering",
+      "short": "Verification",
+      "description": "Designing the evidence that an agent system does what it claims, before and after release: deterministic checks, held-out evaluations, reliability across repeated runs, safety and permission boundaries, cost and latency budgets, and a recorded human release decision.",
+      "principles": "Check deterministically what can be checked deterministically. Report a profile, not a single score. The party proposing a change does not grade it. Measure reliability across repeated runs. Record who decided and how to roll back."
     },
     {
       "id": "decision",

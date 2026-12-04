@@ -48,7 +48,7 @@ def test_complete_directory_and_pagination(service):
 
 def test_discipline_filters_aliases_and_source_status(service):
     disciplines = service.lookup(Request(operation="disciplines")).data
-    assert len(disciplines["items"]) == 15
+    assert len(disciplines["items"]) == 16
     listed = [row for row in disciplines["items"] if row["in_directory"]]
     assert len(listed) == 12
     assert all(row["tool_count"] > 0 for row in listed)

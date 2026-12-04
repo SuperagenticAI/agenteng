@@ -621,10 +621,10 @@ agenteng participate
 
 Explore offline learning resources, talks, tools and practices across the site disciplines.
 
-DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier or decision.
+DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier, verification or decision.
 
 ```text
-agenteng learn [OPTIONS] [[prompt|context|harness|eval|memory|inference|loop|agentic|code|protocol|graph|search|factory|decision]]
+agenteng learn [OPTIONS] [[prompt|context|harness|eval|memory|inference|loop|agentic|code|protocol|graph|search|factory|decision|verification]]
 ```
 
 | Option | Meaning | Default |
@@ -649,7 +649,7 @@ agenteng disciplines [OPTIONS]
 agenteng disciplines
 ```
 
-Lists all site disciplines from `disciplines.ts`, in site order, plus any documented curated override, with listed and total tool counts from the tool directory. Factory Engineering (`factory`), Frontier Engineering (`frontier`) and Decision Engineering (`decision`) have no tool listings yet: their `tool_count` is `null` and they carry `"note": "no tool listings yet"`. `tools --discipline frontier` (and factory or decision) returns that clean answer with status `ok`, not an error. When a discipline has `principles` or an `origin` credit (`label` and source link), both appear in the table, in JSON, and in the MCP and A2A answer text. Those fields are optional and are omitted when neither the site nor a curated override supplies them. Ask routing resolves `frontier` and `frontier engineering` to this discipline, so questions such as "what is frontier engineering" return its definition, principles and origin. `tools --discipline` accepts the twelve disciplines that have listings, plus factory, decision and frontier for the empty listing answer. Also runs as `agenteng themes --disciplines`, `agenteng --themes` and `agenteng --list-disciplines`.
+Lists all site disciplines from `disciplines.ts`, in site order, plus the documented curated overrides (Frontier and Verification Engineering, both before Decision), with listed and total tool counts from the tool directory. Factory Engineering (`factory`), Frontier Engineering (`frontier`), Verification Engineering (`verification`) and Decision Engineering (`decision`) have no tool listings yet: their `tool_count` is `null` and they carry `"note": "no tool listings yet"`. `tools --discipline frontier` (and factory, verification or decision) returns that clean answer with status `ok`, not an error; for verification it also points at `agenteng tools --discipline eval`. When a discipline has `principles` or an `origin` credit (`label` and source link), both appear in the table, in JSON, and in the MCP and A2A answer text. Those fields are optional and are omitted when neither the site nor a curated override supplies them. Ask routing resolves `frontier` and `frontier engineering` to this discipline, so questions such as "what is frontier engineering" return its definition, principles and origin. `tools --discipline` accepts the twelve disciplines that have listings, plus factory, decision, frontier and verification for the empty listing answer. Also runs as `agenteng themes --disciplines`, `agenteng --themes` and `agenteng --list-disciplines`.
 
 ### agenteng tools
 
@@ -661,7 +661,7 @@ agenteng tools [OPTIONS]
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--discipline` CHOICE | Only tools in this discipline. One of: `prompt`, `context`, `harness`, `eval`, `memory`, `inference`, `loop`, `agentic`, `code`, `protocol`, `graph`, `search`, `factory`, `decision`. |  |
+| `--discipline` CHOICE | Only tools in this discipline. One of: `prompt`, `context`, `harness`, `eval`, `memory`, `inference`, `loop`, `agentic`, `code`, `protocol`, `graph`, `search`, `factory`, `decision`, `verification`. |  |
 | `--kind` CHOICE | Only tools of this kind. One of: `agent`, `framework`, `cli`, `ide`, `extension`, `sandbox`, `connector`, `protocol`, `registry`, `model`, `runtime`, `hosting`, `database`, `search`, `evaluation`, `observability`, `security`, `browser`, `app`, `embedding`, `documentation`. |  |
 | `--category` TEXT | Exact source category; use agenteng --json disciplines to find categories. |  |
 | `--search` TEXT | Match names, aliases, IDs and category tags. |  |
@@ -686,6 +686,88 @@ agenteng tool [OPTIONS] TOOL_ID
 ```sh
 agenteng tool langgraph
 ```
+
+## Verification Engineering
+
+Vendor-neutral, offline guidance for showing that an agent system does what it claims. Design notes: [VERIFY.md](VERIFY.md). Every command except `verify a2a` is static and deterministic; floors and budgets are yours to set from evidence, and no benchmark figures are published.
+
+### agenteng verify
+
+Verification Engineering: readiness checklist, release gates, plans and agent card checks.
+
+With no subcommand, prints what Verification Engineering is, its principles, the verify commands and the public references used.
+
+```text
+agenteng verify [OPTIONS] COMMAND [ARGS]...
+```
+
+```sh
+agenteng verify
+```
+
+### agenteng verify checklist
+
+Production-readiness checklist for an agent system, by area.
+
+Twenty checks across scope, evaluation, deterministic checks, reliability, safety and permissions, answers, cost and latency, observability, judging, interoperability and release. Each row says what evidence to keep and whether an unmet check should block a release.
+
+```text
+agenteng verify checklist [OPTIONS]
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--area` TEXT | Only one area, for example safety, reliability or release. |  |
+
+```sh
+agenteng verify checklist
+agenteng verify checklist --area safety
+```
+
+### agenteng verify gates
+
+Release gates: which checks block a release and which only advise.
+
+Deterministic gates (regression on a sealed held-out split, reliability across repeated runs, hard policy rules, injection and tool-abuse cases, output contract, tests preserved, cost and latency per successful task) can block. Model-judge scores are advisory. A named human signs off with a rollback target.
+
+```text
+agenteng verify gates [OPTIONS]
+```
+
+```sh
+agenteng verify gates
+```
+
+### agenteng verify plan
+
+A verification plan template for one agent goal.
+
+GOAL is plain text (up to 300 characters). The plan always has eight sections; keywords add focused checks for coding, customer-facing, retrieval and multi-agent systems. The same goal always gives the same plan.
+
+```text
+agenteng verify plan [OPTIONS] GOAL...
+```
+
+```sh
+agenteng verify plan "a coding agent that fixes failing tests"
+```
+
+### agenteng verify a2a
+
+Read-only check of an A2A agent card from an HTTPS URL or a local JSON file.
+
+A bare origin such as `https://agent.example` checks `/.well-known/agent-card.json`. One GET, no credentials or cookies, no redirects, 10 second timeout, 256 KiB cap. Plain HTTP is allowed only for localhost. Nothing is stored or logged. Checks: JSON object, required A2A 1.0 fields, `supportedInterfaces`, HTTPS interface URLs, complete and unique skills, input and output modes, provider, and declared security schemes. Prints the card's `sha256` digest and skill ids. Exits 1 when any check fails. Runs only in the local CLI: it refuses `--remote`, and `{"operation":"verify","section":"a2a"}` over REST, MCP or A2A returns `unavailable` because the hosted service makes no outbound requests.
+
+```text
+agenteng verify a2a [OPTIONS] TARGET
+```
+
+```sh
+agenteng verify a2a https://a2a.agentengineering.world
+agenteng verify a2a ./agent-card.json
+```
+
+Over REST `/v1/query`, MCP and A2A: `{"operation":"verify"}`, `{"operation":"verify","section":"checklist","topic":"safety"}`, `{"operation":"verify","section":"gates"}` and `{"operation":"verify","section":"plan","query":"a support agent"}`.
 
 ## Connect agents and run servers
 

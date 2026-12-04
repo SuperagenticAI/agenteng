@@ -687,6 +687,34 @@ if (siteFrontier) {
   else siteDisciplines.push(frontierEntry);
   console.log('NOTE Frontier Engineering: curated override added; the site does not yet list this discipline.');
 }
+// Verification Engineering curated discipline (scripts/curated/verification-engineering.json).
+// The site does not list it yet. Drift guards keep the override honest and print a note
+// once the site publishes the same entry so the override can be retired.
+{
+  const file = 'verification-engineering.json';
+  const text = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'curated', file), 'utf8');
+  hash.update('scripts/curated/' + file).update(text);
+  const curated = JSON.parse(text);
+  const hint = 'Review scripts/curated/' + file + ' and docs/VERIFY.md.';
+  if (curated.id !== 'verification' || curated.title !== 'Verification Engineering') {
+    throw new Error('Verification Engineering override has the wrong id or title. ' + hint);
+  }
+  const entry = {
+    id: curated.id, title: curated.title, short: curated.short,
+    description: clean(curated.description), principles: clean(curated.principles),
+  };
+  const onSite = siteDisciplines.find(d => d.id === entry.id);
+  if (onSite) {
+    const diffs = ['title', 'description', 'principles'].filter(k => (onSite[k] || '') !== (entry[k] || ''));
+    console.log(diffs.length
+      ? 'NOTE Verification Engineering: using the site entry, which differs from the override (' + diffs.join(', ') + '). ' + hint
+      : 'NOTE Verification Engineering: the site now publishes the same entry. The override is redundant; confirm and retire it.');
+  } else {
+    const at = siteDisciplines.findIndex(d => d.id === 'decision');
+    if (at >= 0) siteDisciplines.splice(at, 0, entry); else siteDisciplines.push(entry);
+    console.log('NOTE Verification Engineering: curated override added; the site does not yet list this discipline.');
+  }
+}
 const shortFor = slug => siteDisciplines.filter(d => (speakerDisciplines[slug] || []).includes(d.id)).map(d => d.short);
 const eventIdFor = id => id === 'london-2026' ? london : id;
 const literalTalk = r => ({slug: r.slug, title: clean(r.title), kind: r.kind, city: r.city, event_id: eventIdFor(r.eventId),

@@ -167,6 +167,21 @@ DISCIPLINE_GUIDES: dict[str, dict] = {
         ],
         "protocols": ["MCP", "A2A 1.0", "ACP"],
     },
+    "verification": {
+        "primitives": [
+            "Sealed Held-Out Task Sets",
+            "Deterministic Gates",
+            "Repeated-Run Reliability",
+            "Release Records",
+        ],
+        "practices": [
+            "Check end states, output contracts and tool calls with code, and keep model judges advisory.",
+            "Run each task several times and report success on every run, not only the best one.",
+            "Record the permission grant used while measuring and ship the same grant.",
+            "Write down who decided to ship, on what evidence, and the version to roll back to.",
+        ],
+        "protocols": ["A2A 1.0", "MCP"],
+    },
 }
 
 
@@ -249,6 +264,8 @@ def learn(service: Service, request: Request) -> Result:
         "factories": "factory",
         "decisions": "decision",
         "frontiers": "frontier",
+        "verify": "verification",
+        "verifications": "verification",
         "harnesses": "harness",
         "prompts": "prompt",
         "loops": "loop",

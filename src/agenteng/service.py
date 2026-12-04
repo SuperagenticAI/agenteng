@@ -598,7 +598,7 @@ class Service:
                 f"{r['name']} principles: {r['principles']}" for r in with_principles
             )
 
-    SITE_ONLY_DISCIPLINES = ("factory", "decision", "frontier")
+    SITE_ONLY_DISCIPLINES = ("factory", "decision", "frontier", "verification")
     AMBIGUOUS_DISCIPLINE_IDS = {
         "code",
         "search",
@@ -1184,6 +1184,10 @@ class Service:
             from .learning import learn as learn_resources
 
             return learn_resources(self, request)
+        if request.operation == "verify":
+            from .verify import lookup as verify_lookup
+
+            return verify_lookup(self, request)
         if request.operation == "ask":
             from .chat_context import focused_search, published_talk_answer
 
@@ -1235,6 +1239,11 @@ class Service:
                             operation="learn", discipline=matched_disc, query=matched_disc or ""
                         )
                     )
+            from .verify import ask_route
+
+            verify_request = ask_route(request.query, query_terms)
+            if verify_request is not None and not request.event_id and not request.city:
+                return self.lookup(verify_request)
             definition = re.search(
                 r"\b(?:what(?:'s| is| are)|explain|define|tell me about|describe)\b",
                 request.query,

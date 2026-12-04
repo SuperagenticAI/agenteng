@@ -90,6 +90,11 @@ def dispatch(ctx, payload, output=None, *, quiet=False):
         result = execute(ctx, request)
     except (ValidationError, ValueError, OSError, httpx.HTTPError) as exc:
         raise click.ClickException(str(exc)) from exc
+    return show(ctx, request, result, output, quiet=quiet)
+
+
+def show(ctx, request, result, output=None, *, quiet=False):
+    """Print one Result as JSON or rich output and set the exit code."""
     empty_ok = empty_but_valid(result, request.operation)
     if quiet and (result.status == "ok" or empty_ok):
         return result
@@ -126,7 +131,7 @@ def disciplines(ctx, show_all=False, edition=None):
     dispatch(ctx, dict(operation="disciplines"))
 
 
-ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision", "frontier"]
+ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision", "frontier", "verification"]
 
 
 @main.command()
@@ -138,9 +143,78 @@ ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision", "frontier"]
 def learn(ctx, discipline, query):
     """Explore offline learning resources, talks, tools and practices across the site disciplines.
 
-    DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier or decision.
+    DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier, verification or decision.
     """
     dispatch(ctx, dict(operation="learn", discipline=discipline, query=query))
+
+
+@main.group(invoke_without_command=True)
+@click.pass_context
+def verify(ctx):
+    """Verification Engineering: readiness checklist, release gates, plans and agent card checks."""
+    if ctx.invoked_subcommand is None:
+        dispatch(ctx, dict(operation="verify"))
+
+
+@verify.command("checklist")
+@click.option("--area", help="Only one area, for example safety, reliability or release.")
+@click.pass_context
+def verify_checklist(ctx, area):
+    """Production-readiness checklist for an agent system, by area."""
+    dispatch(ctx, dict(operation="verify", section="checklist", topic=area))
+
+
+@verify.command("gates")
+@click.pass_context
+def verify_gates(ctx):
+    """Release gates: which checks block a release and which only advise."""
+    dispatch(ctx, dict(operation="verify", section="gates"))
+
+
+@verify.command("plan")
+@click.argument("goal", nargs=-1, required=True)
+@click.pass_context
+def verify_plan(ctx, goal):
+    """A verification plan template for one agent goal.
+
+    GOAL is plain text, for example "a coding agent that fixes failing tests".
+    """
+    dispatch(ctx, dict(operation="verify", section="plan", query=" ".join(goal)))
+
+
+@verify.command("a2a")
+@click.argument("target")
+@click.pass_context
+def verify_a2a(ctx, target):
+    """Read-only check of an A2A agent card from an HTTPS URL or a local JSON file.
+
+    A bare origin such as https://agent.example checks /.well-known/agent-card.json.
+    One GET, no credentials or cookies, no redirects, 10 second timeout, 256 KiB cap.
+    Nothing is stored. Runs locally only, never through --remote.
+    """
+    from .verify import MAX_CARD_BYTES, card_result, card_url, fetch_card
+
+    request = Request(operation="verify", section="a2a", query=target)
+    if ctx.obj["remote"]:
+        raise click.ClickException("agenteng verify a2a runs locally only; drop --remote.")
+    path = Path(target).expanduser()
+    try:
+        if "://" not in target and path.is_file():
+            if path.stat().st_size > MAX_CARD_BYTES:
+                raise ValueError("The agent card is larger than 256 KiB.")
+            raw, label = path.read_bytes(), str(path)
+        else:
+            label = card_url(target)
+            raw = fetch_card(label)
+        settings = Settings.from_env()
+        if ctx.obj["catalogue"]:
+            from dataclasses import replace
+
+            settings = replace(settings, catalogue_path=ctx.obj["catalogue"])
+        result = card_result(Service(settings), label, raw)
+    except (ValueError, OSError, httpx.HTTPError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    show(ctx, request, result)
 
 
 @main.command()

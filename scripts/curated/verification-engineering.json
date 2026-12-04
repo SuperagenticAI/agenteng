@@ -1,0 +1,8 @@
+{
+  "_note": "Curated discipline layered on the website export by scripts/export-website.mjs. The conference site does not list Verification Engineering yet. Retire this override once the site publishes the same entry. See docs/VERIFY.md and docs/SITE-SYNC.md.",
+  "id": "verification",
+  "title": "Verification Engineering",
+  "short": "Verification",
+  "description": "Designing the evidence that an agent system does what it claims, before and after release: deterministic checks, held-out evaluations, reliability across repeated runs, safety and permission boundaries, cost and latency budgets, and a recorded human release decision.",
+  "principles": "Check deterministically what can be checked deterministically. Report a profile, not a single score. The party proposing a change does not grade it. Measure reliability across repeated runs. Record who decided and how to roll back."
+}
