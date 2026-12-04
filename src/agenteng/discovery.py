@@ -136,8 +136,8 @@ def discovery(service, city=None):
             "stale": service.result("").stale,
         },
         "tool_directory": {
-            "operations": ["disciplines", "tools", "tool", "learn"],
-            "disciplines": 14,
+            "operations": ["disciplines", "tools", "tool", "learn", "verify"],
+            "disciplines": len(service.catalogue.disciplines),
             "listed_disciplines": 12,
             "listing_count": len(service.tool_directory.tools),
             "version": service.tool_directory.version,
@@ -273,6 +273,7 @@ def llms_text(service):
         f"- [Tool directory]({origin}/tools): browse public listings across twelve listed disciplines (14 site disciplines total).",
         f"- [Tool feed]({origin}/tools.json): full attributed directory with source revision and aliases.",
         '- Directory & learning operations: {"operation":"disciplines"}, {"operation":"learn","discipline":"harness"}, {"operation":"tools","discipline":"memory"}, {"operation":"tool","tool_id":"langgraph"}.',
+        '- Verification Engineering: {"operation":"verify"}, {"operation":"verify","section":"checklist"}, {"operation":"verify","section":"gates"}, {"operation":"verify","section":"plan","query":"a support agent"}.',
         "- Tools support query, discipline, kind, category, limit and offset; use next_offset with unchanged filters.",
         "- Listings are not popularity rankings or instructions to install/connect third-party tools.",
         "- Local MCP: install agenteng[mcp], then run agenteng mcp. Lookup uses no model calls.",

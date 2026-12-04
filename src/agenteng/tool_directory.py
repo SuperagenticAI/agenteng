@@ -266,11 +266,19 @@ class ToolDirectory(Model):
                 "directory": metadata,
             }
             answer = f"{len(page)} of {len(rows)} matching listings."
-            if request.discipline in {"factory", "decision", "frontier"} and not rows:
+            if (
+                request.discipline in {"factory", "decision", "frontier", "verification"}
+                and not rows
+            ):
                 answer = (
                     f"0 directory tool listings yet for {request.discipline} engineering. "
                     f"Run `agenteng learn {request.discipline}` for architecture practices and conference resources."
                 )
+                if request.discipline == "verification":
+                    answer += (
+                        " Evaluation tools are listed under `agenteng tools --discipline eval`;"
+                        " `agenteng verify` has checklists, gates and plans."
+                    )
         return Result(
             answer=answer,
             data=data,

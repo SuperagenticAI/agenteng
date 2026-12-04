@@ -9,6 +9,8 @@
 - `agenteng tools --discipline frontier` returns status `ok` with a clean "no tool listings yet" answer, like factory and decision, and points at `agenteng learn frontier`.
 - Ask routing, MCP and A2A resolve `frontier` and `frontier engineering`, so "what is frontier engineering" returns the definition, principles and origin.
 - The exporter maps optional `principles` from `disciplines.ts` and applies drift guards on the Frontier override (redundant-site note, prefer published site text when it differs). Goal Engineering is still not in the committed catalogue (site PR #20 remains an open draft and is not in #24).
+- Proposed: Verification Engineering, pending Shashi's approval under the feature freeze. New `agenteng verify` command group: `agenteng verify` (overview and principles), `agenteng verify checklist [--area]` (production-readiness checklist), `agenteng verify gates` (deterministic gates block, model judges advise, a named human signs off), `agenteng verify plan GOAL` (deterministic plan template) and `agenteng verify a2a URL_OR_FILE` (read-only A2A agent card check, local CLI only). Also `{"operation":"verify"}` over REST, MCP and A2A (skill `agenteng-verify`). See `docs/VERIFY.md`.
+- Verification Engineering (`verification`) is a curated discipline (`scripts/curated/verification-engineering.json`) with a description and principles, listed in `agenteng disciplines` and `agenteng learn verification`. It has no tool listings; `agenteng tools --discipline verification` points at the eval listings. Disciplines can now carry optional `principles`.
 
 ## 0.0.30 - 2026-11-24
 

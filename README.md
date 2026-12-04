@@ -126,7 +126,7 @@ agenteng tool langgraph
 agenteng --json tools --discipline code --limit 25
 ```
 
-**The 15 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Frontier · Decision. `agenteng learn` covers all 15 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings. Frontier Engineering is a curated override until the site publishes the same entry.
+**The 16 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Frontier · Verification · Decision. `agenteng verify` adds Verification Engineering checklists, release gates and plans. `agenteng learn` covers all 16 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings. Frontier and Verification Engineering are curated overrides until the site publishes the same entries.
 
 See the [tool directory guide](docs/TOOLS.md) for filters, pagination and attribution.
 

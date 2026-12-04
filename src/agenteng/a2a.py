@@ -32,7 +32,7 @@ from .models import Request
 def agent_card(service):
     return AgentCard(
         name="Agent Engineering HQ: AgentEng Conference",
-        description="AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ technical events in London and San Francisco. Next flagship conferences: London 2027 Builders Edition (17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL, about 100 attendees, https://agentengineering.world/london-2027) and San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). Discover dates, speakers, full talk abstracts, agendas, FAQ, venue, learning resources across the agent engineering disciplines, and a 456-tool directory. Catalogue lookups use no model calls.",
+        description="AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ technical events in London and San Francisco. Next flagship conferences: London 2027 Builders Edition (17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL, about 100 attendees, https://agentengineering.world/london-2027) and San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). Discover dates, speakers, full talk abstracts, agendas, FAQ, venue, learning resources across the agent engineering disciplines, Verification Engineering checklists and release gates, and a 456-tool directory. Catalogue lookups use no model calls.",
         version="1.0",
         provider=AgentProvider(
             organization="Agent Engineering HQ", url="https://agentengineering.world"
@@ -185,7 +185,7 @@ def agent_card(service):
             AgentSkill(
                 id="agenteng-learn",
                 name="Agent Engineering learning resources",
-                description="Offline learning hub across the Agent Engineering disciplines (harness, context, prompt, memory, eval, inference, loop, agentic, code, protocol, graph, search, factory, frontier, decision): production engineering practices, matching conference talks and YouTube recordings, sample open-source tools, further reading and upcoming 2027 conference links. Model-free.",
+                description="Offline learning hub across the Agent Engineering disciplines (harness, context, prompt, memory, eval, inference, loop, agentic, code, protocol, graph, search, factory, frontier, verification, decision): production engineering practices, matching conference talks and YouTube recordings, sample open-source tools, further reading and upcoming 2027 conference links. Model-free.",
                 tags=[
                     "learn",
                     "learning-resources",
@@ -201,6 +201,24 @@ def agent_card(service):
                     '{"operation":"learn"}',
                     '{"operation":"learn","discipline":"harness"}',
                     '{"operation":"learn","discipline":"protocol"}',
+                ],
+            ),
+            AgentSkill(
+                id="agenteng-verify",
+                name="Verification Engineering",
+                description="Vendor-neutral Verification Engineering for agent systems: what it is and its principles, a production-readiness checklist, release gates (deterministic gates block, model judges advise, a named human signs off) and a verification plan template for one goal. Offline and deterministic; no benchmark figures. Agent card checks that fetch a URL run only in the local CLI.",
+                tags=[
+                    "verify",
+                    "verification-engineering",
+                    "evals",
+                    "quality-gates",
+                    "production-readiness",
+                ],
+                examples=[
+                    '{"operation":"verify"}',
+                    '{"operation":"verify","section":"checklist"}',
+                    '{"operation":"verify","section":"gates"}',
+                    '{"operation":"verify","section":"plan","query":"a coding agent that fixes failing tests"}',
                 ],
             ),
         ],

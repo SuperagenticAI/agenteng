@@ -10,6 +10,7 @@ from pydantic import Field, HttpUrl, field_validator, model_validator
 
 from .contracts import Model
 from .tool_directory import TOOL_OPERATIONS, DisciplineID, ToolKind
+from .verify import VERIFY_SECTIONS
 
 
 class Source(Model):
@@ -544,6 +545,7 @@ class Request(Model):
         "tools",
         "tool",
         "learn",
+        "verify",
     ]
     event_id: str | None = Field(default=None, max_length=128)
     speaker_id: str | None = Field(default=None, max_length=128)
@@ -564,7 +566,9 @@ class Request(Model):
     engine: Literal["lookup", "auto", "standard", "rlm"] = "lookup"
     limit: int = Field(default=20, ge=1, le=100)
     tool_id: str | None = Field(default=None, min_length=1, max_length=128)
-    discipline: DisciplineID | Literal["factory", "decision", "frontier"] | None = None
+    discipline: DisciplineID | Literal["factory", "decision", "frontier", "verification"] | None = (
+        None
+    )
     kind: ToolKind | None = None
     category: str | None = Field(default=None, min_length=1, max_length=160)
     offset: int = Field(default=0, ge=0, le=10000)
@@ -593,11 +597,23 @@ class Request(Model):
             (self.operation == "hq" and self.section in HQ_SECTIONS)
             or (self.operation == "about" and self.section in ABOUT_SECTIONS)
             or (self.operation == "guide" and re.match(GUIDE_SECTION_PATTERN, self.section))
+            or (self.operation == "verify" and self.section in VERIFY_SECTIONS)
         ):
             raise ValueError(
                 "section applies to hq (manifesto, mindset, reading), "
-                "about (organiser, chair, connect) or guide (a guide section id, or list)"
+                "about (organiser, chair, connect), guide (a guide section id, or list) "
+                "or verify (checklist, gates, plan, a2a)"
             )
+        if (
+            self.operation == "verify"
+            and self.section in {"plan", "a2a"}
+            and not self.query.strip()
+        ):
+            raise ValueError(
+                "verify plan requires query (the goal); verify a2a requires query (a URL)"
+            )
+        if self.operation == "verify" and self.section == "plan" and len(self.query) > 300:
+            raise ValueError("verify plan goals are limited to 300 characters")
         if self.at and self.operation not in {"now", "next", "live"}:
             raise ValueError("at only applies to now, next or live")
         if (self.seed is not None or self.size != 5) and self.operation != "bingo":

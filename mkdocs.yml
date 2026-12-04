@@ -61,6 +61,7 @@ exclude_docs: |
   !/INTEGRATIONS.md
   !/ACP.md
   !/TOOLS.md
+  !/VERIFY.md
   !/PARTICIPATION.md
   !/COMMUNITY.md
   !/DATA.md
@@ -83,6 +84,7 @@ nav:
   - 🤖 MCP & A2A: INTEGRATIONS.md
   - 🤝 ACP client (experimental): ACP.md
   - 🧰 Tool directory: TOOLS.md
+  - ✅ Verification Engineering: VERIFY.md
   - 💡 Public participation policy: PARTICIPATION.md
   - 📚 Reference:
       - 🤝 Community: COMMUNITY.md

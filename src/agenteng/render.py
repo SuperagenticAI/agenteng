@@ -1033,6 +1033,95 @@ def render_acp_agents(rows: list[dict], registry: str, console: Console | None =
     )
 
 
+LEVEL_STYLE = {"pass": "green", "warn": "yellow", "fail": "red", "info": "ae.meta"}
+
+
+def render_verify(console: Console, result: Result) -> None:
+    data = result.data if isinstance(result.data, dict) else {}
+    if "discipline" in data:
+        disc = data["discipline"]
+        body = Text()
+        body.append(display_text(disc.get("description") or "") + "\n\n", style="ae.title")
+        body.append("Principles: ", style="ae.accent")
+        body.append(display_text(disc.get("principles") or "") + "\n")
+        console.print(_panel(display_text(disc.get("title") or "Verify"), body, border=VIOLET))
+        table = Table(box=BOX, border_style=BLUE, header_style="ae.title", expand=True)
+        table.add_column("Command", style="ae.accent", no_wrap=True)
+        table.add_column("What it does", overflow="fold")
+        for row in data.get("commands") or []:
+            table.add_row(row["command"], display_text(row["summary"]))
+        console.print(table)
+    elif "checks" in data and "verdict" in data:
+        table = Table(
+            title=f"Agent card: {display_text(data.get('name') or data.get('target') or '')}",
+            box=BOX,
+            border_style=BLUE,
+            header_style="ae.title",
+            expand=True,
+        )
+        table.add_column("Check", style="ae.accent", no_wrap=True)
+        table.add_column("Result", no_wrap=True)
+        table.add_column("Detail", overflow="fold")
+        for row in data["checks"]:
+            level = row.get("level") or ""
+            table.add_row(
+                row.get("id") or "",
+                Text(level, style=LEVEL_STYLE.get(level, "")),
+                display_text(row.get("message") or ""),
+            )
+        console.print(table)
+        if data.get("skill_ids"):
+            console.print(Text("Skills: " + ", ".join(data["skill_ids"]), style="ae.meta"))
+    elif "sections" in data:
+        for index, section in enumerate(data["sections"], 1):
+            body = Text()
+            for step in section.get("steps") or []:
+                body.append("  • " + display_text(step) + "\n")
+            console.print(
+                _panel(f"{index}. {display_text(section.get('title') or '')}", body, border=VIOLET)
+            )
+    elif data.get("items") and "area" in data["items"][0]:
+        table = Table(
+            title="Production-readiness checklist",
+            box=BOX,
+            border_style=BLUE,
+            header_style="ae.title",
+            expand=True,
+        )
+        table.add_column("Area", style="ae.accent", no_wrap=True)
+        table.add_column("Check", overflow="fold", ratio=2)
+        table.add_column("Evidence", overflow="fold", ratio=2)
+        table.add_column("Blocks", no_wrap=True)
+        for row in data["items"]:
+            table.add_row(
+                display_text(row["area"]),
+                display_text(row["check"]),
+                display_text(row["evidence"]),
+                "yes" if row["blocking"] else "advisory",
+            )
+        console.print(table)
+    elif data.get("items") and "kind" in data["items"][0]:
+        table = Table(
+            title="Release gates", box=BOX, border_style=BLUE, header_style="ae.title", expand=True
+        )
+        table.add_column("Gate", style="ae.accent", overflow="fold")
+        table.add_column("Kind", no_wrap=True)
+        table.add_column("Blocks", no_wrap=True)
+        table.add_column("What", overflow="fold", ratio=2)
+        for row in data["items"]:
+            table.add_row(
+                display_text(row["name"]),
+                row["kind"],
+                "yes" if row["blocks_release"] else "no",
+                display_text(row["what"]),
+            )
+        console.print(table)
+    console.print(Text(display_text(result.answer), style="ae.meta"))
+    refs = data.get("references") or []
+    if refs:
+        console.print(Text("References: " + "  ".join(r["url"] for r in refs), style="ae.meta"))
+
+
 def render_learn(console: Console, result: Result) -> None:
     data = result.data if isinstance(result.data, dict) else {}
     discipline = data.get("discipline")
@@ -1199,6 +1288,7 @@ def render_result(result: Result, operation: str, console: Console | None = None
         "chat": render_ask,
         "disciplines": render_disciplines,
         "learn": render_learn,
+        "verify": render_verify,
         "tools": render_tools,
         "tool": render_tool,
         "discover": render_discover,

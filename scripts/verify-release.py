@@ -97,6 +97,14 @@ assert version("agenteng") == agenteng.__version__
     )
     result = json.loads(output)
     assert result["engine"] == "lookup" and len(result["data"]) == 14
+    verify_output = subprocess.check_output(
+        [str(environment / "bin/agenteng"), "--json", "verify", "gates"],
+        cwd=target,
+        env={k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "AGENTENG_CATALOGUE"}},
+        text=True,
+    )
+    gates = json.loads(verify_output)
+    assert gates["status"] == "ok" and gates["data"]["items"][0]["id"] == "regression"
     upcoming = json.loads(
         subprocess.check_output(
             [str(environment / "bin/agenteng"), "--json", "events", "--upcoming"],
@@ -137,11 +145,13 @@ assert version("agenteng") == agenteng.__version__
     )
     disciplines = json.loads(disciplines_output)
     items = disciplines["data"]["items"]
-    assert disciplines["engine"] == "lookup" and len(items) == 15
-    assert [row["id"] for row in items][-3:] == ["factory", "frontier", "decision"]
+    assert disciplines["engine"] == "lookup" and len(items) == 16
+    assert [row["id"] for row in items][-4:] == ["factory", "frontier", "verification", "decision"]
     frontier = next(row for row in items if row["id"] == "frontier")
     assert frontier["note"] == "no tool listings yet" and frontier["tool_count"] is None
     assert frontier["origin"]["href"] == "https://www.youtube.com/watch?v=4AiKCcx825g"
+    verification = next(row for row in items if row["id"] == "verification")
+    assert verification["note"] == "no tool listings yet" and verification["principles"]
     tools_output = subprocess.check_output(
         [str(environment / "bin/agenteng"), "--json", "tools", "--limit", "100", "--status", "all"],
         cwd=target,
