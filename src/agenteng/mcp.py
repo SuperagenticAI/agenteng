@@ -78,7 +78,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> FastMCP:
 
     @mcp.tool(
         name="agenteng",
-        description="Discover AgentEng conferences (London 2027 Builders Edition, San Francisco 2027), learn all 14 agent engineering disciplines, browse 456+ agent tools and query Agent Engineering HQ.",
+        description="Discover AgentEng conferences (London 2027 Builders Edition, San Francisco 2027), learn the agent engineering disciplines, browse 456+ agent tools and query Agent Engineering HQ.",
         annotations=ToolAnnotations(
             readOnlyHint=True,
             destructiveHint=False,

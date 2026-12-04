@@ -751,9 +751,12 @@ def render_disciplines(console: Console, result: Result) -> None:
             origin_text = origin["label"]
             if origin.get("href"):
                 origin_text += "\n" + str(origin["href"])
+        name = row.get("name") or ""
+        if row.get("principles"):
+            name = f"{name}\n{row['principles']}"
         table.add_row(
             row.get("id") or "",
-            row.get("name") or "",
+            name,
             origin_text,
             "no tool listings yet" if listed is None else str(listed),
             "" if row.get("total_tool_count") is None else str(row["total_tool_count"]),

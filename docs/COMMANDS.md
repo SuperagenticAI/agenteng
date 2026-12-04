@@ -619,9 +619,9 @@ agenteng participate
 
 ### agenteng learn
 
-Explore offline learning resources, talks, tools and practices across all 14 disciplines.
+Explore offline learning resources, talks, tools and practices across the site disciplines.
 
-DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory or decision.
+DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier or decision.
 
 ```text
 agenteng learn [OPTIONS] [[prompt|context|harness|eval|memory|inference|loop|agentic|code|protocol|graph|search|factory|decision]]
@@ -649,7 +649,7 @@ agenteng disciplines [OPTIONS]
 agenteng disciplines
 ```
 
-Lists all 14 disciplines from the site's `disciplines.ts`, in site order, with listed and total tool counts from the tool directory. Factory Engineering (`factory`) and Decision Engineering (`decision`) have no tool listings yet: their `tool_count` is `null` and they carry `"note": "no tool listings yet"`. When the site publishes an `origin` credit on a discipline (a label and source link), it appears in the table, in JSON as `"origin": {"label", "href"}`, and in the MCP and A2A answer text. The field is optional and is omitted when the site has not published one. `tools --discipline` accepts the twelve disciplines that have listings. Also runs as `agenteng themes --disciplines`, `agenteng --themes` and `agenteng --list-disciplines`.
+Lists all site disciplines from `disciplines.ts`, in site order, plus any documented curated override, with listed and total tool counts from the tool directory. Factory Engineering (`factory`), Frontier Engineering (`frontier`) and Decision Engineering (`decision`) have no tool listings yet: their `tool_count` is `null` and they carry `"note": "no tool listings yet"`. `tools --discipline frontier` (and factory or decision) returns that clean answer with status `ok`, not an error. When a discipline has `principles` or an `origin` credit (`label` and source link), both appear in the table, in JSON, and in the MCP and A2A answer text. Those fields are optional and are omitted when neither the site nor a curated override supplies them. Ask routing resolves `frontier` and `frontier engineering` to this discipline, so questions such as "what is frontier engineering" return its definition, principles and origin. `tools --discipline` accepts the twelve disciplines that have listings, plus factory, decision and frontier for the empty listing answer. Also runs as `agenteng themes --disciplines`, `agenteng --themes` and `agenteng --list-disciplines`.
 
 ### agenteng tools
 

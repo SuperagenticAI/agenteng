@@ -1,0 +1,12 @@
+{
+  "_note": "Curated override layered on the website export by scripts/export-website.mjs. Site main does not yet list Frontier Engineering (draft site PR #24 does). Retire this override once the site publishes the same entry. See docs/SITE-SYNC.md, section Frontier Engineering curated override.",
+  "id": "frontier",
+  "title": "Frontier Engineering",
+  "short": "Frontier",
+  "description": "Designing the systems, environments, workflows and feedback loops that let AI agents build, test, ship and maintain software, while humans stay responsible for the outcomes. Developers act as architects who define intent, requirements, boundaries and acceptance criteria.",
+  "principles": "Architect, not typist. A codebase built for agents. Fast feedback loops. Trust boundaries, not agents. Continuously tune the agent setup.",
+  "origin": {
+    "label": "Introduced at AWS re:Invent 2026 by Martin Beeby, Principal Developer Advocate at AWS",
+    "href": "https://www.youtube.com/watch?v=4AiKCcx825g"
+  }
+}

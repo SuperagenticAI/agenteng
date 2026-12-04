@@ -54,8 +54,8 @@ Explore the bundled catalogue with **no provider key or model calls**. Read card
 | What you can do | How AgentEng helps |
 | --- | --- |
 | **Find your next conference** | Browse London 2027 Builders Edition (`/london-2027`), San Francisco 2027 (`/san-francisco`), past talks, agendas and video recordings. |
-| **Learn all 14 disciplines** | Run `agenteng learn` for production practices, open protocols (MCP, A2A 1.0, ACP), matching conference talks and curated tools. |
-| **Explore the tool directory** | Search 456+ tools, models and infrastructure across 14 disciplines, with full source attribution. |
+| **Learn the site disciplines** | Run `agenteng learn` for production practices, open protocols (MCP, A2A 1.0, ACP), matching conference talks and curated tools. |
+| **Explore the tool directory** | Search 456+ tools, models and infrastructure across the site disciplines, with full source attribution. |
 | **Bring your coding agent** | Connect Claude Code, Codex, Cursor, Windsurf, VS Code, Gemini CLI, OpenCode or Cline through MCP, A2A 1.0 or ACP. |
 
 The catalogue is a snapshot. Follow official event and registration links for current details and ticket availability. See [data and attribution](docs/DATA.md).
@@ -126,7 +126,7 @@ agenteng tool langgraph
 agenteng --json tools --discipline code --limit 25
 ```
 
-**The 14 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Decision. `agenteng learn` covers all 14 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings.
+**The 15 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Frontier · Decision. `agenteng learn` covers all 15 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings. Frontier Engineering is a curated override until the site publishes the same entry.
 
 See the [tool directory guide](docs/TOOLS.md) for filters, pagination and attribution.
 

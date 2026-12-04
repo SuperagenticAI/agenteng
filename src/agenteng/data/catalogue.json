@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-0f42107366c6",
-  "published_at": "2026-12-04T10:03:01.092Z",
+  "version": "website-31701caeabf5",
+  "published_at": "2026-12-04T21:45:53.639Z",
   "source_commit": "ec2b37ed500af4f63f669cc396b048f4d8e19916",
-  "source_hash": "0f42107366c621f887426fd40680ac9f519c6a25a7488a9596b723e4764fe7ff",
+  "source_hash": "31701caeabf5401509e4fe142a6a925970bdd714404b696eedc7ce4ad8d3ede7",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -3061,6 +3061,17 @@
       "title": "Factory Engineering",
       "short": "Factory",
       "description": "Designing and building software factories, where agents take work from spec to shipped code. Covers pipelines, review gates, orchestration of many agents, and keeping the output maintainable."
+    },
+    {
+      "id": "frontier",
+      "title": "Frontier Engineering",
+      "short": "Frontier",
+      "description": "Designing the systems, environments, workflows and feedback loops that let AI agents build, test, ship and maintain software, while humans stay responsible for the outcomes. Developers act as architects who define intent, requirements, boundaries and acceptance criteria.",
+      "principles": "Architect, not typist. A codebase built for agents. Fast feedback loops. Trust boundaries, not agents. Continuously tune the agent setup.",
+      "origin": {
+        "label": "Introduced at AWS re:Invent 2026 by Martin Beeby, Principal Developer Advocate at AWS",
+        "href": "https://www.youtube.com/watch?v=4AiKCcx825g"
+      }
     },
     {
       "id": "decision",

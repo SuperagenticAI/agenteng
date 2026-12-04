@@ -126,7 +126,7 @@ def disciplines(ctx, show_all=False, edition=None):
     dispatch(ctx, dict(operation="disciplines"))
 
 
-ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision"]
+ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision", "frontier"]
 
 
 @main.command()
@@ -136,9 +136,9 @@ ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision"]
 )
 @click.pass_context
 def learn(ctx, discipline, query):
-    """Explore offline learning resources, talks, tools and practices across all 14 disciplines.
+    """Explore offline learning resources, talks, tools and practices across the site disciplines.
 
-    DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory or decision.
+    DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier or decision.
     """
     dispatch(ctx, dict(operation="learn", discipline=discipline, query=query))
 

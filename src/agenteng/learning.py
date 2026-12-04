@@ -1,4 +1,4 @@
-"""Offline Agent Engineering learning resources across all 14 disciplines.
+"""Offline Agent Engineering learning resources across the site disciplines.
 
 Combines the website's 14-discipline taxonomy, modern production primitives,
 published conference talks/recordings, attributed directory tools, further
@@ -153,6 +153,20 @@ DISCIPLINE_GUIDES: dict[str, dict] = {
         ],
         "protocols": ["A2A 1.0", "MCP"],
     },
+    "frontier": {
+        "primitives": [
+            "Intent and Acceptance Criteria",
+            "Agent-Ready Codebases",
+            "Fast Feedback Loops",
+            "Trust Boundaries",
+        ],
+        "practices": [
+            "Act as an architect: define intent, requirements, boundaries and acceptance criteria, and stay responsible for the outcomes.",
+            "Design the systems, environments, workflows and feedback loops that let AI agents build, test, ship and maintain software.",
+            "Continuously tune the agent setup and keep trust boundaries on the systems, not on the agents.",
+        ],
+        "protocols": ["MCP", "A2A 1.0", "ACP"],
+    },
 }
 
 
@@ -221,7 +235,7 @@ def _sample_tools(service: Service, discipline_id: str) -> tuple[int, list[dict]
 
 
 def learn(service: Service, request: Request) -> Result:
-    """Return Agent Engineering learning resources for all 14 disciplines or one discipline."""
+    """Return Agent Engineering learning resources for the site disciplines or one discipline."""
     target = (request.discipline or request.topic or request.query or "").strip().casefold()
     site_disciplines = {d.id: d for d in service.catalogue.disciplines}
     aliases = {
@@ -234,6 +248,7 @@ def learn(service: Service, request: Request) -> Result:
         "acp": "protocol",
         "factories": "factory",
         "decisions": "decision",
+        "frontiers": "frontier",
         "harnesses": "harness",
         "prompts": "prompt",
         "loops": "loop",
@@ -263,6 +278,12 @@ def learn(service: Service, request: Request) -> Result:
                 "id": disc.id,
                 "title": disc.title,
                 "description": disc.description,
+                **({"principles": disc.principles} if disc.principles else {}),
+                **(
+                    {"origin": {"label": disc.origin.label, "href": str(disc.origin.href)}}
+                    if disc.origin
+                    else {}
+                ),
                 "primitives": guide.get("primitives", []),
                 "practices": guide.get("practices", []),
                 "protocols": guide.get("protocols", []),
@@ -312,7 +333,7 @@ def learn(service: Service, request: Request) -> Result:
             }
         )
     data = {
-        "title": "Agent Engineering Learning Hub (14 Disciplines)",
+        "title": f"Agent Engineering Learning Hub ({len(items)} Disciplines)",
         "summary": (
             "Production practices, conference talks, open-source tools and open protocols "
             "(MCP, A2A 1.0, ACP) curated by Agent Engineering HQ."
