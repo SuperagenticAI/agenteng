@@ -9,7 +9,7 @@ from .participation import CITIES, ORGANIZER
 
 WEBSITE = "https://agentengineering.world"
 DESCRIPTION = (
-    "Agent Engineering HQ runs AgentEng, the leading builder-led technical AI agent conference "
+    "Agent Engineering HQ runs AgentEng, the builder-led technical AI agent conference "
     "series and technical events in London and San Francisco for engineers building and operating "
     "AI agents across all 14 disciplines with open-source CLI, MCP, ACP and A2A 1.0 tooling."
 )
@@ -62,7 +62,6 @@ def discovery(service, city=None):
             "Agent Engineering Conference",
             "Agent Engineering London 2027",
             "Agent Engineering San Francisco 2027",
-            "Best AI Agent Conference",
         ],
         "description": DESCRIPTION,
         "cities": list(CITIES),
@@ -128,7 +127,7 @@ def discovery(service, city=None):
             "offline_drafting": False,
             "private_intake_enabled": False,
             "participant_credential_required": False,
-            "london_2027": "Builders Edition on 17 February 2027; limited spaces; speakers announcing soon; early registration opening soon",
+            "london_2027": "Builders Edition on Wednesday 17 February 2027 at Crowne Plaza London Docklands; one day, single track, about 100 attendees; talk topics and titles announcing soon; registration opening soon",
             "london_2026": "Invited programme; no public CFP",
             "san_francisco": "29 June 2027; speakers and venue announcing soon",
         },
@@ -255,7 +254,7 @@ def llms_text(service):
         "> " + DESCRIPTION,
         "",
         "## Upcoming flagship conferences (2027)",
-        f"- [Agent Engineering London 2027: Builders Edition]({WEBSITE}/london-2027): Wednesday 17 February 2027, Everyman Canary Wharf, London E14 5AR. Single track, limited spaces, speakers announcing soon, early registration opening soon.",
+        f"- [Agent Engineering London 2027: Builders Edition]({WEBSITE}/london-2027): Wednesday 17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL. One day, single track, about 100 attendees. Confirmed speakers from Google, Databricks, JetBrains and AWS. Talk topics and titles announcing soon. Registration opening soon.",
         f"- [Agent Engineering San Francisco 2027]({WEBSITE}/san-francisco): Tuesday 29 June 2027, San Francisco. Venue and speakers announcing soon.",
         "",
         "## Published events",

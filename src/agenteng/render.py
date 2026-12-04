@@ -104,6 +104,14 @@ def _event_card(event: dict) -> Panel:
     body.append(f"{city}  ·  {when}\n", style="ae.accent")
     if event.get("venue"):
         body.append(display_text(event["venue"]) + "\n")
+    details = event.get("venue_details") or {}
+    if details.get("travel"):
+        body.append("Getting there: ", style="ae.meta")
+        body.append(display_text(" ".join(details["travel"])) + "\n")
+    if event.get("format_note"):
+        body.append(display_text(event["format_note"]) + "\n")
+    if event.get("programme_note"):
+        body.append(display_text(event["programme_note"]) + "\n", style="ae.meta")
     state = event.get("state") or ("cancelled" if event.get("cancelled") else "")
     if state:
         body.append("Status: ", style="ae.meta")
@@ -118,7 +126,7 @@ def _event_card(event: dict) -> Panel:
         body.append("agenteng guide", style="ae.accent")
         body.append(" for the day guide\n", style="ae.meta")
     elif event.get("registration_status") == "coming_soon":
-        note = event.get("registration_note") or "Early registration opening soon."
+        note = event.get("registration_note") or "Registration opening soon."
         body.append(display_text(note) + "\n", style="ae.accent")
     elif offer:
         body.append("From ", style="ae.meta")
@@ -202,7 +210,10 @@ def _speaker_body(speaker: dict, *, full: bool = False, include_abstract: bool =
         if place:
             body.append(place + "\n", style="ae.meta")
     talk = speaker.get("talk_title")
-    if talk and include_abstract:
+    if speaker.get("talk_status") and include_abstract:
+        body.append("Talk: ", style="ae.meta")
+        body.append(display_text(speaker["talk_status"]) + "\n")
+    elif talk and include_abstract:
         # Title only here when there is no separate session card.
         body.append("Talk: ", style="ae.meta")
         body.append(display_text(talk) + "\n")
@@ -429,6 +440,14 @@ def render_venue(console: Console, result: Result) -> None:
         body.append(display_text(data["best_way_in"]) + "\n")
     if data.get("getting_there"):
         body.append(display_text(data["getting_there"]) + "\n")
+    details = data.get("venue_details") or {}
+    if details:
+        body.append(
+            f"Coordinates: {details['latitude']:.5f}, {details['longitude']:.5f}\n",
+            style="ae.meta",
+        )
+    if data.get("format_note"):
+        body.append(display_text(data["format_note"]) + "\n", style="ae.accent")
     if data.get("walk_video_url"):
         body.append("Walk video: ", style="ae.meta")
         body.append(str(data["walk_video_url"]) + "\n", style=BLUE)
@@ -517,6 +536,12 @@ def render_live(console: Console, result: Result, *, title: str) -> None:
 
 
 def render_agenda(console: Console, result: Result, *, title: str = "Agenda") -> None:
+    if isinstance(result.data, dict) and result.data.get("programme_note"):
+        body = Text(display_text(result.data["programme_note"]) + "\n")
+        if result.data.get("page_url"):
+            body.append(str(result.data["page_url"]), style=BLUE)
+        console.print(_panel(title, body, border=BLUE))
+        return
     sessions = result.data if isinstance(result.data, list) else []
     if not sessions:
         console.print(f"[ae.meta]{display_text(result.answer)}[/]")
@@ -566,6 +591,19 @@ def render_tickets(console: Console, result: Result) -> None:
             body.append("Run ", style="ae.meta")
             body.append("agenteng guide", style="ae.accent")
             body.append(" for arriving, directions and help on the day.", style="ae.meta")
+        console.print(_panel("Registration", body, border=VIOLET))
+        return
+    if data.get("registration_status") == "coming_soon":
+        body = Text()
+        body.append(f"Event: {data.get('event_id') or ''}\n", style="ae.meta")
+        body.append("Registration: ", style="ae.meta")
+        body.append(
+            display_text(data.get("registration_note") or "Registration opening soon.") + "\n",
+            style="ae.accent",
+        )
+        if data.get("page_url"):
+            body.append("Event page: ", style="ae.meta")
+            body.append(str(data["page_url"]), style=BLUE)
         console.print(_panel("Registration", body, border=VIOLET))
         return
     offers = data.get("current_offers") or []

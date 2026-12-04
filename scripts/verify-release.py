@@ -97,6 +97,38 @@ assert version("agenteng") == agenteng.__version__
     )
     result = json.loads(output)
     assert result["engine"] == "lookup" and len(result["data"]) == 14
+    upcoming = json.loads(
+        subprocess.check_output(
+            [str(environment / "bin/agenteng"), "--json", "events", "--upcoming"],
+            cwd=target,
+            env={
+                k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "AGENTENG_CATALOGUE"}
+            },
+            text=True,
+        )
+    )
+    assert upcoming["data"][0]["id"] == "agenteng-london-2027"
+    assert "Crowne Plaza London Docklands" in upcoming["data"][0]["venue"]
+    assert "Everyman" not in json.dumps(upcoming["data"][0])
+    assert upcoming["data"][0]["offers"] == []
+    speakers = json.loads(
+        subprocess.check_output(
+            [
+                str(environment / "bin/agenteng"),
+                "--json",
+                "speakers",
+                "--event",
+                "london-2027",
+            ],
+            cwd=target,
+            env={
+                k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "AGENTENG_CATALOGUE"}
+            },
+            text=True,
+        )
+    )
+    assert speakers["engine"] == "lookup" and len(speakers["data"]) == 4
+    assert all(row["talk_title"] is None for row in speakers["data"])
     tools_output = subprocess.check_output(
         [str(environment / "bin/agenteng"), "--json", "tools", "--limit", "100", "--status", "all"],
         cwd=target,

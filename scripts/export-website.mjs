@@ -5,6 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(process.argv[2] ?? '../agent-engineering-summit');
 const output = path.resolve(process.argv[3] ?? 'src/agenteng/data/catalogue.json');
@@ -722,37 +723,91 @@ const site_links = {next_event: nextConf ? {name: nextConf.name, when: nextConf.
   london_2026: site + '/london-2026', gallery: site + '/gallery', london_videos: londonVideosPage, agenteng: site + '/agenteng'};
 
 // Upcoming 2027 conferences: London 2027 Builders Edition and San Francisco 2027.
+// London 2027 is a curated override layered on the site export (scripts/curated/london-2027.json):
+// the site still publishes the Everyman Canary Wharf venue and no speakers. The drift guards below
+// keep the override honest: they fail when the site changes in a way the override does not expect,
+// and print a note once the site publishes the same facts so the override can be retired.
 const london2027Data = constant('london2027');
 const london2027Id = 'agenteng-london-2027';
 const london2027Url = site + '/london-2027';
-const london2027Venue = `${london2027Data.venue.name}, ${london2027Data.venue.streetAddress}, ${london2027Data.venue.locality} ${london2027Data.venue.postalCode}`;
-const london2027Src = source(
-  london2027Id,
-  london2027Url,
-  `${london2027Data.name}: ${london2027Data.edition}. ${london2027Data.dayLabel}. ${london2027Venue}. One-day, single-track technical conference with limited spaces. ${london2027Data.tagline} Speakers announcing soon; early registration opening soon.`,
-  london2027Id,
-  'event',
-);
+const curatedText = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'curated', 'london-2027.json'), 'utf8');
+hash.update('scripts/curated/london-2027.json').update(curatedText);
+const curated = JSON.parse(curatedText);
+const overrideHint = 'Review scripts/curated/london-2027.json and docs/SITE-SYNC.md (London 2027 curated override).';
+if (curated.id !== london2027Id) throw new Error('London 2027 override has the wrong event id');
+if (london2027Data.date !== curated.expect_site.date || curated.date !== curated.expect_site.date) {
+  throw new Error(`London 2027 date drift: site publishes ${london2027Data.date}, override expects ${curated.expect_site.date}. ${overrideHint}`);
+}
+if (`${london2027Data.name}: ${london2027Data.edition}` !== curated.title) {
+  throw new Error(`London 2027 title drift: site publishes "${london2027Data.name}: ${london2027Data.edition}". ${overrideHint}`);
+}
+if (curated.expect_site.page !== london2027Url) throw new Error('London 2027 page drift in override');
+const siteVenueName = london2027Data.venue.name;
+if (siteVenueName === curated.venue_details.name) {
+  console.log('NOTE London 2027: the site now publishes the curated venue. The venue override is redundant; confirm and retire it.');
+} else if (siteVenueName === curated.expect_site.venue_name) {
+  console.log(`NOTE London 2027: curated venue ${curated.venue_details.name} overrides the site venue ${siteVenueName}.`);
+} else {
+  throw new Error(`London 2027 venue drift: site publishes "${siteVenueName}", which is neither the stale venue "${curated.expect_site.venue_name}" nor the curated "${curated.venue_details.name}". ${overrideHint}`);
+}
+const siteSpeakers = constant('london2027Speakers');
+for (const s of siteSpeakers) {
+  const match = curated.speakers.find(c => c.name === s.name);
+  if (!match) throw new Error(`London 2027 speaker drift: the site lists ${s.name}, who is not in the curated override. ${overrideHint}`);
+  if (match.company !== s.company || (match.role && s.role && match.role !== s.role)) {
+    throw new Error(`London 2027 speaker drift for ${s.name}: site ${s.role} at ${s.company}, override ${match.role} at ${match.company}. ${overrideHint}`);
+  }
+}
+if (siteSpeakers.length === curated.speakers.length && siteSpeakers.length > 0) {
+  console.log('NOTE London 2027: the site lists the same speakers as the override. The speaker override is redundant; confirm and retire it.');
+} else {
+  console.log(`NOTE London 2027: curated override supplies ${curated.speakers.length} confirmed speakers; the site lists ${siteSpeakers.length}.`);
+}
+const siteFaqs = constant('london2027Faqs');
+console.log(`NOTE London 2027: ${siteFaqs.length} site FAQs are replaced by ${curated.faqs.length} curated FAQs (the site FAQs still carry the stale venue, talk counts and sponsor text).`);
+const london2027Src = source(london2027Id, london2027Url, curated.source_text, london2027Id, 'event');
 events.push({
   id: london2027Id,
-  title: `${london2027Data.name}: ${london2027Data.edition}`,
+  title: curated.title,
   city: london2027Data.city,
   timezone: 'Europe/London',
-  date: london2027Data.date,
+  date: curated.date,
   date_precision: 'day',
-  venue: london2027Venue,
-  venue_tour_url: venueTour,
+  venue: curated.venue,
+  venue_details: curated.venue_details,
   page_url: london2027Url,
   track: 'single',
-  start: london2027Data.startDateIso,
-  end: london2027Data.endDateIso,
+  start: curated.start,
+  end: curated.end,
   speaker_submission_status: 'invited_only',
-  tagline: london2027Data.tagline,
-  registration_status: 'coming_soon',
-  registration_note: 'Early registration opening soon. Limited spaces. Speakers announcing soon.',
+  tagline: curated.tagline,
+  format_note: curated.format_note,
+  programme_note: curated.programme_note,
+  talks_announced: curated.talks_announced,
+  registration_status: curated.registration_status,
+  registration_note: curated.registration_note,
   source_ids: [london2027Src],
 });
-for (const [i, f] of constant('london2027Faqs').entries()) {
+for (const c of curated.speakers) {
+  const sid = source(
+    'london2027-speaker-' + c.id,
+    london2027Url,
+    `${c.name}, ${[c.role, c.company].filter(Boolean).join(', ')}. Confirmed speaker for ${curated.title}. Talk topic and title: announcing soon.`,
+    london2027Id,
+    'speaker',
+  );
+  const existing = speakers.find(s => s.id === c.id);
+  if (existing) {
+    if (existing.name !== c.name || existing.company !== c.company || (c.role && existing.role !== c.role)) {
+      throw new Error(`London 2027 speaker ${c.id} differs from the existing speaker record (${existing.role} at ${existing.company}). ${overrideHint}`);
+    }
+    existing.event_ids.push(london2027Id);
+    existing.source_ids.push(sid);
+  } else {
+    speakers.push({id: c.id, name: c.name, role: c.role, company: c.company, event_ids: [london2027Id], source_ids: [sid]});
+  }
+}
+for (const [i, f] of curated.faqs.entries()) {
   const sid = source('london2027-faq-' + i, london2027Url + '#faq', f.question + '\n' + f.answer, london2027Id, 'faq');
   faqs.push({id: 'london2027-faq-' + i, question: clean(f.question), answer: clean(f.answer), event_id: london2027Id, source_ids: [sid]});
 }

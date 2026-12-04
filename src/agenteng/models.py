@@ -77,6 +77,16 @@ class Offer(Model):
     sold_out: bool = False
 
 
+class VenueDetails(Model):
+    """Curated venue facts: name, address, coordinates and how to get there."""
+
+    name: str
+    address: str
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    travel: list[str] = Field(default_factory=list)
+
+
 class Event(Model):
     id: str
     title: str
@@ -85,6 +95,7 @@ class Event(Model):
     date: str
     date_precision: Literal["day", "month"] = "day"
     venue: str
+    venue_details: VenueDetails | None = None
     venue_tour_url: HttpUrl | None = None
     page_url: HttpUrl | None = None
     track: str | None = None
@@ -98,6 +109,10 @@ class Event(Model):
     tagline: str | None = None
     registration_status: Literal["open", "coming_soon", "fully_booked"] | None = None
     registration_note: str | None = None
+    format_note: str | None = None
+    programme_note: str | None = None
+    talks_announced: bool = True
+    """False while talk topics and titles are not published: speaker rows show none."""
     source_ids: list[str]
 
     @model_validator(mode="after")
