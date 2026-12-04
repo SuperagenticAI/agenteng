@@ -561,6 +561,8 @@ class Service:
         rows = []
         for d in self.catalogue.disciplines:
             row = {"id": d.id, "name": d.title, "short": d.short, "description": d.description}
+            if d.principles:
+                row["principles"] = d.principles
             if d.origin:
                 row["origin"] = {"label": d.origin.label, "href": str(d.origin.href)}
             if d.id in listed:
@@ -590,8 +592,87 @@ class Service:
             result.answer += " " + " ".join(
                 f"{r['name']}: {r['origin']['label']} ({r['origin']['href']})." for r in credits
             )
+        with_principles = [r for r in rows if r.get("principles")]
+        if with_principles:
+            result.answer += " " + " ".join(
+                f"{r['name']} principles: {r['principles']}" for r in with_principles
+            )
+
+    SITE_ONLY_DISCIPLINES = ("factory", "decision", "frontier")
+    AMBIGUOUS_DISCIPLINE_IDS = {
+        "code",
+        "search",
+        "loop",
+        "memory",
+        "eval",
+        "prompt",
+        "context",
+        "graph",
+        "protocol",
+    }
+
+    def discipline_aliases(self) -> dict[str, str]:
+        """Directory IDs plus site-only IDs (factory, decision, frontier) and common aliases."""
+        from .tool_directory import DISCIPLINES
+
+        aliases = {
+            "evaluation": "eval",
+            "evals": "eval",
+            "coding": "code",
+            "factories": "factory",
+            "decisions": "decision",
+            **{d: d for d in DISCIPLINES},
+            **{d: d for d in self.SITE_ONLY_DISCIPLINES},
+        }
+        for disc in self.catalogue.disciplines:
+            aliases[disc.id] = disc.id
+            aliases[disc.short.casefold()] = disc.id
+        return aliases
+
+    def named_discipline(self, plain: str):
+        """The site discipline a question names, or None when the wording is too ambiguous."""
+        for disc in self.catalogue.disciplines:
+            title = disc.title.casefold()
+            if title in plain or f"{disc.id} engineering" in plain:
+                return disc
+            if disc.id in self.AMBIGUOUS_DISCIPLINE_IDS:
+                continue
+            if re.search(rf"\b{re.escape(disc.id)}\b", plain):
+                return disc
+        return None
+
+    def discipline_answer(self, request: Request):
+        """Definition, principles and origin for a named site discipline."""
+        disc = self.named_discipline(request.query.casefold())
+        if disc is None:
+            return None
+        row = {
+            "id": disc.id,
+            "name": disc.title,
+            "short": disc.short,
+            "description": disc.description,
+        }
+        if disc.principles:
+            row["principles"] = disc.principles
+        if disc.origin:
+            row["origin"] = {"label": disc.origin.label, "href": str(disc.origin.href)}
+        in_directory = disc.id not in self.SITE_ONLY_DISCIPLINES
+        if not in_directory:
+            row["note"] = "no tool listings yet"
+            row["in_directory"] = False
+        else:
+            row["in_directory"] = True
+        parts = [f"{disc.title}: {disc.description}"]
+        if disc.principles:
+            parts.append(f"Principles: {disc.principles}")
+        if disc.origin:
+            parts.append(f"{disc.origin.label} ({disc.origin.href}).")
+        if not in_directory:
+            parts.append("No tool listings yet.")
+        return self.result(" ".join(parts), row, [])
 
     def default_live_event_id(self, request: Request) -> str | None:
+
         if request.event_id:
             return request.event_id
         scoped = self.matching_events(request)
@@ -1154,6 +1235,37 @@ class Service:
                             operation="learn", discipline=matched_disc, query=matched_disc or ""
                         )
                     )
+            definition = re.search(
+                r"\b(?:what(?:'s| is| are)|explain|define|tell me about|describe)\b",
+                request.query,
+                re.I,
+            )
+            named = self.named_discipline(request.query.casefold())
+            if (
+                named
+                and not request.event_id
+                and not request.city
+                and (
+                    definition
+                    or not (
+                        query_terms
+                        & {
+                            "tools",
+                            "tool",
+                            "frameworks",
+                            "libraries",
+                            "tickets",
+                            "agenda",
+                            "speakers",
+                            "conference",
+                            "events",
+                        }
+                    )
+                )
+            ):
+                found = self.discipline_answer(request)
+                if found is not None:
+                    return found
             if (
                 not request.event_id
                 and not request.city
@@ -1174,9 +1286,7 @@ class Service:
                     "conference",
                 }
             ):
-                from .tool_directory import DISCIPLINES
-
-                aliases = {"evaluation": "eval", "coding": "code", **{d: d for d in DISCIPLINES}}
+                aliases = self.discipline_aliases()
                 discipline = next(
                     (aliases[word] for word in sorted(query_terms) if word in aliases), None
                 )

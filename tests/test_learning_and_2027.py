@@ -1,4 +1,4 @@
-"""Tests for 2027 conferences, offline 14-discipline learning hub, and modern connect clients."""
+"""Tests for 2027 conferences, offline learning hub, and modern connect clients."""
 
 from __future__ import annotations
 
@@ -79,13 +79,13 @@ def test_learning_hub_overview_and_disciplines():
 
     overview = service.lookup(Request(operation="learn"))
     assert overview.status == "ok"
-    assert len(overview.data["disciplines"]) == 14
+    assert len(overview.data["disciplines"]) == 15
     assert {c["id"] for c in overview.data["upcoming_conferences"]} == {
         "agenteng-london-2027",
         "agenteng-sf-2027",
     }
 
-    for disc in ("harness", "protocol", "memory", "factory", "decision"):
+    for disc in ("harness", "protocol", "memory", "factory", "frontier", "decision"):
         res = service.lookup(Request(operation="learn", discipline=disc))
         assert res.status == "ok", disc
         assert res.data["discipline"]["id"] == disc
@@ -116,7 +116,7 @@ def test_learning_hub_overview_and_disciplines():
 
 
 def test_tools_factory_and_decision_point_to_learn():
-    for disc in ("factory", "decision"):
+    for disc in ("factory", "decision", "frontier"):
         res = run_cli("tools", "--discipline", disc)
         assert res.exit_code == 0, (disc, res.output)
         body = json.loads(res.output)

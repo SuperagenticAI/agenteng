@@ -392,6 +392,7 @@ class SiteDiscipline(Model):
     title: str
     short: str
     description: str
+    principles: str | None = None
     origin: DisciplineOrigin | None = None
 
 
@@ -563,7 +564,7 @@ class Request(Model):
     engine: Literal["lookup", "auto", "standard", "rlm"] = "lookup"
     limit: int = Field(default=20, ge=1, le=100)
     tool_id: str | None = Field(default=None, min_length=1, max_length=128)
-    discipline: DisciplineID | Literal["factory", "decision"] | None = None
+    discipline: DisciplineID | Literal["factory", "decision", "frontier"] | None = None
     kind: ToolKind | None = None
     category: str | None = Field(default=None, min_length=1, max_length=160)
     offset: int = Field(default=0, ge=0, le=10000)

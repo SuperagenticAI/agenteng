@@ -643,8 +643,50 @@ read('src/pages/LondonVideos.tsx');
 const talkSlug = text => text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const siteDisciplines = constant('disciplines').map(d => ({
   id: d.id, title: clean(d.title), short: d.short, description: clean(d.description),
+  ...(d.principles ? {principles: clean(d.principles)} : {}),
   ...(d.origin && d.origin.label && d.origin.href ? {origin: {label: d.origin.label, href: d.origin.href}} : {}),
 }));
+// Frontier Engineering curated override (scripts/curated/frontier-engineering.json):
+// site main does not yet list this discipline. Draft site PR #24 does. Drift guards
+// keep the override honest and print a note once the site publishes the same entry.
+const curatedFrontierText = fs.readFileSync(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), 'curated', 'frontier-engineering.json'),
+  'utf8',
+);
+hash.update('scripts/curated/frontier-engineering.json').update(curatedFrontierText);
+const curatedFrontier = JSON.parse(curatedFrontierText);
+const frontierHint = 'Review scripts/curated/frontier-engineering.json and docs/SITE-SYNC.md (Frontier Engineering curated override).';
+if (curatedFrontier.id !== 'frontier' || curatedFrontier.title !== 'Frontier Engineering') {
+  throw new Error('Frontier Engineering override has the wrong id or title. ' + frontierHint);
+}
+const siteFrontier = siteDisciplines.find(d => d.id === curatedFrontier.id);
+const frontierEntry = {
+  id: curatedFrontier.id,
+  title: curatedFrontier.title,
+  short: curatedFrontier.short,
+  description: clean(curatedFrontier.description),
+  ...(curatedFrontier.principles ? {principles: clean(curatedFrontier.principles)} : {}),
+  ...(curatedFrontier.origin && curatedFrontier.origin.label && curatedFrontier.origin.href
+    ? {origin: {label: curatedFrontier.origin.label, href: curatedFrontier.origin.href}} : {}),
+};
+function sameFrontier(a, b) {
+  return a.title === b.title && a.description === b.description
+    && (a.principles || '') === (b.principles || '')
+    && JSON.stringify(a.origin || null) === JSON.stringify(b.origin || null);
+}
+if (siteFrontier) {
+  if (sameFrontier(siteFrontier, frontierEntry)) {
+    console.log('NOTE Frontier Engineering: the site now publishes the same entry. The override is redundant; confirm and retire it.');
+  } else {
+    const diffs = ['title', 'description', 'principles', 'origin'].filter(k => JSON.stringify(siteFrontier[k] || null) !== JSON.stringify(frontierEntry[k] || null));
+    console.log('NOTE Frontier Engineering: using the site entry, which differs from the curated override (' + diffs.join(', ') + '). ' + frontierHint);
+  }
+} else {
+  const at = siteDisciplines.findIndex(d => d.id === 'decision');
+  if (at >= 0) siteDisciplines.splice(at, 0, frontierEntry);
+  else siteDisciplines.push(frontierEntry);
+  console.log('NOTE Frontier Engineering: curated override added; the site does not yet list this discipline.');
+}
 const shortFor = slug => siteDisciplines.filter(d => (speakerDisciplines[slug] || []).includes(d.id)).map(d => d.short);
 const eventIdFor = id => id === 'london-2026' ? london : id;
 const literalTalk = r => ({slug: r.slug, title: clean(r.title), kind: r.kind, city: r.city, event_id: eventIdFor(r.eventId),

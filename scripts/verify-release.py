@@ -129,6 +129,19 @@ assert version("agenteng") == agenteng.__version__
     )
     assert speakers["engine"] == "lookup" and len(speakers["data"]) == 4
     assert all(row["talk_title"] is None for row in speakers["data"])
+    disciplines_output = subprocess.check_output(
+        [str(environment / "bin/agenteng"), "--json", "disciplines"],
+        cwd=target,
+        env={k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "AGENTENG_CATALOGUE"}},
+        text=True,
+    )
+    disciplines = json.loads(disciplines_output)
+    items = disciplines["data"]["items"]
+    assert disciplines["engine"] == "lookup" and len(items) == 15
+    assert [row["id"] for row in items][-3:] == ["factory", "frontier", "decision"]
+    frontier = next(row for row in items if row["id"] == "frontier")
+    assert frontier["note"] == "no tool listings yet" and frontier["tool_count"] is None
+    assert frontier["origin"]["href"] == "https://www.youtube.com/watch?v=4AiKCcx825g"
     tools_output = subprocess.check_output(
         [str(environment / "bin/agenteng"), "--json", "tools", "--limit", "100", "--status", "all"],
         cwd=target,

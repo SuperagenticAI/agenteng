@@ -157,14 +157,17 @@ def test_a2a_rows_stay_out_of_general_search():
 def test_site_disciplines_factory_and_decision():
     result = lookup(operation="disciplines")
     items = result.data["items"]
-    assert [d["id"] for d in items][-2:] == ["factory", "decision"]
-    assert len(items) == 14
+    assert [d["id"] for d in items][-3:] == ["factory", "frontier", "decision"]
+    assert len(items) == 15
     extra = [d for d in items if not d["in_directory"]]
-    assert {d["id"] for d in extra} == {"factory", "decision"}
+    assert {d["id"] for d in extra} == {"factory", "frontier", "decision"}
     assert all(d["tool_count"] is None and d["note"] == "no tool listings yet" for d in extra)
     assert all(d["tool_count"] > 0 for d in items if d["in_directory"])
-    assert result.answer.startswith("14 agent-engineering disciplines")
-    assert "Factory Engineering and Decision Engineering: no tool listings yet." in result.answer
+    assert result.answer.startswith("15 agent-engineering disciplines")
+    assert (
+        "Factory Engineering and Frontier Engineering and Decision Engineering: no tool listings yet."
+        in result.answer
+    )
 
 
 def test_themes_stay_london_tracks_and_alias():
@@ -359,13 +362,13 @@ def catalogue_with_discipline_origins() -> Catalogue:
 
 def test_discipline_origin_is_optional_and_shown():
     live = lookup(operation="disciplines")
-    assert len(live.data["items"]) == 14
-    assert all(not d.get("origin") for d in live.data["items"])
+    assert len(live.data["items"]) == 15
+    assert all(not d.get("origin") for d in live.data["items"] if d["id"] != "frontier")
     service = Service(catalogue=catalogue_with_discipline_origins())
     result = service.lookup(Request(operation="disciplines"))
     items = result.data["items"]
-    assert [d["id"] for d in items][-3:] == ["factory", "goal", "decision"]
-    assert len(items) == 15
+    assert [d["id"] for d in items][-4:] == ["factory", "frontier", "goal", "decision"]
+    assert len(items) == 16
     factory = next(d for d in items if d["id"] == "factory")
     assert factory["origin"]["label"] == "Term coined by Warp"
     assert factory["origin"]["href"].endswith("factory-engineering-software-factories")
@@ -373,7 +376,7 @@ def test_discipline_origin_is_optional_and_shown():
     assert goal["in_directory"] is False and goal["note"] == "no tool listings yet"
     assert "Goal Engineering" in result.answer
     assert (
-        "Factory Engineering and Goal Engineering and Decision Engineering: no tool listings yet."
+        "Factory Engineering and Frontier Engineering and Goal Engineering and Decision Engineering: no tool listings yet."
         in result.answer
     )
     assert "Term coined by Warp" in result.answer
