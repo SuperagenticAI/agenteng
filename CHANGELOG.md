@@ -8,7 +8,8 @@
 - London 2027 is described with "limited spaces" instead of an attendee count, and the venue is about a 3 minute walk from ExCeL London. Nikolai Chisler is listed as Head of GSI Partnerships, EMEA, JetBrains.
 - London 2027 links now point at the homepage, https://agentengineering.world/, which is where the site serves it (`/london-2027` redirects there).
 - The London 2027 FAQs now cover how to register and what tickets cost, and how to download an invoice or receipt from Luma (https://luma.com/settings/payment).
-- The exporter reads the participation policy from the site's `public/llms-full.txt` (falling back to `public/llms.txt` on older site commits), accepts conditional expressions in the site data, and lists Meryem Arik's opening-only London 2026 recording, with its "Opening of the talk only. The full talk is not available." note, once the site publishes it. The committed catalogue is still exported from site commit `ec2b37e`.
+- The exporter reads the participation policy from the site's `public/llms-full.txt` (falling back to `public/llms.txt` on older site commits) and accepts conditional expressions in the site data. The committed catalogue is still exported from site commit `ec2b37e`.
+- The exporter keeps Meryem Arik's talk out of the gallery and recordings, at her request, and fails if a row for her recording would be exported.
 
 ## 0.0.31 - 2026-12-04
 

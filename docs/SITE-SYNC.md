@@ -200,5 +200,5 @@ Run `python scripts/check-website-commands.py WEBSITE_REPO` after each sync.
 ## Exporter notes for newer site commits
 
 - The participation policy is read from `public/llms-full.txt` when it exists (the site's `public/llms.txt` is now a short summary) and from `public/llms.txt` on older site commits.
-- Meryem Arik: older site commits leave her talk out of `/london-2027/videos`. Newer ones list the opening of her talk only (`PARTIAL_RECORDING_NOTE`: "Opening of the talk only. The full talk is not available."). The exporter handles both and fails if the note changes. The committed catalogue is still exported from site commit `ec2b37e`, so it does not list her recording yet; the next export from site main will.
+- Meryem Arik asked that her talk not be published. The exporter always omits her recording from the gallery and `/london-2026/videos`, and fails if the site listing no longer excludes her or if a row for her would be exported.
 - The literal evaluator now accepts conditional expressions (`a ? b : c`), which the site uses for the ticket FAQ answer.

@@ -621,6 +621,7 @@ for (const needle of [
   'status: "recording-coming-soon"',
   'slug: `sf-code-engineering-${slugify(s.talk!.title)}`.slice(0, 90).replace(/-$/, "")',
   'topics: ["Code", "Harness"],',
+  'slot.speakerSlug !== "meryem-arik"',
   'slug: "london-2026-lightning-talks"',
   'slug: "sf-code-engineering-2026-recap"',
   'const londonRecordingIds',
@@ -631,13 +632,8 @@ for (const needle of [
   'export const sfGallery: Talk[] = sfRecordings;',
   'export const talks: Talk[] = [...londonVideos, ...sfRecordings, ...a2aTalks];',
 ]) if (!talksText.includes(needle)) throw new Error('talks.ts drift: ' + needle);
-// Meryem Arik: older site commits leave her out of /london-2026/videos. Newer ones list the
-// opening of her talk only, with a note saying the full talk is not available.
-const meryemExcluded = talksText.includes('slot.speakerSlug !== "meryem-arik"');
-const partialNote = meryemExcluded ? null : constant('PARTIAL_RECORDING_NOTE');
-if (!meryemExcluded && partialNote !== 'Opening of the talk only. The full talk is not available.') {
-  throw new Error('talks.ts drift: Meryem Arik partial recording note');
-}
+// Meryem Arik asked that her talk not be published. Keep her recording out of
+// the gallery and /london-2026/videos, even if a site commit lists it.
 const korchaginNotice = 'Recording coming soon, awaiting approval.';
 if (!talksText.includes('"' + korchaginNotice + '"')) throw new Error('talks.ts drift: Korchagin recording notice');
 const londonBlock = talksText.slice(talksText.indexOf('const londonTalks'), talksText.indexOf('const londonWelcome'));
@@ -740,11 +736,11 @@ const recordingIds = constant('londonRecordingIds');
 const recordingOrder = constant('londonRecordingOrder');
 talks.push({...literalTalk(welcome), gallery: 'london'});
 const londonTalkSlots = constant('agenda')
-  .filter(a => a.kind === 'talk' && a.speakerSlug && !(meryemExcluded && a.speakerSlug === 'meryem-arik'))
+  .filter(a => a.kind === 'talk' && a.speakerSlug && a.speakerSlug !== 'meryem-arik')
   .sort((a, b) => recordingOrder.indexOf(a.speakerSlug) - recordingOrder.indexOf(b.speakerSlug));
 if (recordingOrder.length !== londonTalkSlots.length ||
     recordingOrder.some(s => !londonTalkSlots.some(a => a.speakerSlug === s))) {
-  throw new Error('talks.ts drift: londonRecordingOrder does not match the published London talks (check the Meryem Arik entry on /london-2026/videos)');
+  throw new Error('talks.ts drift: londonRecordingOrder does not match the published London talks (Meryem Arik is excluded from /london-2026/videos)');
 }
 for (const slot of londonTalkSlots) {
   const sp = roster.find(r => r.slug === slot.speakerSlug);
@@ -755,7 +751,6 @@ for (const slot of londonTalkSlots) {
     event_name: 'Agent Engineering London 2026', event_url: site + '/london-2026', date: '2026-10-16',
     speaker: {name: sp.name, role: sp.role, company: sp.company, slug: sp.slug}, topics: shortFor(sp.slug),
     youtube_id: youtubeId, transcript: null, recording_notice: recordingNotice,
-    ...(sp.slug === 'meryem-arik' && partialNote ? {summary: clean(partialNote)} : {}),
     ai_generated: false, status: youtubeId ? 'recorded' : 'recording-coming-soon', session_id: slot.id, gallery: 'london'});
 }
 talks.push({...literalTalk(lightning), gallery: 'london'});
@@ -774,6 +769,7 @@ for (const s of codeSpeakers) {
     speaker: {name: s.name, role: s.role, company: s.company, slug: s.slug}, topics: ['Code', 'Harness'],
     youtube_id: null, transcript: null, recording_notice: null, ai_generated: false, status: 'recording-coming-soon', session_id: null, gallery: null});
 }
+if (talks.some(t => t.speaker && t.speaker.slug === 'meryem-arik')) throw new Error('Meryem Arik recording must not be exported');
 if (new Set(talks.map(t => t.slug)).size !== talks.length) throw new Error('Duplicate talk slugs');
 for (const t of talks) {
   t.url = t.gallery ? site + '/gallery/' + t.slug : sfEvents;
