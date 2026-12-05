@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-fec07f6ddb54",
-  "published_at": "2026-12-04T21:49:26.252Z",
+  "version": "website-b008ef9d1f00",
+  "published_at": "2026-12-05T10:00:40.533Z",
   "source_commit": "ec2b37ed500af4f63f669cc396b048f4d8e19916",
-  "source_hash": "fec07f6ddb54071d8909ca270bf4d68090b07ee1bdc9d071c371aa9d273fa075",
+  "source_hash": "b008ef9d1f0082bdf440c29c8ccb09ca57bfbfba2e485e143a56a1062fa4bb8f",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -238,20 +238,44 @@
         "travel": [
           "Next to Royal Victoria DLR.",
           "A few minutes' walk to Custom House (Elizabeth line).",
-          "About 5 minutes' walk from ExCeL London."
+          "About a 3 minute walk from ExCeL London."
         ]
       },
-      "page_url": "https://agentengineering.world/london-2027",
+      "page_url": "https://agentengineering.world/",
       "track": "single",
       "start": "2027-02-17T09:00:00+00:00",
       "end": "2027-02-17T17:00:00+00:00",
       "speaker_submission_status": "invited_only",
       "tagline": "One day. One track. The engineering behind AI agents.",
-      "format_note": "One day, single track, about 100 attendees.",
+      "format_note": "One day, single track, limited spaces.",
       "programme_note": "Tentative programme: 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon.",
       "talks_announced": false,
-      "registration_status": "coming_soon",
-      "registration_note": "Registration opening soon.",
+      "registration_status": "open",
+      "registration_note": "Registration is open on Luma.",
+      "registration_url": "https://luma.com/agentenglondon2027",
+      "offers": [
+        {
+          "name": "Early bird",
+          "amount": 99,
+          "currency": "GBP",
+          "valid_from": "2026-12-05T00:00:00+00:00",
+          "valid_until": "2027-01-12T00:00:00+00:00"
+        },
+        {
+          "name": "Regular",
+          "amount": 149,
+          "currency": "GBP",
+          "valid_from": "2027-01-12T00:00:00+00:00",
+          "valid_until": "2027-01-26T00:00:00+00:00"
+        },
+        {
+          "name": "Late bird",
+          "amount": 199,
+          "currency": "GBP",
+          "valid_from": "2027-01-26T00:00:00+00:00",
+          "valid_until": "2027-02-17T17:00:00+00:00"
+        }
+      ],
       "source_ids": [
         "agenteng-london-2027"
       ]
@@ -897,7 +921,7 @@
     {
       "id": "nikolai-chisler",
       "name": "Nikolai Chisler",
-      "role": "",
+      "role": "Head of GSI Partnerships, EMEA",
       "company": "JetBrains",
       "event_ids": [
         "agenteng-london-2027"
@@ -1597,7 +1621,7 @@
     {
       "id": "london2027-faq-2",
       "question": "How do I get to the Agent Engineering London 2027 venue?",
-      "answer": "The venue is next to Royal Victoria DLR. It is a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London.",
+      "answer": "The venue is next to Royal Victoria DLR. It is a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-2"
@@ -1606,7 +1630,7 @@
     {
       "id": "london2027-faq-3",
       "question": "What is the format of Agent Engineering London 2027?",
-      "answer": "One day, single track, about 100 attendees.",
+      "answer": "One day, single track, limited spaces.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-3"
@@ -1624,7 +1648,7 @@
     {
       "id": "london2027-faq-5",
       "question": "Who is speaking at Agent Engineering London 2027?",
-      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
+      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains, Head of GSI Partnerships, EMEA), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-5"
@@ -1632,8 +1656,8 @@
     },
     {
       "id": "london2027-faq-6",
-      "question": "When does registration open for Agent Engineering London 2027?",
-      "answer": "Registration is opening soon. Details will be published at https://agentengineering.world/london-2027.",
+      "question": "How do I register for Agent Engineering London 2027, and what do tickets cost?",
+      "answer": "Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £149 from 12 January, and Late bird is £199 from 26 January until the event on 17 February 2027.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-6"
@@ -1641,8 +1665,8 @@
     },
     {
       "id": "london2027-faq-7",
-      "question": "Will there be food and refreshments at Agent Engineering London 2027?",
-      "answer": "Lunch and refreshments are planned. Final catering details will be shared before the event.",
+      "question": "How do I download an invoice or receipt for my ticket?",
+      "answer": "Invoices and receipts for Luma tickets are downloaded from Luma. Open https://luma.com/settings/payment (Luma Settings, Payment tab), click the three dots beside your ticket and choose Download Receipt or Download Invoice. You can add your billing address and tax information, then print or save it as a PDF.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-7"
@@ -1650,11 +1674,20 @@
     },
     {
       "id": "london2027-faq-8",
+      "question": "Will there be food and refreshments at Agent Engineering London 2027?",
+      "answer": "Lunch and refreshments are planned. Final catering details will be shared before the event.",
+      "event_id": "agenteng-london-2027",
+      "source_ids": [
+        "london2027-faq-8"
+      ]
+    },
+    {
+      "id": "london2027-faq-9",
       "question": "Is Agent Engineering London 2027 the same as London 2026?",
       "answer": "No. Builders Edition is the second London edition, on Wednesday 17 February 2027, at a different venue from London 2026. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
-        "london2027-faq-8"
+        "london2027-faq-9"
       ]
     },
     {
@@ -3091,14 +3124,14 @@
     "next_event": {
       "name": "Agent Engineering London 2027",
       "when": "17 February 2027",
-      "url": "https://agentengineering.world/london-2027"
+      "url": "https://agentengineering.world/"
     },
     "previous_event": {
       "name": "Agent Engineering London",
       "when": "16 October 2026",
       "url": "https://agentengineering.world/london-2026"
     },
-    "london_2027": "https://agentengineering.world/london-2027",
+    "london_2027": "https://agentengineering.world/",
     "san_francisco_2027": "https://agentengineering.world/san-francisco",
     "london_2026": "https://agentengineering.world/london-2026",
     "gallery": "https://agentengineering.world/gallery",
@@ -4130,98 +4163,105 @@
     },
     {
       "id": "agenteng-london-2027",
-      "url": "https://agentengineering.world/london-2027",
-      "text": "Agent Engineering London 2027: Builders Edition. Wednesday, 17 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London. One day, single track, about 100 attendees. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration opening soon.",
+      "url": "https://agentengineering.world/",
+      "text": "Agent Engineering London 2027: Builders Edition. Wednesday, 17 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London. One day, single track, limited spaces. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird £99 until 11 January 2027, Regular £149 from 12 January, Late bird £199 from 26 January until the event on 17 February 2027.",
       "event_id": "agenteng-london-2027",
       "kind": "event"
     },
     {
       "id": "london2027-speaker-daniela-petruzalek",
-      "url": "https://agentengineering.world/london-2027",
+      "url": "https://agentengineering.world/",
       "text": "Daniela Petruzalek, Senior Developer Relations Engineer, Google. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "speaker"
     },
     {
       "id": "london2027-speaker-sultan-al-awar",
-      "url": "https://agentengineering.world/london-2027",
+      "url": "https://agentengineering.world/",
       "text": "Sultan Al Awar, Solutions Architect, Databricks. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "speaker"
     },
     {
       "id": "london2027-speaker-nikolai-chisler",
-      "url": "https://agentengineering.world/london-2027",
-      "text": "Nikolai Chisler, JetBrains. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
+      "url": "https://agentengineering.world/",
+      "text": "Nikolai Chisler, Head of GSI Partnerships, EMEA, JetBrains. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "speaker"
     },
     {
       "id": "london2027-speaker-xiaowei-zhu",
-      "url": "https://agentengineering.world/london-2027",
+      "url": "https://agentengineering.world/",
       "text": "Xiaowei Zhu, International Business Development Leader, AWS. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "speaker"
     },
     {
       "id": "london2027-faq-0",
-      "url": "https://agentengineering.world/london-2027#faq",
+      "url": "https://agentengineering.world/#faq",
       "text": "When is Agent Engineering London 2027?\nWednesday, 17 February 2027. This is the Builders Edition.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-1",
-      "url": "https://agentengineering.world/london-2027#faq",
+      "url": "https://agentengineering.world/#faq",
       "text": "Where is Agent Engineering London 2027?\nCrowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-2",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "How do I get to the Agent Engineering London 2027 venue?\nThe venue is next to Royal Victoria DLR. It is a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London.",
+      "url": "https://agentengineering.world/#faq",
+      "text": "How do I get to the Agent Engineering London 2027 venue?\nThe venue is next to Royal Victoria DLR. It is a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-3",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "What is the format of Agent Engineering London 2027?\nOne day, single track, about 100 attendees.",
+      "url": "https://agentengineering.world/#faq",
+      "text": "What is the format of Agent Engineering London 2027?\nOne day, single track, limited spaces.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-4",
-      "url": "https://agentengineering.world/london-2027#faq",
+      "url": "https://agentengineering.world/#faq",
       "text": "What is the programme for Agent Engineering London 2027?\nThe programme is tentative: 09:00 to 17:00 of 20-minute talks. Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-5",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Who is speaking at Agent Engineering London 2027?\nConfirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
+      "url": "https://agentengineering.world/#faq",
+      "text": "Who is speaking at Agent Engineering London 2027?\nConfirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains, Head of GSI Partnerships, EMEA), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-6",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "When does registration open for Agent Engineering London 2027?\nRegistration is opening soon. Details will be published at https://agentengineering.world/london-2027.",
+      "url": "https://agentengineering.world/#faq",
+      "text": "How do I register for Agent Engineering London 2027, and what do tickets cost?\nRegistration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £149 from 12 January, and Late bird is £199 from 26 January until the event on 17 February 2027.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-7",
-      "url": "https://agentengineering.world/london-2027#faq",
-      "text": "Will there be food and refreshments at Agent Engineering London 2027?\nLunch and refreshments are planned. Final catering details will be shared before the event.",
+      "url": "https://agentengineering.world/#faq",
+      "text": "How do I download an invoice or receipt for my ticket?\nInvoices and receipts for Luma tickets are downloaded from Luma. Open https://luma.com/settings/payment (Luma Settings, Payment tab), click the three dots beside your ticket and choose Download Receipt or Download Invoice. You can add your billing address and tax information, then print or save it as a PDF.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },
     {
       "id": "london2027-faq-8",
-      "url": "https://agentengineering.world/london-2027#faq",
+      "url": "https://agentengineering.world/#faq",
+      "text": "Will there be food and refreshments at Agent Engineering London 2027?\nLunch and refreshments are planned. Final catering details will be shared before the event.",
+      "event_id": "agenteng-london-2027",
+      "kind": "faq"
+    },
+    {
+      "id": "london2027-faq-9",
+      "url": "https://agentengineering.world/#faq",
       "text": "Is Agent Engineering London 2027 the same as London 2026?\nNo. Builders Edition is the second London edition, on Wednesday 17 February 2027, at a different venue from London 2026. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"

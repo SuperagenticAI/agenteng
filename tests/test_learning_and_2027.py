@@ -28,14 +28,15 @@ def test_london_2027_and_sf_2027_in_catalogue_and_cli():
     assert london27.city == "London"
     assert "Crowne Plaza London Docklands" in london27.venue
     assert "Everyman" not in london27.venue
-    assert london27.registration_status == "coming_soon"
-    assert london27.offers == []
-    assert london27.registration_url is None
-    assert str(london27.page_url) == f"{SITE}/london-2027"
-    # Curated facts: about 100 attendees, no talk counts, no prices.
+    assert london27.registration_status == "open"
+    assert [o.name for o in london27.offers] == ["Early bird", "Regular", "Late bird"]
+    assert [o.amount for o in london27.offers] == [99, 149, 199]
+    assert str(london27.registration_url) == "https://luma.com/agentenglondon2027"
+    assert str(london27.page_url) == f"{SITE}/"
+    # Curated facts: limited spaces (no attendee count), no talk counts.
     london27_json = json.dumps(service.event_data(london27))
-    assert "about 100 attendees" in london27_json
-    assert "limited spaces" not in london27_json.casefold()
+    assert "Limited spaces".casefold() in london27_json.casefold()
+    assert "100 attendees" not in london27_json
     assert "\u2014" not in london27_json
 
     sf27 = service.events["agenteng-sf-2027"]
@@ -56,14 +57,12 @@ def test_london_2027_and_sf_2027_in_catalogue_and_cli():
         payload = json.loads(res.output)
         assert payload["data"][0]["id"] == "agenteng-london-2027"
 
-    # Tickets coming soon (zero prices / offers)
+    # Tickets are open on Luma with three published price windows.
     tickets = json.loads(run_cli("tickets", "london-2027").output)
     assert tickets["status"] == "ok"
-    assert tickets["data"]["registration_status"] == "coming_soon"
-    assert tickets["data"]["current_offers"] == []
-    assert tickets["data"]["published_offers"] == []
-    assert tickets["data"]["page_url"] == f"{SITE}/london-2027"
-    assert "£" not in tickets["answer"]
+    assert tickets["data"]["registration_status"] == "open"
+    assert len(tickets["data"]["published_offers"]) == 3
+    assert tickets["data"]["registration_url"] == "https://luma.com/agentenglondon2027"
 
     # FAQs for 2027 editions
     l27_faqs = json.loads(run_cli("faq", "--event", "london-2027").output)
@@ -100,7 +99,7 @@ def test_learning_hub_overview_and_disciplines():
         assert res.data["discipline"]["primitives"]
         assert res.data["discipline"]["practices"]
         assert res.data["website"] == SITE
-        assert f"{SITE}/london-2027" in res.answer
+        assert f"{SITE}/)" in res.answer
 
         console = make_console(record=True, width=100)
         render_result(res, "learn", console)

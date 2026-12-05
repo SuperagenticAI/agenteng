@@ -321,7 +321,7 @@ def learn(service: Service, request: Request) -> Result:
         return service.result(
             f"{disc.title}: {disc.description} "
             f"{len(talks)} matching talk(s), {tool_count} tool listing(s). "
-            f"Explore live at Agent Engineering London 2027 ({SITE}/london-2027).",
+            f"Explore live at Agent Engineering London 2027 ({SITE}/).",
             data,
             source_ids,
         )
@@ -364,7 +364,7 @@ def learn(service: Service, request: Request) -> Result:
     return service.result(
         f"Agent Engineering Learning Hub: {len(items)} disciplines, {len(service.catalogue.talks)} talks/videos, "
         f"{len(service.tool_directory.tools)} tools. Run `agenteng learn <discipline>` (e.g. `agenteng learn harness`) "
-        f"or explore London 2027 at {SITE}/london-2027.",
+        f"or explore London 2027 at {SITE}/.",
         data,
         source_ids,
     )

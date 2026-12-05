@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.0.32 - 2026-12-05
+
+- London 2027 registration is now open. The curated override sets `registration_status: open`, the Luma registration link https://luma.com/agentenglondon2027 and three published offers in GBP: Early bird £99 (from 5 December 2026 until 11 January 2027), Regular £149 (12 to 25 January) and Late bird £199 (26 January until the event on 17 February 2027). `agenteng tickets london-2027`, `agenteng event london-2027`, the ask answers, REST, MCP and A2A show them. The exporter fails if the site publishes different prices or a different Luma URL.
+- London 2027 is described with "limited spaces" instead of an attendee count, and the venue is about a 3 minute walk from ExCeL London. Nikolai Chisler is listed as Head of GSI Partnerships, EMEA, JetBrains.
+- London 2027 links now point at the homepage, https://agentengineering.world/, which is where the site serves it (`/london-2027` redirects there).
+- The London 2027 FAQs now cover how to register and what tickets cost, and how to download an invoice or receipt from Luma (https://luma.com/settings/payment).
+- The exporter reads the participation policy from the site's `public/llms-full.txt` (falling back to `public/llms.txt` on older site commits), accepts conditional expressions in the site data, and lists Meryem Arik's opening-only London 2026 recording, with its "Opening of the talk only. The full talk is not available." note, once the site publishes it. The committed catalogue is still exported from site commit `ec2b37e`.
+
 ## 0.0.31 - 2026-12-04
 
 - London 2027 facts now come from a curated override (`scripts/curated/london-2027.json`) layered on the site export, because the site still lists Everyman Canary Wharf. Agent Engineering London 2027, Builders Edition is Wednesday 17 February 2027 at Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990), next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about 5 minutes' walk from ExCeL London. It is one day, single track, about 100 attendees, with a tentative programme of 09:00 to 17:00 of 20-minute talks. Registration is opening soon at https://agentengineering.world/london-2027. Confirmed speakers: Daniela Petruzalek (Google), Sultan Al Awar (Databricks), Nikolai Chisler (JetBrains) and Xiaowei Zhu (AWS). Talk topics and titles are announcing soon. London 2026 stays at Everyman. San Francisco 2027 stays 29 June 2027, venue to be announced.

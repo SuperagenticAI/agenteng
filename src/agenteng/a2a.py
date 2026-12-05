@@ -32,7 +32,7 @@ from .models import Request
 def agent_card(service):
     return AgentCard(
         name="Agent Engineering HQ: AgentEng Conference",
-        description="AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ technical events in London and San Francisco. Next flagship conferences: London 2027 Builders Edition (17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL, about 100 attendees, https://agentengineering.world/london-2027) and San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). Discover dates, speakers, full talk abstracts, agendas, FAQ, venue, learning resources across the agent engineering disciplines, Verification Engineering checklists and release gates, and a 456-tool directory. Catalogue lookups use no model calls.",
+        description="AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ technical events in London and San Francisco. Next flagship conferences: London 2027 Builders Edition (17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL, limited spaces, https://agentengineering.world/) and San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). Discover dates, speakers, full talk abstracts, agendas, FAQ, venue, learning resources across the agent engineering disciplines, Verification Engineering checklists and release gates, and a 456-tool directory. Catalogue lookups use no model calls.",
         version="1.0",
         provider=AgentProvider(
             organization="Agent Engineering HQ", url="https://agentengineering.world"

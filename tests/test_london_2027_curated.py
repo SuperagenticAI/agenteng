@@ -2,8 +2,8 @@
 
 The site still publishes the Everyman venue for London 2027, so scripts/curated/london-2027.json
 is layered on the export. These tests fail if a re-export silently reverts the override, and if
-London 2027 ever shows talk counts, superlatives, prices, tiers, offers, sponsors or other
-conference names.
+London 2027 ever shows talk counts, superlatives, sponsors, a stale venue or other conference
+names. Ticket windows and the Luma link are curated facts and are asserted below.
 """
 
 from __future__ import annotations
@@ -49,14 +49,6 @@ FORBIDDEN = {
         r"\b(?:best|largest|premier|leading|biggest|greatest|foremost|top|number one|world-class)\b",
         re.I,
     ),
-    "price": re.compile(
-        r"[£$€]\s?\d|\b(?:GBP|USD|EUR)\b|\bprices?\b|\bcosts?\b|\bfree\b|\bdiscounts?\b", re.I
-    ),
-    "tier": re.compile(
-        r"\b(?:tiers?|early[- ]bird|early|vip|general admission|student|passes|standard ticket)\b",
-        re.I,
-    ),
-    "offer": re.compile(r"\boffers?\b|\bpromo\w*\b|\bcoupons?\b", re.I),
     "sponsor": re.compile(r"\bsponsors?\b|\bsponsored\b|\bsponsorship\b|\bsupporters?\b", re.I),
     "other conference": re.compile(
         r"AI Engineer\b|NeurIPS|ICML|KubeCon|re:Invent|World'?s Fair|Ray Summit|Data \+ AI"
@@ -214,15 +206,25 @@ def test_override_is_in_the_catalogue(svc):
     assert event.venue == VENUE == CURATED["venue"]
     assert event.venue_tour_url is None
     assert event.track == "single"
-    assert event.format_note == "One day, single track, about 100 attendees."
+    assert event.format_note == "One day, single track, limited spaces."
     assert event.programme_note.startswith(
         "Tentative programme: 09:00 to 17:00 of 20-minute talks."
     )
     assert event.talks_announced is False
-    assert event.registration_status == "coming_soon"
-    assert event.registration_note == "Registration opening soon."
-    assert event.offers == [] and event.registration_url is None
-    assert str(event.page_url) == f"{SITE}/london-2027"
+    assert event.registration_status == "open"
+    assert event.registration_note == "Registration is open on Luma."
+    assert str(event.registration_url) == "https://luma.com/agentenglondon2027"
+    assert [(o.name, o.amount, o.currency) for o in event.offers] == [
+        ("Early bird", 99, "GBP"),
+        ("Regular", 149, "GBP"),
+        ("Late bird", 199, "GBP"),
+    ]
+    # Early bird opens 5 December 2026; each window ends where the next begins.
+    assert event.offers[0].valid_from.isoformat() == "2026-12-05T00:00:00+00:00"
+    assert event.offers[0].valid_until == event.offers[1].valid_from
+    assert event.offers[1].valid_until == event.offers[2].valid_from
+    assert event.offers[2].valid_until == event.end
+    assert str(event.page_url) == f"{SITE}/"
     assert (event.start.hour, event.end.hour) == (9, 17)
     details = event.venue_details
     assert (details.latitude, details.longitude) == (51.50847, 0.0199)
@@ -230,7 +232,8 @@ def test_override_is_in_the_catalogue(svc):
     travel = " ".join(details.travel)
     assert "Royal Victoria DLR" in travel
     assert "Custom House (Elizabeth line)" in travel
-    assert "5 minutes' walk from ExCeL London" in travel
+    assert "3 minute walk from ExCeL London" in travel
+    assert "5 minutes" not in travel
     # The catalogue is the export plus the override: a re-export must not revert any of it.
     assert CURATED["venue_details"] == details.model_dump(mode="json")
     assert {q["question"] for q in CURATED["faqs"]} == {
@@ -250,7 +253,10 @@ def test_confirmed_speakers_and_the_shared_daniela_record(svc):
     assert by_id["daniela-petruzalek"].role == "Senior Developer Relations Engineer"
     assert by_id["sultan-al-awar"].company == "Databricks"
     assert by_id["sultan-al-awar"].role == "Solutions Architect"
-    assert (by_id["nikolai-chisler"].company, by_id["nikolai-chisler"].role) == ("JetBrains", "")
+    assert (by_id["nikolai-chisler"].company, by_id["nikolai-chisler"].role) == (
+        "JetBrains",
+        "Head of GSI Partnerships, EMEA",
+    )
     assert by_id["xiaowei-zhu"].company == "AWS"
     assert by_id["xiaowei-zhu"].role == "International Business Development Leader"
     # One Daniela record, linked to both the MongoDB evening and London 2027.
@@ -319,8 +325,10 @@ def test_questions_say_the_new_facts(svc):
     topics = svc.lookup(Request(operation="ask", query="what are the talk topics at London 2027"))
     assert "announcing soon" in topics.answer
     reg = svc.lookup(Request(operation="ask", query="when does registration open for London 2027"))
-    assert "Registration opening soon" in reg.answer and f"{SITE}/london-2027" in reg.answer
-    assert reg.data["current_offers"] == [] and reg.data["published_offers"] == []
+    assert "Registration is open on Luma" in reg.answer
+    assert "https://luma.com/agentenglondon2027" in reg.answer or (
+        reg.data.get("registration_url") == "https://luma.com/agentenglondon2027"
+    )
 
 
 def test_london_2026_venue_still_says_everyman(svc):
@@ -368,9 +376,16 @@ def test_past_offers_stay_out_of_next_and_upcoming_answers(svc):
     assert svc.events["agenteng-london-2026"].offers
     upcoming = svc.lookup(Request(operation="events", upcoming=True))
     assert [e["id"] for e in upcoming.data] == [L27, "agenteng-sf-2027"]
-    assert all(e.get("offers") == [] for e in upcoming.data)
-    blob = json.dumps(upcoming.model_dump(mode="json"))
-    assert "Early bird" not in blob and "GBP" not in blob
+    by_id = {e["id"]: e for e in upcoming.data}
+    assert [o["name"] for o in by_id[L27]["offers"]] == ["Early bird", "Regular", "Late bird"]
+    assert by_id["agenteng-sf-2027"]["offers"] == []
+    # London 2026 ticket windows are in the past and never appear in upcoming output.
+    old = {
+        o["name"]
+        for o in json.loads(svc.events["agenteng-london-2026"].model_dump_json())["offers"]
+    }
+    assert old
+    assert "agenteng-london-2026" not in by_id
     for q in (
         "what is the next AI engineering conference in London",
         "is there an AI agent conference in London",
@@ -384,8 +399,6 @@ def test_past_offers_stay_out_of_next_and_upcoming_answers(svc):
             else (result.data or {}).get("events") or []
         )
         assert rows and rows[0]["id"] == L27, q
-        assert "Early bird" not in json.dumps(rows)
-        assert "GBP" not in result.answer and "£" not in result.answer
         past = [e for e in rows if e["id"] == "agenteng-london-2026"]
         assert all(e.get("offers") == [] for e in past), q
 
@@ -423,12 +436,12 @@ def test_cli_json_and_rich(frozen_cli):
         assert_clean(text, f"rich {op}")
     assert "Crowne Plaza London Docklands" in shown["event"]
     assert "Getting there:" in shown["event"] and "Custom House" in shown["event"]
-    assert "One day, single track, about 100 attendees." in shown["event"]
+    assert "One day, single track, limited spaces." in shown["event"]
     assert "Coordinates: 51.50847, 0.01990" in shown["venue"]
     assert "Talk: announcing soon" in shown["speakers"]
     assert "20-minute talks" in shown["agenda"]
-    assert "Registration opening soon." in shown["tickets"]
-    assert "Published prices" not in shown["tickets"]
+    assert "Registration is open on Luma." in shown["tickets"]
+    assert "https://luma.com/agentenglondon2027" in shown["tickets"]
 
 
 def a2a_message(parts):
@@ -513,9 +526,6 @@ def test_guard_patterns_catch_what_they_should():
     bad = {
         "talk count": ["around 8 main talks", "2 lightning talks", "eight talks", "ten sessions"],
         "superlative": ["the best conference", "largest", "a premier event", "the leading series"],
-        "price": ["£99", "$50 ticket", "ticket prices", "free entry"],
-        "tier": ["early bird", "VIP tier", "Early registration"],
-        "offer": ["special offer", "promo code"],
         "sponsor": ["our sponsors", "sponsorship"],
         "other conference": ["AI Engineer World's Fair", "KubeCon"],
         "stale venue": ["Everyman Canary Wharf", "Level Minus Two"],

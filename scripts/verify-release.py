@@ -118,7 +118,8 @@ assert version("agenteng") == agenteng.__version__
     assert upcoming["data"][0]["id"] == "agenteng-london-2027"
     assert "Crowne Plaza London Docklands" in upcoming["data"][0]["venue"]
     assert "Everyman" not in json.dumps(upcoming["data"][0])
-    assert upcoming["data"][0]["offers"] == []
+    assert [o["amount"] for o in upcoming["data"][0]["offers"]] == [99, 149, 199]
+    assert upcoming["data"][0]["registration_url"] == "https://luma.com/agentenglondon2027"
     speakers = json.loads(
         subprocess.check_output(
             [

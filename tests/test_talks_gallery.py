@@ -128,9 +128,9 @@ def test_restructured_urls_and_no_talks_urls():
     assert str(service.events[LONDON].page_url) == f"{SITE}/london-2026"
     links = service.catalogue.site_links
     assert str(links.gallery) == f"{SITE}/gallery"
-    assert str(links.next_event.url) == f"{SITE}/london-2027"
+    assert str(links.next_event.url) == f"{SITE}/"
     assert str(links.previous_event.url) == f"{SITE}/london-2026"
-    assert str(links.london_2027) == f"{SITE}/london-2027"
+    assert str(links.london_2027) == f"{SITE}/"
     assert str(links.san_francisco_2027) == f"{SITE}/san-francisco"
 
 

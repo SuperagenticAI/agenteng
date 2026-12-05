@@ -1928,8 +1928,14 @@ class Service:
                         not in ({"tickets", "guide"} if past else {"tickets"})
                     ],
                 )
+            intro = ""
+            if event.registration_status == "open" and event.registration_note:
+                intro = f"{event.title}: {event.registration_note}" + (
+                    f" Register at {event.registration_url}. " if event.registration_url else " "
+                )
             return self.result(
-                "Published price window only. Availability and approval must be confirmed on the registration page.",
+                intro
+                + "Published price window only. Availability and approval must be confirmed on the registration page.",
                 {
                     "event_id": event.id,
                     "registration_status": event.registration_status or "open",

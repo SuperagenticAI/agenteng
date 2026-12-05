@@ -49,6 +49,7 @@ function evaluate(n) {
     if (!ts.isPropertyAssignment(p)) throw new Error('Non-literal public object');
     return [p.name.text, evaluate(p.initializer)];
   }));
+  if (ts.isConditionalExpression(n)) return evaluate(n.condition) ? evaluate(n.whenTrue) : evaluate(n.whenFalse);
   if (ts.isPropertyAccessExpression(n)) return evaluate(n.expression)[n.name.text];
   if (ts.isTemplateExpression(n)) return n.head.text + n.templateSpans.map(
     s => String(evaluate(s.expression)) + s.literal.text).join('');
@@ -181,11 +182,14 @@ const nextDay = iso => new Date(Date.parse(iso+'T00:00:00Z') + 86400000).toISOSt
 const offers = Object.values(constant('tickets')).map(v => ({name:v.name,
   amount:v.price,currency:'GBP',valid_from:(v.fromIso ?? v.validFromIso)+'T00:00:00+01:00',
   valid_until:v.untilIso ? nextDay(v.untilIso)+'T00:00:00+01:00' : null,sold_out:!!v.soldOut}));
-const participationText=fs.readFileSync(path.join(root,'public/llms.txt'),'utf8');
-hash.update('public/llms.txt').update(participationText);
+// The site keeps public/llms.txt short and holds the participation policy in public/llms-full.txt.
+// Older site commits carry it in llms.txt, so fall back to that when llms-full.txt is absent.
+const participationFile=fs.existsSync(path.join(root,'public/llms-full.txt'))?'public/llms-full.txt':'public/llms.txt';
+const participationText=fs.readFileSync(path.join(root,participationFile),'utf8');
+hash.update(participationFile).update(participationText);
 const invitationPolicy='Speaker applications: the programme is invited; no public CFP for this edition';
 if (!participationText.includes(invitationPolicy)) throw new Error('London participation policy changed; review catalogue export');
-const policySource=source('london-participation-policy',site+'/llms.txt',
+const policySource=source('london-participation-policy',site+'/'+participationFile.replace('public/',''),
   'AgentEng London 2026. '+invitationPolicy+'.',london,'participation');
 // Times and venue come from the website's public calendar. Assert the literals
 // used below so a calendar edit cannot silently leave a stale event envelope.
@@ -617,7 +621,6 @@ for (const needle of [
   'status: "recording-coming-soon"',
   'slug: `sf-code-engineering-${slugify(s.talk!.title)}`.slice(0, 90).replace(/-$/, "")',
   'topics: ["Code", "Harness"],',
-  'slot.speakerSlug !== "meryem-arik"',
   'slug: "london-2026-lightning-talks"',
   'slug: "sf-code-engineering-2026-recap"',
   'const londonRecordingIds',
@@ -628,6 +631,13 @@ for (const needle of [
   'export const sfGallery: Talk[] = sfRecordings;',
   'export const talks: Talk[] = [...londonVideos, ...sfRecordings, ...a2aTalks];',
 ]) if (!talksText.includes(needle)) throw new Error('talks.ts drift: ' + needle);
+// Meryem Arik: older site commits leave her out of /london-2026/videos. Newer ones list the
+// opening of her talk only, with a note saying the full talk is not available.
+const meryemExcluded = talksText.includes('slot.speakerSlug !== "meryem-arik"');
+const partialNote = meryemExcluded ? null : constant('PARTIAL_RECORDING_NOTE');
+if (!meryemExcluded && partialNote !== 'Opening of the talk only. The full talk is not available.') {
+  throw new Error('talks.ts drift: Meryem Arik partial recording note');
+}
 const korchaginNotice = 'Recording coming soon, awaiting approval.';
 if (!talksText.includes('"' + korchaginNotice + '"')) throw new Error('talks.ts drift: Korchagin recording notice');
 const londonBlock = talksText.slice(talksText.indexOf('const londonTalks'), talksText.indexOf('const londonWelcome'));
@@ -730,11 +740,11 @@ const recordingIds = constant('londonRecordingIds');
 const recordingOrder = constant('londonRecordingOrder');
 talks.push({...literalTalk(welcome), gallery: 'london'});
 const londonTalkSlots = constant('agenda')
-  .filter(a => a.kind === 'talk' && a.speakerSlug && a.speakerSlug !== 'meryem-arik')
+  .filter(a => a.kind === 'talk' && a.speakerSlug && !(meryemExcluded && a.speakerSlug === 'meryem-arik'))
   .sort((a, b) => recordingOrder.indexOf(a.speakerSlug) - recordingOrder.indexOf(b.speakerSlug));
 if (recordingOrder.length !== londonTalkSlots.length ||
     recordingOrder.some(s => !londonTalkSlots.some(a => a.speakerSlug === s))) {
-  throw new Error('talks.ts drift: londonRecordingOrder does not match the published London talks (Meryem Arik is excluded from /london-2026/videos)');
+  throw new Error('talks.ts drift: londonRecordingOrder does not match the published London talks (check the Meryem Arik entry on /london-2026/videos)');
 }
 for (const slot of londonTalkSlots) {
   const sp = roster.find(r => r.slug === slot.speakerSlug);
@@ -745,6 +755,7 @@ for (const slot of londonTalkSlots) {
     event_name: 'Agent Engineering London 2026', event_url: site + '/london-2026', date: '2026-10-16',
     speaker: {name: sp.name, role: sp.role, company: sp.company, slug: sp.slug}, topics: shortFor(sp.slug),
     youtube_id: youtubeId, transcript: null, recording_notice: recordingNotice,
+    ...(sp.slug === 'meryem-arik' && partialNote ? {summary: clean(partialNote)} : {}),
     ai_generated: false, status: youtubeId ? 'recorded' : 'recording-coming-soon', session_id: slot.id, gallery: 'london'});
 }
 talks.push({...literalTalk(lightning), gallery: 'london'});
@@ -787,9 +798,9 @@ for (const s of codeSpeakers) {
 const conferencesData = constant('conferences');
 const nextConf = conferencesData.find(c => c.status === 'announced' || c.status === 'upcoming');
 const prevConf = conferencesData.find(c => c.status === 'past');
-const site_links = {next_event: nextConf ? {name: nextConf.name, when: nextConf.when, url: site + nextConf.href} : null,
+const site_links = {next_event: nextConf ? {name: nextConf.name, when: nextConf.when, url: nextConf.id === 'london-2027' ? site + '/' : site + nextConf.href} : null,
   previous_event: prevConf ? {name: prevConf.name, when: prevConf.when, url: site + prevConf.href} : null,
-  london_2027: site + '/london-2027', san_francisco_2027: site + '/san-francisco',
+  london_2027: site + '/', san_francisco_2027: site + '/san-francisco',
   london_2026: site + '/london-2026', gallery: site + '/gallery', london_videos: londonVideosPage, agenteng: site + '/agenteng'};
 
 // Upcoming 2027 conferences: London 2027 Builders Edition and San Francisco 2027.
@@ -799,7 +810,7 @@ const site_links = {next_event: nextConf ? {name: nextConf.name, when: nextConf.
 // and print a note once the site publishes the same facts so the override can be retired.
 const london2027Data = constant('london2027');
 const london2027Id = 'agenteng-london-2027';
-const london2027Url = site + '/london-2027';
+const london2027Url = site + '/';  // the site serves London 2027 on its homepage; /london-2027 redirects there
 const curatedText = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'curated', 'london-2027.json'), 'utf8');
 hash.update('scripts/curated/london-2027.json').update(curatedText);
 const curated = JSON.parse(curatedText);
@@ -812,6 +823,23 @@ if (`${london2027Data.name}: ${london2027Data.edition}` !== curated.title) {
   throw new Error(`London 2027 title drift: site publishes "${london2027Data.name}: ${london2027Data.edition}". ${overrideHint}`);
 }
 if (curated.expect_site.page !== london2027Url) throw new Error('London 2027 page drift in override');
+// Curated ticket windows must match the site when the site publishes them (newer site commits do).
+{
+  const siteTickets = london2027Data.registration && london2027Data.registration.tickets;
+  const prices = curated.offers.map(o => o.amount);
+  if (curated.registration_status !== 'open' || !/^https:\/\/luma\.com\//.test(curated.registration_url || '') || curated.offers.length !== 3) {
+    throw new Error('London 2027 override must be open with a Luma registration_url and three offers. ' + overrideHint);
+  }
+  if (siteTickets) {
+    const sitePrices = [siteTickets.earlyBird.price, siteTickets.regular.price, siteTickets.lateBird.price];
+    if (JSON.stringify(prices) !== JSON.stringify(sitePrices)) {
+      throw new Error(`London 2027 ticket price drift: site publishes ${sitePrices.join('/')}, override has ${prices.join('/')}. ${overrideHint}`);
+    }
+    if (london2027Data.registration.url && london2027Data.registration.url !== curated.registration_url) {
+      throw new Error('London 2027 registration URL drift. ' + overrideHint);
+    }
+  }
+}
 const siteVenueName = london2027Data.venue.name;
 if (siteVenueName === curated.venue_details.name) {
   console.log('NOTE London 2027: the site now publishes the curated venue. The venue override is redundant; confirm and retire it.');
@@ -856,6 +884,8 @@ events.push({
   talks_announced: curated.talks_announced,
   registration_status: curated.registration_status,
   registration_note: curated.registration_note,
+  registration_url: curated.registration_url,
+  offers: curated.offers,
   source_ids: [london2027Src],
 });
 for (const c of curated.speakers) {

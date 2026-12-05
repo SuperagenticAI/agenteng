@@ -130,7 +130,14 @@ def test_retired_ticket_text_is_never_cited_or_searched(eve):
         cited = {s.id for s in result.sources}
         assert "london-ticket-terms" not in cited, request
         if isinstance(result.data, list) and result.data and "excerpt" in result.data[0]:
-            assert not any("£" in row["excerpt"] for row in result.data)
+            # London 2027 publishes its own current price windows; only the retired
+            # London 2026 ticket text must stay out.
+            assert not any(
+                "£" in row["excerpt"]
+                and "london2027" not in row["source_id"]
+                and row["source_id"] != "agenteng-london-2027"
+                for row in result.data
+            )
     booked = eve.lookup(Request(operation="ask", query="Can I still get a ticket?"))
     assert "fully booked" in booked.answer.lower()
     sf = eve.lookup(Request(operation="tickets", event_id="sf-code-engineering-2026"))

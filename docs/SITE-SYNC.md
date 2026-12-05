@@ -168,12 +168,12 @@ The site still publishes Everyman Canary Wharf as the venue for Agent Engineerin
 
 The override sets:
 
-- Date and title: Wednesday 17 February 2027, Agent Engineering London 2027: Builders Edition, page `/london-2027`.
-- Venue: Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Travel: next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line), about 5 minutes' walk from ExCeL London (ExCeL as a place is fine; other conference names are not). This replaces Everyman Canary Wharf for 2027 only. London 2026 stays at Everyman, and London 2027 output never mentions Everyman.
-- Format: one day, single track, about 100 attendees. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles are announcing soon. There is no count of talks.
-- Registration opening soon. The event page is https://agentengineering.world/london-2027. `registration_url` stays empty so the CLI does not print "Register:".
-- Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer; the existing MongoDB meetup speaker record is reused and linked to both events), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains, company only, no title) and Xiaowei Zhu (AWS, International Business Development Leader).
-- The 12 site FAQs for London 2027 are replaced wholesale by the 9 curated FAQs in the override. Site FAQ edits will not flow through until the override is retired. The site FAQs still carry the stale venue, talk counts and sponsor text, which must not appear in the catalogue or in London 2027 answers.
+- Date and title: Wednesday 17 February 2027, Agent Engineering London 2027: Builders Edition, page https://agentengineering.world/ (the site serves London 2027 on its homepage and redirects `/london-2027` there).
+- Venue: Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Travel: next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line), about a 3 minute walk from ExCeL London (ExCeL as a place is fine; other conference names are not). This replaces Everyman Canary Wharf for 2027 only. London 2026 stays at Everyman, and London 2027 output never mentions Everyman.
+- Format: one day, single track, limited spaces (the site publishes capacity as "Limited spaces", so there is no attendee count). Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles are announcing soon. There is no count of talks.
+- Registration is open on Luma at https://luma.com/agentenglondon2027 (`registration_status: open`, `registration_url` set). Three published offers in GBP: Early bird £99 (from 5 December 2026 until 11 January 2027), Regular £149 (12 to 25 January 2027) and Late bird £199 (from 26 January until the event). They match the site's ticket windows; the exporter fails if the site publishes different prices or a different Luma URL. Tickets are not described as VAT inclusive.
+- Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer; the existing MongoDB meetup speaker record is reused and linked to both events), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains, Head of GSI Partnerships, EMEA) and Xiaowei Zhu (AWS, International Business Development Leader).
+- The site FAQs for London 2027 are replaced wholesale by the 10 curated FAQs (including how to register and how to download a Luma invoice or receipt) in the override. Site FAQ edits will not flow through until the override is retired. The site FAQs still carry the stale venue, talk counts and sponsor text, which must not appear in the catalogue or in London 2027 answers.
 
 San Francisco 2027 is not part of this override. It stays 29 June 2027, venue to be announced, from the site export.
 
@@ -183,7 +183,7 @@ Drift guards in the exporter (and in `scripts/check-website-stability.py`):
 - The export fails if the site lists a speaker who is not in the override, or if a shared speaker record disagrees on name, company or role.
 - When the site publishes the same venue or the same speakers, the exporter prints a note that that part of the override is redundant and can be retired. Confirm the export, then remove the stale `expect_site` venue, the speaker list or the FAQ replacements from `scripts/curated/london-2027.json` (and this section) once they match.
 
-Do not put talk counts, prices, ticket tiers, offers, sponsors, other conference names, or wording such as best, largest or premier into the London 2027 record or answers. Tests in `tests/test_london_2027_curated.py` fail if they appear.
+Do not put talk counts, attendee counts, sponsors, other conference names, or wording such as best, largest or premier into the London 2027 record or answers. Ticket prices and windows are allowed only as the three curated offers above. Tests in `tests/test_london_2027_curated.py` fail if they appear.
 
 ## San Francisco events and the 2027 conference
 
@@ -196,3 +196,9 @@ The command scanner reads each line of multi-line code blocks (such as the /agen
 Site PR #10 (main d39c1c6) moved the London 2026 support content (support options, organiser and supporters) from `src/pages/Sponsors.tsx` (`/support`) to `src/pages/LondonTeam.tsx` (`/london-2026/team`). `/support` is now a short general page. The exporter checks the support option titles and blurbs against `LondonTeam.tsx`, and their sources (`support-refreshments`, `support-after-party`, `support-recording`) use `/london-2026/team`, as does the sponsorship FAQ. Only the general enquiry source (`sponsor-contact`) stays on `/support`, guarded by its mailto link in `Sponsors.tsx`. The chair card with the organiser and associates (`FounderCLISection.tsx`) is rendered on `/agent-engineering-hq`, so the `about` source points there; the exporter fails if it moves. The hero tagline is still read from `HeroSection.tsx`.
 
 Run `python scripts/check-website-commands.py WEBSITE_REPO` after each sync.
+
+## Exporter notes for newer site commits
+
+- The participation policy is read from `public/llms-full.txt` when it exists (the site's `public/llms.txt` is now a short summary) and from `public/llms.txt` on older site commits.
+- Meryem Arik: older site commits leave her talk out of `/london-2027/videos`. Newer ones list the opening of her talk only (`PARTIAL_RECORDING_NOTE`: "Opening of the talk only. The full talk is not available."). The exporter handles both and fails if the note changes. The committed catalogue is still exported from site commit `ec2b37e`, so it does not list her recording yet; the next export from site main will.
+- The literal evaluator now accepts conditional expressions (`a ? b : c`), which the site uses for the ticket FAQ answer.

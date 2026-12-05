@@ -53,7 +53,7 @@ Explore the bundled catalogue with **no provider key or model calls**. Read card
 
 | What you can do | How AgentEng helps |
 | --- | --- |
-| **Find your next conference** | Browse London 2027 Builders Edition (`/london-2027`), San Francisco 2027 (`/san-francisco`), past talks, agendas and video recordings. |
+| **Find your next conference** | Browse London 2027 Builders Edition (homepage), San Francisco 2027 (`/san-francisco`), past talks, agendas and video recordings. |
 | **Learn the site disciplines** | Run `agenteng learn` for production practices, open protocols (MCP, A2A 1.0, ACP), matching conference talks and curated tools. |
 | **Explore the tool directory** | Search 456+ tools, models and infrastructure across the site disciplines, with full source attribution. |
 | **Bring your coding agent** | Connect Claude Code, Codex, Cursor, Windsurf, VS Code, Gemini CLI, OpenCode or Cline through MCP, A2A 1.0 or ACP. |

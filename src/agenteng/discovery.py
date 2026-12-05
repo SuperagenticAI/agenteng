@@ -74,7 +74,7 @@ def discovery(service, city=None):
                 "london_2027_url": (
                     str(service.catalogue.site_links.london_2027)
                     if service.catalogue.site_links.london_2027
-                    else WEBSITE + "/london-2027"
+                    else WEBSITE + "/"
                 ),
                 "san_francisco_2027_url": (
                     str(service.catalogue.site_links.san_francisco_2027)
@@ -127,7 +127,7 @@ def discovery(service, city=None):
             "offline_drafting": False,
             "private_intake_enabled": False,
             "participant_credential_required": False,
-            "london_2027": "Builders Edition on Wednesday 17 February 2027 at Crowne Plaza London Docklands; one day, single track, about 100 attendees; talk topics and titles announcing soon; registration opening soon",
+            "london_2027": "Builders Edition on Wednesday 17 February 2027 at Crowne Plaza London Docklands; one day, single track, limited spaces; talk topics and titles announcing soon; registration open on Luma",
             "london_2026": "Invited programme; no public CFP",
             "san_francisco": "29 June 2027; speakers and venue announcing soon",
         },
@@ -214,7 +214,7 @@ def html_page(service, event=None):
             "description": DESCRIPTION,
             "sameAs": [
                 WEBSITE,
-                WEBSITE + "/london-2027",
+                WEBSITE + "/",
                 WEBSITE + "/san-francisco",
                 "https://github.com/SuperagenticAI/agenteng",
             ],
@@ -231,14 +231,14 @@ def html_page(service, event=None):
         f"<main><h1>{escape(title)}</h1><p>{escape(DESCRIPTION)}</p>"
         + "".join(cards)
         + "<p>Upcoming flagship conferences: "
-        '<a href="https://agentengineering.world/london-2027">Agent Engineering London 2027 (Builders Edition, 17 February 2027)</a> · '
+        '<a href="https://agentengineering.world/">Agent Engineering London 2027 (Builders Edition, 17 February 2027)</a> · '
         '<a href="https://agentengineering.world/san-francisco">Agent Engineering San Francisco 2027 (29 June 2027)</a>.</p>'
         "<p>London 2026 has an invited programme and no public CFP. "
         "Future-event ideas are for possible consideration; no review, response or acceptance is promised.</p>"
         f"<p>Catalogue published: {escape(service.catalogue.published_at.isoformat())}. "
         "Confirm current details on the official website.</p>"
         '<nav><a href="https://agentengineering.world">Official website</a> · '
-        '<a href="https://agentengineering.world/london-2027">London 2027</a> · '
+        '<a href="https://agentengineering.world/">London 2027</a> · '
         '<a href="https://agentengineering.world/san-francisco">San Francisco 2027</a> · '
         '<a href="/tools">Tool directory</a> · '
         '<a href="/llms.txt">Agent guide</a> · <a href="/docs">HTTP API</a> · '
@@ -254,7 +254,7 @@ def llms_text(service):
         "> " + DESCRIPTION,
         "",
         "## Upcoming flagship conferences (2027)",
-        f"- [Agent Engineering London 2027: Builders Edition]({WEBSITE}/london-2027): Wednesday 17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL. One day, single track, about 100 attendees. Confirmed speakers from Google, Databricks, JetBrains and AWS. Talk topics and titles announcing soon. Registration opening soon.",
+        f"- [Agent Engineering London 2027: Builders Edition]({WEBSITE}/): Wednesday 17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL. One day, single track, limited spaces. Confirmed speakers from Google, Databricks, JetBrains and AWS. Talk topics and titles announcing soon. Registration is open on Luma: https://luma.com/agentenglondon2027.",
         f"- [Agent Engineering San Francisco 2027]({WEBSITE}/san-francisco): Tuesday 29 June 2027, San Francisco. Venue and speakers announcing soon.",
         "",
         "## Published events",
@@ -293,7 +293,7 @@ def connection(client, transport, url):
         return (
             "AgentEng Protocol Stack (CLI · MCP · A2A 1.0 · ACP)\n"
             f"Website: {WEBSITE}\n"
-            f"London 2027 (Builders Edition, 17 Feb 2027): {WEBSITE}/london-2027\n"
+            f"London 2027 (Builders Edition, 17 Feb 2027): {WEBSITE}/\n"
             f"San Francisco 2027 (29 Jun 2027): {WEBSITE}/san-francisco\n\n"
             "[1] CLI (offline, Python 3.12+):\n"
             "  curl -fsSL https://agentengineering.world/install.sh | sh\n"
