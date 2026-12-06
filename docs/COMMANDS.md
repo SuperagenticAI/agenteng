@@ -807,6 +807,23 @@ agenteng mcp [OPTIONS]
 agenteng mcp
 ```
 
+### agenteng acp
+
+Run ACP 1.1 agent over stdio for Zed, JetBrains, VS Code and ACP editors (install [acp]).
+
+```text
+agenteng acp [OPTIONS]
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--coding` | Enable the local single-tool Python coding agent (requires `[coding]` and a local LLM API key). |  |
+| `--mode` CHOICE | Permission policy for `--coding` mode (auto prompts only for dangerous actions). One of: `auto`, `strict`, `read-only`. | `auto` |
+
+```sh
+agenteng acp
+```
+
 ### agenteng serve
 
 Run the combined HTTP, MCP and A2A server (install [server]).

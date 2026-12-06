@@ -218,6 +218,7 @@ def create_app(service: Service | None = None):
             "Content-Type",
             "Authorization",
             "A2A-Version",
+            "A2A-Extensions",
             "MCP-Protocol-Version",
             "MCP-Session-Id",
             "Mcp-Method",
@@ -226,6 +227,7 @@ def create_app(service: Service | None = None):
             ACP_SESSION_HEADER,
         ],
         expose_headers=[
+            "A2A-Version",
             "MCP-Session-Id",
             "MCP-Protocol-Version",
             ACP_CONNECTION_HEADER,
@@ -252,6 +254,7 @@ def create_app(service: Service | None = None):
         response = await call_next(request)
         if request.url.path in {
             "/.well-known/agent-card.json",
+            "/.well-known/agent.json",
             "/.well-known/mcp.json",
             "/.well-known/acp.json",
         }:
@@ -261,7 +264,9 @@ def create_app(service: Service | None = None):
         if (
             request.url.path.startswith("/mcp")
             or request.url.path.startswith("/acp")
+            or request.url.path.startswith("/a2a")
             or request.url.path == "/v1/query"
+            or (request.url.path == "/" and request.method == "POST")
         ):
             logger.info(
                 json.dumps(
@@ -271,6 +276,7 @@ def create_app(service: Service | None = None):
                         "method": request.method,
                         "status": response.status_code,
                         "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+                        "a2a_version": request.headers.get("a2a-version"),
                         "mcp_method": request.headers.get("mcp-method"),
                         "mcp_name": request.headers.get("mcp-name"),
                         "protocol_version": request.headers.get("mcp-protocol-version"),
@@ -407,7 +413,7 @@ def create_app(service: Service | None = None):
     @app.get("/robots.txt", include_in_schema=False)
     async def robots():
         return Response(
-            "User-agent: *\nAllow: /\nDisallow: /mcp/\nDisallow: /v1/\n"
+            "User-agent: *\nAllow: /\nDisallow: /a2a/\nDisallow: /mcp/\nDisallow: /v1/\n"
             f"Sitemap: {service.settings.public_url}/sitemap.xml\n",
             media_type="text/plain",
         )
@@ -447,6 +453,8 @@ def create_app(service: Service | None = None):
             "tool_listing_count": len(service.tool_directory.tools),
             "live_sync_enabled": bool(service.settings.catalogue_url),
             "acp_enabled": True,
+            "a2a_protocol_version": "1.0",
+            "a2a_bindings": ["JSONRPC", "HTTP+JSON"],
         }
 
     @app.get("/catalogue.json")

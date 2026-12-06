@@ -21,6 +21,7 @@ async def check():
             "/health",
             "/catalogue.json",
             "/.well-known/agent-card.json",
+            "/.well-known/agent.json",
             "/",
             "/events.json",
             "/llms.txt",
@@ -39,6 +40,7 @@ async def check():
         assert response.json()["engine"] == "lookup"
         card = (await client.get(base + "/.well-known/agent-card.json")).json()
         assert card["supportedInterfaces"][0]["url"] == base + "/"
+        assert card["supportedInterfaces"][1]["protocolBinding"] == "HTTP+JSON"
         response = await client.post(
             base + "/",
             headers={"A2A-Version": "1.0"},
@@ -57,7 +59,21 @@ async def check():
         )
         response.raise_for_status()
         assert "error" not in response.json(), response.json()
-        print("A2A SendMessage ok")
+        print("A2A JSONRPC SendMessage ok")
+        rest_response = await client.post(
+            base + "/a2a/message:send",
+            headers={"A2A-Version": "1.0", "Content-Type": "application/a2a+json"},
+            json={
+                "message": {
+                    "messageId": "smoke-rest",
+                    "role": "ROLE_USER",
+                    "parts": [{"data": {"operation": "updates"}}],
+                }
+            },
+        )
+        rest_response.raise_for_status()
+        assert "message" in rest_response.json(), rest_response.json()
+        print("A2A HTTP+JSON SendMessage ok")
         async with streamable_http_client(base + "/mcp/", http_client=client) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()

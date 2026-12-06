@@ -9,6 +9,7 @@ from a2a.server.routes import (
     add_a2a_routes_to_fastapi,
     create_agent_card_routes,
     create_jsonrpc_routes,
+    create_rest_routes,
 )
 from a2a.server.tasks import InMemoryTaskStore
 from a2a.types import (
@@ -19,21 +20,37 @@ from a2a.types import (
     AgentSkill,
     Message,
     Part,
+    Role,
 )
-from a2a.utils.errors import InvalidParamsError, UnsupportedOperationError
+from a2a.utils.errors import InternalError, InvalidParamsError, UnsupportedOperationError
 from google.protobuf.json_format import MessageToDict, ParseDict
 from google.protobuf.struct_pb2 import Value
 from pydantic import ValidationError
 
+from . import __version__
 from .auth import bearer
 from .models import Request
 
+MAX_MESSAGE_PARTS = 8
+
 
 def agent_card(service):
+    tool_count = len(service.tool_directory.tools)
     return AgentCard(
         name="Agent Engineering HQ: AgentEng Conference",
-        description="AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ technical events in London and San Francisco. Next flagship conferences: London 2027 Builders Edition (17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL, limited spaces, https://agentengineering.world/) and San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). Discover dates, speakers, full talk abstracts, agendas, FAQ, venue, learning resources across the agent engineering disciplines, Verification Engineering checklists and release gates, and a 456-tool directory. Catalogue lookups use no model calls.",
-        version="1.0",
+        description=(
+            "AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ "
+            "technical events in London and San Francisco. Next flagship conferences: London 2027 "
+            "Builders Edition (17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, "
+            "Western Gateway, London E16 1AL, limited spaces, https://agentengineering.world/) and "
+            "San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). "
+            "Discover dates, speakers, live updates, full talk abstracts, agendas, FAQ, venue, "
+            "learning resources across 17 agent engineering disciplines, Verification Engineering "
+            f"checklists and release gates, and a {tool_count}-tool directory. "
+            "Catalogue lookups use no model calls."
+        ),
+        version=__version__,
+        icon_url="https://agentengineering.world/favicon.png",
         provider=AgentProvider(
             organization="Agent Engineering HQ", url="https://agentengineering.world"
         ),
@@ -43,7 +60,12 @@ def agent_card(service):
                 url=service.settings.public_url + "/",
                 protocol_binding="JSONRPC",
                 protocol_version="1.0",
-            )
+            ),
+            AgentInterface(
+                url=service.settings.public_url + "/a2a",
+                protocol_binding="HTTP+JSON",
+                protocol_version="1.0",
+            ),
         ],
         capabilities=AgentCapabilities(
             streaming=False, push_notifications=False, extended_agent_card=False
@@ -51,6 +73,24 @@ def agent_card(service):
         default_input_modes=["application/json", "text/plain"],
         default_output_modes=["application/json", "text/plain"],
         skills=[
+            AgentSkill(
+                id="agenteng-updates",
+                name="Live conference updates and announcements",
+                description="Latest published AgentEng announcements, confirmed London 2027 "
+                "speakers, ticket tiers and schedule milestones. Model-free.",
+                tags=[
+                    "updates",
+                    "announcements",
+                    "london-2027",
+                    "speakers",
+                    "tickets",
+                    "luma",
+                ],
+                examples=[
+                    '{"operation":"updates"}',
+                    '{"operation":"events","upcoming":true}',
+                ],
+            ),
             AgentSkill(
                 id="agenteng-chat",
                 name="Public AgentEng chat",
@@ -80,7 +120,7 @@ def agent_card(service):
                 examples=[
                     '{"operation":"events","upcoming":true}',
                     '{"operation":"discover"}',
-                    '{"operation":"venue","event_id":"agenteng-london-2026"}',
+                    '{"operation":"venue","event_id":"agenteng-london-2027"}',
                 ],
             ),
             AgentSkill(
@@ -164,7 +204,7 @@ def agent_card(service):
             AgentSkill(
                 id="agenteng-tools",
                 name="Agent-engineering tool directory",
-                description="Browse public tool names and links across twelve disciplines using "
+                description="Browse public tool names and links across 17 disciplines using "
                 "disciplines, tools and tool. Filter by discipline, kind, category or query; paginate "
                 "with limit/offset and next_offset. Offline, model-free listings with source provenance; "
                 "no popularity rankings, installations or vendor integrations are implied.",
@@ -185,7 +225,7 @@ def agent_card(service):
             AgentSkill(
                 id="agenteng-learn",
                 name="Agent Engineering learning resources",
-                description="Offline learning hub across the Agent Engineering disciplines (harness, context, prompt, memory, eval, inference, loop, agentic, code, protocol, graph, search, factory, frontier, verification, decision): production engineering practices, matching conference talks and YouTube recordings, sample open-source tools, further reading and upcoming 2027 conference links. Model-free.",
+                description="Offline learning hub across all 17 Agent Engineering disciplines (harness, context, prompt, memory, eval, inference, loop, agentic, code, protocol, graph, search, factory, frontier, verification, decision, goal): production engineering practices, matching conference talks and YouTube recordings, sample open-source tools, further reading and upcoming 2027 conference links. Model-free.",
                 tags=[
                     "learn",
                     "learning-resources",
@@ -233,6 +273,10 @@ class Executor(AgentExecutor):
         message = context.message
         if message is None:
             raise InvalidParamsError("A user message is required.")
+        if not message.parts or len(message.parts) > MAX_MESSAGE_PARTS:
+            raise InvalidParamsError(
+                f"Send between 1 and {MAX_MESSAGE_PARTS} message parts."
+            )
         if any(p.HasField("raw") or p.HasField("url") for p in message.parts):
             raise InvalidParamsError("Only JSON request data or text input is supported.")
         data_parts = [p for p in message.parts if p.HasField("data")]
@@ -243,6 +287,8 @@ class Executor(AgentExecutor):
                 request = Request.model_validate(MessageToDict(data_parts[0].data))
             else:
                 text = context.get_user_input().strip()
+                if not text:
+                    raise ValueError("A non-empty text question or JSON request is required.")
                 request = (
                     Request.model_validate_json(text)
                     if text.startswith("{")
@@ -254,12 +300,15 @@ class Executor(AgentExecutor):
             ) from exc
         call_context = context.call_context
         headers = call_context.state.get("headers", {}) if call_context else {}
-        result = await self.service.execute(request, token=bearer(headers))
+        try:
+            result = await self.service.execute(request, token=bearer(headers))
+        except Exception as exc:
+            raise InternalError("AgentEng could not complete that request.") from exc
         await event_queue.enqueue_event(
             Message(
                 message_id=str(uuid4()),
                 context_id=context.context_id,
-                role=2,
+                role=Role.ROLE_AGENT,
                 parts=[
                     Part(text=result.answer),
                     Part(
@@ -279,9 +328,28 @@ class Executor(AgentExecutor):
 def add_a2a(app, service):
     card = agent_card(service)
     handler = DefaultRequestHandler(Executor(service), InMemoryTaskStore(), card)
+    card_routes = [
+        *create_agent_card_routes(
+            card,
+            card_url="/.well-known/agent-card.json",
+            cache_control="public, max-age=300",
+        ),
+        *create_agent_card_routes(
+            card,
+            card_url="/.well-known/agent.json",
+            cache_control="public, max-age=300",
+        ),
+    ]
+    # Keep only concrete /a2a/* REST routes (exclude the multi-tenant /{tenant} catch-all mount).
+    rest_routes = [
+        route
+        for route in create_rest_routes(handler, path_prefix="/a2a")
+        if getattr(route, "path", "").startswith("/a2a")
+    ]
     add_a2a_routes_to_fastapi(
         app,
-        agent_card_routes=create_agent_card_routes(card),
+        agent_card_routes=card_routes,
         jsonrpc_routes=create_jsonrpc_routes(handler, rpc_url="/"),
+        rest_routes=rest_routes,
     )
     return card
