@@ -48,7 +48,7 @@ def test_complete_directory_and_pagination(service):
 
 def test_discipline_filters_aliases_and_source_status(service):
     disciplines = service.lookup(Request(operation="disciplines")).data
-    assert len(disciplines["items"]) == 16
+    assert len(disciplines["items"]) == 17
     listed = [row for row in disciplines["items"] if row["in_directory"]]
     assert len(listed) == 12
     assert all(row["tool_count"] > 0 for row in listed)
@@ -176,13 +176,13 @@ async def test_tool_http_a2a_and_real_mcp_parity(service):
             async with streamable_http_client("http://localhost/mcp/", http_client=client) as (
                 read,
                 write,
-                _,
             ):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
-                    assert len((await session.list_tools()).tools) == 1
+                    tool_names = [t.name for t in (await session.list_tools()).tools]
+                    assert "agenteng" in tool_names and "explore_tools" in tool_names
                     result = await session.call_tool("agenteng", {"request": payload})
-                    assert not result.isError and result.structuredContent == expected
+                    assert not result.is_error and result.structured_content == expected
             card = (await client.get("/.well-known/agent-card.json")).json()
             assert "agenteng-tools" in {s["id"] for s in card["skills"]}
 

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-b008ef9d1f00",
-  "published_at": "2026-12-05T10:00:40.533Z",
-  "source_commit": "ec2b37ed500af4f63f669cc396b048f4d8e19916",
-  "source_hash": "b008ef9d1f0082bdf440c29c8ccb09ca57bfbfba2e485e143a56a1062fa4bb8f",
+  "version": "website-32893ad72115",
+  "published_at": "2026-12-06T08:14:30.630Z",
+  "source_commit": "563d5bbc689180ddff006a97a59d58afd6c1d104",
+  "source_hash": "32893ad72115d8bb14c4f730875b52ce6dd452405d336ef8a643c6bdae43d5f9",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -1360,7 +1360,7 @@
     {
       "id": "faq-3",
       "question": "Can I still get a ticket?",
-      "answer": "Agent Engineering London took place on 16 October 2026 and was fully booked. Future events are announced on the Luma calendars at https://luma.com/agent-engineering and https://luma.com/londonagenticai.",
+      "answer": "Agent Engineering London took place on 16 October 2026 and was fully booked. Future events are announced on the Luma calendars at https://luma.com/agent-engineering and https://luma.com/agentengineeringlondon.",
       "event_id": "agenteng-london-2026",
       "source_ids": [
         "faq-3"
@@ -1494,7 +1494,7 @@
     },
     {
       "id": "mongodb-faq-0",
-      "question": "What are the best agentic AI events in London in November 2026?",
+      "question": "Which agentic AI events were on in London in November 2026?",
       "answer": "A confirmed technical evening that week was Agents in Production at MongoDB, a London Agentic AI meetup on Thursday 19 November 2026 from 6:00 PM to 8:30 PM GMT at MongoDB UK, 240 Blackfriars Rd, London SE1 8NW. Talks from MongoDB, Google ADK and Cognition covered production AI agents, memory, state, agent runtimes, observability, security and governance, followed by a panel. The recording is on YouTube: https://www.youtube.com/watch?v=Cn3t7ucLVcE. Event page: https://agentengineering.world/london/events/agents-in-production-at-mongodb. Other London Agentic AI dates are on https://luma.com/londonagenticai.",
       "event_id": "london-mongodb-2026",
       "source_ids": [
@@ -1711,7 +1711,7 @@
     {
       "id": "sf2027-faq-2",
       "question": "What will the conference cover?",
-      "answer": "All 14 engineering disciplines behind production AI agents: harness, context, prompt, memory, evaluation, inference, loop, agentic, code, protocol (MCP, A2A 1.0, ACP, A2UI), graph, search, factory and decision engineering. It brings together agent labs, coding agent labs, model labs, inference labs and the engineers who build with them.",
+      "answer": "All 17 engineering disciplines behind production AI agents: harness, context, prompt, memory, evaluation, inference, loop, agentic, code, protocol (MCP, A2A 1.0, ACP, A2UI), graph, search, factory, frontier, goal, decision and verification engineering. It brings together agent labs, coding agent labs, model labs, inference labs and the engineers who build with them.",
       "event_id": "agenteng-sf-2027",
       "source_ids": [
         "sf2027-faq-2"
@@ -1738,7 +1738,7 @@
     {
       "id": "sf2027-faq-5",
       "question": "How is it different from the London edition?",
-      "answer": "It follows the same single-track, engineering-first format as Agent Engineering London (Founders Edition in October 2026 and Builders Edition on 17 February 2027), tailored to the San Francisco ecosystem of agent labs, coding agent labs, model labs and inference teams. See https://agentengineering.world/london-2027",
+      "answer": "It follows the same single-track, engineering-first format as Agent Engineering London (Founders Edition in October 2026 and Builders Edition on 17 February 2027), tailored to the San Francisco ecosystem of agent labs, coding agent labs, model labs and inference teams. See https://agentengineering.world/",
       "event_id": "agenteng-sf-2027",
       "source_ids": [
         "sf2027-faq-5"
@@ -1833,7 +1833,7 @@
   ],
   "hq": {
     "url": "https://agentengineering.world/agent-engineering-hq",
-    "summary": "Agent Engineering HQ defines the 14 disciplines of Agent Engineering and runs builder-led AI agent conferences in London (17 February 2027) and San Francisco (29 June 2027), backed by the open-source agenteng CLI, MCP server, ACP workflow and A2A 1.0 agent.",
+    "summary": "Agent Engineering HQ defines the 17 disciplines of Agent Engineering and runs builder-led AI agent conferences in London (17 February 2027) and San Francisco (29 June 2027), backed by the open-source agenteng CLI, MCP server, ACP workflow and A2A 1.0 agent.",
     "cities": "Agent Engineering HQ runs San Francisco. London events run with London Agentic AI. Both hold the same standard of technical depth.",
     "manifesto": [
       "Agents are not features. They are long-running systems with their own development lifecycle, and they need their own engineering discipline.",
@@ -3107,17 +3107,27 @@
       }
     },
     {
-      "id": "verification",
-      "title": "Verification Engineering",
-      "short": "Verification",
-      "description": "Designing the evidence that an agent system does what it claims, before and after release: deterministic checks, held-out evaluations, reliability across repeated runs, safety and permission boundaries, cost and latency budgets, and a recorded human release decision.",
-      "principles": "Check deterministically what can be checked deterministically. Report a profile, not a single score. The party proposing a change does not grade it. Measure reliability across repeated runs. Record who decided and how to roll back."
+      "id": "goal",
+      "title": "Goal Engineering",
+      "short": "Goal",
+      "description": "Designing the goals that long-running agents work towards. Covers scoping a goal so people can review the work and give feedback easily, capturing expert knowledge that is not written down, and review interfaces for agent output.",
+      "origin": {
+        "label": "Popularised by Harrison Chase, LangChain, on X (11 Nov 2026)",
+        "href": "https://x.com/hwchase17/status/2120330156325867529"
+      }
     },
     {
       "id": "decision",
       "title": "Decision Engineering",
       "short": "Decision",
       "description": "Engineering the systems that make decisions. Covers decision models, decision-system design, planning under uncertainty, and how agents choose and justify an action."
+    },
+    {
+      "id": "verification",
+      "title": "Verification Engineering",
+      "short": "Verification",
+      "description": "Proving that an agent did the work correctly. Covers acceptance tests written before the build, deterministic checks, held-out evaluations, repeated-run reliability, and release records, with model judges kept as advisory signals.",
+      "principles": "Check deterministically what can be checked deterministically. Report a profile, not a single score. The party proposing a change does not grade it. Measure reliability across repeated runs. Record who decided and how to roll back."
     }
   ],
   "site_links": {
@@ -3155,7 +3165,7 @@
     },
     {
       "id": "london-participation-policy",
-      "url": "https://agentengineering.world/llms.txt",
+      "url": "https://agentengineering.world/llms-full.txt",
       "text": "AgentEng London 2026. Speaker applications: the programme is invited; no public CFP for this edition.",
       "event_id": "agenteng-london-2026",
       "kind": "participation"
@@ -3555,7 +3565,7 @@
     {
       "id": "faq-3",
       "url": "https://agentengineering.world/london-2026#faq",
-      "text": "Can I still get a ticket?\nAgent Engineering London took place on 16 October 2026 and was fully booked. Future events are announced on the Luma calendars at https://luma.com/agent-engineering and https://luma.com/londonagenticai.",
+      "text": "Can I still get a ticket?\nAgent Engineering London took place on 16 October 2026 and was fully booked. Future events are announced on the Luma calendars at https://luma.com/agent-engineering and https://luma.com/agentengineeringlondon.",
       "event_id": "agenteng-london-2026",
       "kind": "faq"
     },
@@ -3779,7 +3789,7 @@
     {
       "id": "mongodb-faq-0",
       "url": "https://agentengineering.world/london/events/agents-in-production-at-mongodb#faq",
-      "text": "What are the best agentic AI events in London in November 2026?\nA confirmed technical evening that week was Agents in Production at MongoDB, a London Agentic AI meetup on Thursday 19 November 2026 from 6:00 PM to 8:30 PM GMT at MongoDB UK, 240 Blackfriars Rd, London SE1 8NW. Talks from MongoDB, Google ADK and Cognition covered production AI agents, memory, state, agent runtimes, observability, security and governance, followed by a panel. The recording is on YouTube: https://www.youtube.com/watch?v=Cn3t7ucLVcE. Event page: https://agentengineering.world/london/events/agents-in-production-at-mongodb. Other London Agentic AI dates are on https://luma.com/londonagenticai.",
+      "text": "Which agentic AI events were on in London in November 2026?\nA confirmed technical evening that week was Agents in Production at MongoDB, a London Agentic AI meetup on Thursday 19 November 2026 from 6:00 PM to 8:30 PM GMT at MongoDB UK, 240 Blackfriars Rd, London SE1 8NW. Talks from MongoDB, Google ADK and Cognition covered production AI agents, memory, state, agent runtimes, observability, security and governance, followed by a panel. The recording is on YouTube: https://www.youtube.com/watch?v=Cn3t7ucLVcE. Event page: https://agentengineering.world/london/events/agents-in-production-at-mongodb. Other London Agentic AI dates are on https://luma.com/londonagenticai.",
       "event_id": "london-mongodb-2026",
       "kind": "faq"
     },
@@ -4290,7 +4300,7 @@
     {
       "id": "sf2027-faq-2",
       "url": "https://agentengineering.world/san-francisco#faq",
-      "text": "What will the conference cover?\nAll 14 engineering disciplines behind production AI agents: harness, context, prompt, memory, evaluation, inference, loop, agentic, code, protocol (MCP, A2A 1.0, ACP, A2UI), graph, search, factory and decision engineering. It brings together agent labs, coding agent labs, model labs, inference labs and the engineers who build with them.",
+      "text": "What will the conference cover?\nAll 17 engineering disciplines behind production AI agents: harness, context, prompt, memory, evaluation, inference, loop, agentic, code, protocol (MCP, A2A 1.0, ACP, A2UI), graph, search, factory, frontier, goal, decision and verification engineering. It brings together agent labs, coding agent labs, model labs, inference labs and the engineers who build with them.",
       "event_id": "agenteng-sf-2027",
       "kind": "faq"
     },
@@ -4311,7 +4321,7 @@
     {
       "id": "sf2027-faq-5",
       "url": "https://agentengineering.world/san-francisco#faq",
-      "text": "How is it different from the London edition?\nIt follows the same single-track, engineering-first format as Agent Engineering London (Founders Edition in October 2026 and Builders Edition on 17 February 2027), tailored to the San Francisco ecosystem of agent labs, coding agent labs, model labs and inference teams. See https://agentengineering.world/london-2027",
+      "text": "How is it different from the London edition?\nIt follows the same single-track, engineering-first format as Agent Engineering London (Founders Edition in October 2026 and Builders Edition on 17 February 2027), tailored to the San Francisco ecosystem of agent labs, coding agent labs, model labs and inference teams. See https://agentengineering.world/",
       "event_id": "agenteng-sf-2027",
       "kind": "faq"
     },

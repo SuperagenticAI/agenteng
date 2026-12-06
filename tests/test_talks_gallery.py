@@ -157,16 +157,22 @@ def test_a2a_rows_stay_out_of_general_search():
 def test_site_disciplines_factory_and_decision():
     result = lookup(operation="disciplines")
     items = result.data["items"]
-    assert [d["id"] for d in items][-4:] == ["factory", "frontier", "verification", "decision"]
-    assert len(items) == 16
+    assert [d["id"] for d in items][-5:] == [
+        "factory",
+        "frontier",
+        "goal",
+        "decision",
+        "verification",
+    ]
+    assert len(items) == 17
     extra = [d for d in items if not d["in_directory"]]
-    assert {d["id"] for d in extra} == {"factory", "frontier", "verification", "decision"}
+    assert {d["id"] for d in extra} == {"factory", "frontier", "goal", "verification", "decision"}
     assert all(d["tool_count"] is None and d["note"] == "no tool listings yet" for d in extra)
     assert all(d["tool_count"] > 0 for d in items if d["in_directory"])
-    assert result.answer.startswith("16 agent-engineering disciplines")
+    assert result.answer.startswith("17 agent-engineering disciplines")
     assert (
-        "Factory Engineering and Frontier Engineering and Verification Engineering and Decision "
-        "Engineering: no tool listings yet." in result.answer
+        "Factory Engineering and Frontier Engineering and Goal Engineering and Decision "
+        "Engineering and Verification Engineering: no tool listings yet." in result.answer
     )
 
 
@@ -355,24 +361,34 @@ def catalogue_with_discipline_origins() -> Catalogue:
             "href": "https://www.langchain.com/blog/goal-engineering",
         },
     }
-    decision_at = next(i for i, row in enumerate(data["disciplines"]) if row["id"] == "decision")
-    data["disciplines"].insert(decision_at, goal)
+    existing_goal = next(
+        (i for i, row in enumerate(data["disciplines"]) if row["id"] == "goal"), None
+    )
+    if existing_goal is not None:
+        data["disciplines"][existing_goal] = goal
+    else:
+        decision_at = next(
+            i for i, row in enumerate(data["disciplines"]) if row["id"] == "decision"
+        )
+        data["disciplines"].insert(decision_at, goal)
     return Catalogue.model_validate(data)
 
 
 def test_discipline_origin_is_optional_and_shown():
     live = lookup(operation="disciplines")
-    assert len(live.data["items"]) == 16
-    assert all(not d.get("origin") for d in live.data["items"] if d["id"] != "frontier")
+    assert len(live.data["items"]) == 17
+    assert all(
+        not d.get("origin") for d in live.data["items"] if d["id"] not in {"frontier", "goal"}
+    )
     service = Service(catalogue=catalogue_with_discipline_origins())
     result = service.lookup(Request(operation="disciplines"))
     items = result.data["items"]
     assert [d["id"] for d in items][-5:] == [
         "factory",
         "frontier",
-        "verification",
         "goal",
         "decision",
+        "verification",
     ]
     assert len(items) == 17
     factory = next(d for d in items if d["id"] == "factory")
@@ -382,7 +398,7 @@ def test_discipline_origin_is_optional_and_shown():
     assert goal["in_directory"] is False and goal["note"] == "no tool listings yet"
     assert "Goal Engineering" in result.answer
     assert (
-        "Factory Engineering and Frontier Engineering and Verification Engineering and Goal Engineering and Decision Engineering: no tool listings yet."
+        "Factory Engineering and Frontier Engineering and Goal Engineering and Decision Engineering and Verification Engineering: no tool listings yet."
         in result.answer
     )
     assert "Term coined by Warp" in result.answer

@@ -1,8 +1,11 @@
-"""Combined read-only HTTP, hosted MCP and A2A application."""
+"""Combined read-only HTTP, hosted MCP 2026-07-28 and A2A 1.0 application."""
 
+import asyncio
+import json
+import logging
 import time
-from collections import deque
-from contextlib import asynccontextmanager
+from collections import OrderedDict, deque
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -19,29 +22,53 @@ from . import __version__
 from .a2a import add_a2a
 from .auth import bearer
 from .discovery import featured_events, html_page, llms_text
-from .mcp import create_mcp
+from .mcp import create_mcp, create_mcp_http_app, publish_catalogue_updates
 from .models import Request, Result
 from .service import Service
 from .tool_directory import DisciplineID, ToolKind
 from .tool_pages import tool_page
 
+logger = logging.getLogger("agenteng.server")
+
+
+def _client_key(scope) -> str:
+    """Derive a per-client rate-limit bucket key without storing PII."""
+    for name, value in scope.get("headers") or ():
+        if name == b"x-forwarded-for":
+            first = value.decode("latin-1", errors="ignore").split(",")[0].strip()
+            if first:
+                return first
+    client = scope.get("client")
+    if client and client[0]:
+        return str(client[0])
+    return "local"
+
 
 class LimitsMiddleware:
-    """Bound body size and process-wide request rate before protocol parsing.
+    """Bound body size, per-client rate and global process rate before protocol parsing."""
 
-    No IP trust assumptions behind proxies. For multi-instance hosting, enforce
-    caller/global quotas at the edge; this in-memory cap is per process only.
-    """
-
-    def __init__(self, app, per_minute=300, max_body=65536):
-        self.app, self.per_minute, self.max_body = app, per_minute, max_body
-        self.seen = deque()
+    def __init__(
+        self,
+        app,
+        per_minute: int = 1200,
+        max_body: int = 65536,
+        per_client_per_minute: int = 120,
+        max_tracked_clients: int = 4096,
+    ):
+        self.app = app
+        self.per_minute = per_minute
+        self.max_body = max_body
+        self.per_client_per_minute = min(per_client_per_minute, per_minute)
+        self.max_tracked_clients = max_tracked_clients
+        self.seen: deque[float] = deque()
+        self.by_client: OrderedDict[str, deque[float]] = OrderedDict()
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] in {"GET", "HEAD", "OPTIONS"}:
             return await self.app(scope, receive, send)
         now = time.monotonic()
-        while self.seen and self.seen[0] < now - 60:
+        cutoff = now - 60
+        while self.seen and self.seen[0] < cutoff:
             self.seen.popleft()
         if len(self.seen) >= self.per_minute:
             return await JSONResponse(
@@ -49,7 +76,28 @@ class LimitsMiddleware:
                 status_code=429,
                 headers={"Retry-After": "60"},
             )(scope, receive, send)
+
+        key = _client_key(scope)
+        bucket = self.by_client.get(key)
+        if bucket is None:
+            if len(self.by_client) >= self.max_tracked_clients:
+                self.by_client.popitem(last=False)
+            bucket = deque()
+            self.by_client[key] = bucket
+        else:
+            self.by_client.move_to_end(key)
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= self.per_client_per_minute:
+            return await JSONResponse(
+                {"error": "Client request rate limit exceeded"},
+                status_code=429,
+                headers={"Retry-After": "60"},
+            )(scope, receive, send)
+
         self.seen.append(now)
+        bucket.append(now)
+
         # Buffer bounded requests once; do not rely on an untrusted Content-Length.
         messages, size = [], 0
         while True:
@@ -71,14 +119,67 @@ class LimitsMiddleware:
         return await self.app(scope, replay, send)
 
 
+class McpSlashMiddleware:
+    """Serve `/mcp` directly without 307 redirects, and route POST `/` on `mcp.*` hosts to MCP."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope.get("path")
+            if path == "/mcp":
+                scope = dict(scope)
+                scope["path"] = "/mcp/"
+                if scope.get("raw_path") == b"/mcp":
+                    scope["raw_path"] = b"/mcp/"
+            elif path == "/" and scope.get("method") in {"POST", "DELETE"}:
+                host = ""
+                for name, value in scope.get("headers") or ():
+                    if name == b"host":
+                        host = value.decode("latin-1", errors="ignore").split(":")[0].lower()
+                        break
+                if host.startswith("mcp."):
+                    scope = dict(scope)
+                    scope["path"] = "/mcp/"
+                    scope["raw_path"] = b"/mcp/"
+        return await self.app(scope, receive, send)
+
+
 def create_app(service: Service | None = None):
     service = service or Service()
     mcp = create_mcp(service)
+    mcp_http_app = create_mcp_http_app(mcp, service)
 
     @asynccontextmanager
     async def lifespan(app):
+        refresh_task: asyncio.Task | None = None
+
+        async def _refresh_loop():
+            while True:
+                await asyncio.sleep(service.settings.catalogue_refresh_seconds)
+                if await service.refresh_catalogue_from_url():
+                    await publish_catalogue_updates(mcp)
+                    logger.info(
+                        json.dumps(
+                            {
+                                "event": "catalogue_reloaded",
+                                "version": service.catalogue.version,
+                                "published_at": service.catalogue.published_at.isoformat(),
+                            }
+                        )
+                    )
+
         async with mcp.session_manager.run():
-            yield
+            if service.settings.catalogue_url:
+                refresh_task = asyncio.create_task(_refresh_loop())
+            try:
+                yield
+            finally:
+                if refresh_task is not None:
+                    refresh_task.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await refresh_task
 
     app = FastAPI(title="Agent Engineering HQ", version=__version__, lifespan=lifespan)
 
@@ -89,6 +190,7 @@ def create_app(service: Service | None = None):
             {"error": "Invalid AgentEng request; check the published schema."}, status_code=422
         )
 
+    app.add_middleware(McpSlashMiddleware)
     app.add_middleware(LimitsMiddleware)
     app.add_middleware(
         CORSMiddleware,
@@ -100,13 +202,16 @@ def create_app(service: Service | None = None):
             "A2A-Version",
             "MCP-Protocol-Version",
             "MCP-Session-Id",
+            "Mcp-Method",
+            "Mcp-Name",
         ],
-        expose_headers=["MCP-Session-Id"],
+        expose_headers=["MCP-Session-Id", "MCP-Protocol-Version"],
     )
     app.add_middleware(
         TrustedHostMiddleware,
         allowed_hosts=[
             urlsplit(service.settings.public_url).hostname,
+            *service.settings.extra_allowed_hosts,
             "localhost",
             "127.0.0.1",
             "[::1]",
@@ -114,20 +219,66 @@ def create_app(service: Service | None = None):
     )
 
     @app.middleware("http")
-    async def origin_check(request, call_next):
+    async def origin_and_telemetry(request: HTTPRequest, call_next):
         origin = request.headers.get("origin")
         if origin and origin not in service.settings.allowed_origins:
             return JSONResponse({"error": "Origin not allowed"}, status_code=403)
+        started = time.perf_counter()
         response = await call_next(request)
-        if request.url.path == "/.well-known/agent-card.json":
+        if request.url.path in {"/.well-known/agent-card.json", "/.well-known/mcp.json"}:
             response.headers["Cache-Control"] = "public, max-age=300"
         elif request.method == "POST":
             response.headers["Cache-Control"] = "no-store"
+        if request.url.path.startswith("/mcp") or request.url.path == "/v1/query":
+            logger.info(
+                json.dumps(
+                    {
+                        "event": "api_request",
+                        "path": request.url.path,
+                        "method": request.method,
+                        "status": response.status_code,
+                        "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+                        "mcp_method": request.headers.get("mcp-method"),
+                        "mcp_name": request.headers.get("mcp-name"),
+                        "protocol_version": request.headers.get("mcp-protocol-version"),
+                    }
+                )
+            )
         return response
 
     @app.get("/", include_in_schema=False)
     async def landing():
         return HTMLResponse(html_page(service))
+
+    @app.get("/.well-known/mcp.json", include_in_schema=False)
+    async def mcp_discovery():
+        base = service.settings.public_url.rstrip("/")
+        return JSONResponse(
+            {
+                "name": "Agent Engineering HQ",
+                "version": __version__,
+                "description": (
+                    "Official read-only MCP server for Agent Engineering conferences "
+                    "(London 2027 Builders Edition, San Francisco 2027), live updates, "
+                    "17 disciplines and 456+ curated agent tools."
+                ),
+                "website": "https://agentengineering.world",
+                "endpoints": {
+                    "streamable_http": f"{base}/mcp/",
+                    "streamable_http_no_slash": f"{base}/mcp",
+                },
+                "authentication": {"type": "none", "read_only": True},
+                "capabilities": {
+                    "tools": True,
+                    "resources": True,
+                    "prompts": True,
+                    "subscriptions": True,
+                },
+                "catalogue_version": service.catalogue.version,
+                "published_at": service.catalogue.published_at.isoformat(),
+            },
+            headers={"Cache-Control": "public, max-age=300"},
+        )
 
     @app.get("/events/{event_id}", include_in_schema=False)
     async def event_page(event_id: str):
@@ -214,6 +365,7 @@ def create_app(service: Service | None = None):
     async def health():
         return {
             "status": "ok",
+            "version": __version__,
             "catalogue_version": service.catalogue.version,
             "published_at": service.catalogue.published_at,
             "stale": service.result("").stale,
@@ -224,6 +376,7 @@ def create_app(service: Service | None = None):
             "private_intake_enabled": False,
             "tool_directory_version": service.tool_directory.version,
             "tool_listing_count": len(service.tool_directory.tools),
+            "live_sync_enabled": bool(service.settings.catalogue_url),
         }
 
     @app.get("/catalogue.json")
@@ -248,8 +401,9 @@ def create_app(service: Service | None = None):
     async def query(payload: Request, request: HTTPRequest):
         return await service.execute(payload, token=bearer(request.headers))
 
-    app.mount("/mcp", mcp.streamable_http_app())
+    app.mount("/mcp", mcp_http_app)
     # A2A tenant catch-all routes must be registered after our named routes.
     app.state.agent_card = add_a2a(app, service)
     app.state.service = service
+    app.state.mcp = mcp
     return app

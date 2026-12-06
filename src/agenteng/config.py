@@ -30,7 +30,10 @@ def validate_origin(url: str) -> str:
 @dataclass(frozen=True)
 class Settings:
     public_url: str = "https://a2a.agentengineering.world"
+    extra_allowed_hosts: tuple[str, ...] = ("mcp.agentengineering.world",)
     catalogue_path: str | None = None
+    catalogue_url: str = ""
+    catalogue_refresh_seconds: int = 300
     enable_standard: bool = False
     enable_chat: bool = False
     enable_rlm: bool = False
@@ -60,7 +63,18 @@ class Settings:
     def from_env(cls):
         return cls(
             public_url=os.getenv("AGENTENG_PUBLIC_URL", cls.public_url).rstrip("/"),
+            extra_allowed_hosts=tuple(
+                x.strip()
+                for x in os.getenv(
+                    "AGENTENG_EXTRA_ALLOWED_HOSTS", "mcp.agentengineering.world"
+                ).split(",")
+                if x.strip()
+            ),
             catalogue_path=os.getenv("AGENTENG_CATALOGUE"),
+            catalogue_url=os.getenv("AGENTENG_CATALOGUE_URL", "").strip(),
+            catalogue_refresh_seconds=max(
+                30, int(os.getenv("AGENTENG_CATALOGUE_REFRESH_SECONDS", "300"))
+            ),
             enable_standard=os.getenv("AGENTENG_ENABLE_STANDARD") == "1",
             enable_chat=os.getenv("AGENTENG_ENABLE_CHAT") == "1",
             enable_rlm=os.getenv("AGENTENG_ENABLE_RLM") == "1",

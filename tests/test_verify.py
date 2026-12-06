@@ -278,7 +278,6 @@ def test_protocols_expose_verify():
             async with streamable_http_client("http://localhost/mcp/", http_client=client) as (
                 read,
                 write,
-                _,
             ):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
@@ -292,7 +291,7 @@ def test_protocols_expose_verify():
                             }
                         },
                     )
-            return rest, a2a, called.structuredContent
+            return rest, a2a, called.structured_content
 
     rest, a2a, mcp = asyncio.run(go())
     assert mcp["status"] == "ok"

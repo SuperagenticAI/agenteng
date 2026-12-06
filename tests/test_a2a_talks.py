@@ -127,10 +127,10 @@ async def test_mcp_a2a_talks(service):
     async with (
         app.router.lifespan_context(app),
         httpx.AsyncClient(transport=httpx.ASGITransport(app), follow_redirects=True) as http,
-        streamable_http_client("http://localhost/mcp/", http_client=http) as (read, write, _),
+        streamable_http_client("http://localhost/mcp/", http_client=http) as (read, write),
         ClientSession(read, write) as session,
     ):
         await session.initialize()
         called = await session.call_tool("agenteng", {"request": {"operation": "a2a-talks"}})
-        assert not called.isError
-        assert called.structuredContent["data"]["disclaimer"] == DISCLAIMER
+        assert not called.is_error
+        assert called.structured_content["data"]["disclaimer"] == DISCLAIMER

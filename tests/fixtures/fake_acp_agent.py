@@ -46,7 +46,7 @@ async def call_agenteng_mcp(server: schema.McpServerStdio, session_id: str) -> s
             result = await session.call_tool(
                 "agenteng", {"request": {"operation": "talk", "session_id": session_id}}
             )
-            data = result.structuredContent or {}
+            data = result.structured_content or {}
             record(mcp_tools=tools, mcp_status=data.get("status"))
             return (data.get("data") or {}).get("title", "")
 

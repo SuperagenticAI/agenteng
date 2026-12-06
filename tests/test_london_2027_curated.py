@@ -501,7 +501,6 @@ async def test_rest_a2a_and_mcp_answers(svc):
         async with streamable_http_client("http://localhost/mcp/", http_client=http) as (
             read,
             write,
-            _,
         ):
             async with ClientSession(read, write) as session:
                 await session.initialize()
@@ -513,12 +512,12 @@ async def test_rest_a2a_and_mcp_answers(svc):
                     result = await session.call_tool(
                         "agenteng", {"request": {"operation": "ask", "query": q}}
                     )
-                    assert not result.isError
-                    assert expect in result.structuredContent["answer"], q
+                    assert not result.is_error
+                    assert expect in result.structured_content["answer"], q
                 nxt = await session.call_tool(
                     "agenteng", {"request": {"operation": "events", "upcoming": True}}
                 )
-                assert nxt.structuredContent["data"][0]["id"] == L27
+                assert nxt.structured_content["data"][0]["id"] == L27
 
 
 def test_guard_patterns_catch_what_they_should():

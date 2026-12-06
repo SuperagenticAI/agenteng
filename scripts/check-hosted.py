@@ -58,12 +58,13 @@ async def check():
         response.raise_for_status()
         assert "error" not in response.json(), response.json()
         print("A2A SendMessage ok")
-        async with streamable_http_client(base + "/mcp/", http_client=client) as (read, write, _):
+        async with streamable_http_client(base + "/mcp/", http_client=client) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
-                assert [t.name for t in (await session.list_tools()).tools] == ["agenteng"]
+                tool_names = [t.name for t in (await session.list_tools()).tools]
+                assert "agenteng" in tool_names and "get_updates" in tool_names
                 result = await session.call_tool("agenteng", {"request": {"operation": "events"}})
-                assert not result.isError and result.structuredContent["engine"] == "lookup"
+                assert not result.is_error and result.structured_content["engine"] == "lookup"
                 print("MCP agenteng ok")
 
 

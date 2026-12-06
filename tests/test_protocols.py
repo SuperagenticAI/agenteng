@@ -78,35 +78,44 @@ async def test_real_mcp_streamable_http(service):
         streamable_http_client("http://localhost/mcp/", http_client=http) as (
             read,
             write,
-            _,
         ),
         ClientSession(read, write) as session,
     ):
         initialized = await session.initialize()
-        assert initialized.serverInfo.name == "Agent Engineering HQ"
+        assert initialized.server_info.name == "Agent Engineering HQ"
         listing = await session.list_tools()
-        assert [t.name for t in listing.tools] == ["agenteng"]
-        tool = listing.tools[0]
-        assert tool.annotations.readOnlyHint is True
-        assert tool.outputSchema
+        tool_names = [t.name for t in listing.tools]
+        assert "agenteng" in tool_names
+        assert {
+            "get_conference_overview",
+            "get_updates",
+            "list_speakers",
+            "get_tickets",
+            "search_agenteng",
+            "explore_tools",
+            "learn_discipline",
+        } <= set(tool_names)
+        tool = next(t for t in listing.tools if t.name == "agenteng")
+        assert tool.annotations.read_only_hint is True
+        assert tool.output_schema
         called = await session.call_tool(
             "agenteng",
             {"request": {"operation": "tickets", "event_id": "agenteng-london-2026"}},
         )
-        assert not called.isError
-        result = called.structuredContent
+        assert not called.is_error
+        result = called.structured_content
         assert result["data"]["registration_status"] == "fully_booked"
         assert result["data"]["current_offers"] == []
         assert result["sources"]
         participation = await session.call_tool(
             "agenteng", {"request": {"operation": "participate"}}
         )
-        assert participation.structuredContent["data"]["automated_submission_available"] is False
+        assert participation.structured_content["data"]["automated_submission_available"] is False
         disabled = await session.call_tool(
             "agenteng",
             {"request": {"operation": "ask", "query": "memory", "engine": "rlm"}},
         )
-        assert disabled.structuredContent["status"] == "unavailable"
+        assert disabled.structured_content["status"] == "unavailable"
         for operation in ["save", "my_agenda", "plan", "proposal_submit"]:
             rejected = await session.call_tool(
                 "agenteng",
@@ -117,10 +126,10 @@ async def test_real_mcp_streamable_http(service):
                     }
                 },
             )
-            assert rejected.isError
+            assert rejected.is_error
             assert "PRIVATE_MCP_SENTINEL" not in rejected.model_dump_json()
         invalid = await session.call_tool("agenteng", {"request": {"operation": "tickets"}})
-        assert invalid.isError
+        assert invalid.is_error
 
 
 @pytest.mark.asyncio
@@ -129,14 +138,15 @@ async def test_real_mcp_stdio():
     params = StdioServerParameters(command=sys.executable, args=["-m", "agenteng", "mcp"], env=env)
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
-        assert len((await session.list_tools()).tools) == 1
+        tool_names = [t.name for t in (await session.list_tools()).tools]
+        assert "agenteng" in tool_names and len(tool_names) >= 8
         called = await session.call_tool("agenteng", {"request": {"operation": "events"}})
-        assert called.structuredContent["catalogue_version"]
-        assert len(called.structuredContent["data"]) == 14
+        assert called.structured_content["catalogue_version"]
+        assert len(called.structured_content["data"]) == 14
         tools = await session.call_tool(
             "agenteng", {"request": {"operation": "tools", "discipline": "memory"}}
         )
-        assert tools.structuredContent["data"]["total"] > 3
+        assert tools.structured_content["data"]["total"] > 3
 
 
 def test_cli_output_and_calendar(tmp_path):
@@ -236,12 +246,11 @@ async def test_operator_credential_required_on_all_http_transports():
             async with streamable_http_client("http://localhost/mcp/", http_client=client) as (
                 read,
                 write,
-                _,
             ):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     response = await session.call_tool("agenteng", {"request": request})
-                    assert response.structuredContent["status"] == (
+                    assert response.structured_content["status"] == (
                         "ok" if authenticated else "unavailable"
                     )
         assert provider.calls == 3

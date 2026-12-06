@@ -144,20 +144,26 @@ class Service:
         tool_directory: ToolDirectory | None = None,
     ):
         self.settings = settings or Settings.from_env()
-        self.catalogue = catalogue or load_catalogue(self.settings.catalogue_path)
-        if any(event.city not in CITIES for event in self.catalogue.events):
-            raise ValueError("AgentEng supports only London and San Francisco catalogues")
         self.clock = clock or (lambda: datetime.now(UTC))
         self.provider = provider
         self.tool_directory = tool_directory or load_tool_directory()
-        self.sources = {s.id: s for s in self.catalogue.sources}
-        self.events = {e.id: e for e in self.catalogue.events}
+        self._catalogue_etag: str | None = None
+        self._apply_catalogue(catalogue or load_catalogue(self.settings.catalogue_path))
+        # Optional inference is serialized per process; it is operator-only.
+        self._model_slot = threading.Lock()
+        self._chat_runtime = None
+
+    def _apply_catalogue(self, catalogue: Catalogue) -> None:
+        if any(event.city not in CITIES for event in catalogue.events):
+            raise ValueError("AgentEng supports only London and San Francisco catalogues")
+        sources = {s.id: s for s in catalogue.sources}
+        events = {e.id: e for e in catalogue.events}
         # Ticket terms and old "buy on Luma / £ price" FAQ text are retired for fully
         # booked events: never cited and never offered as search excerpts.
-        booked = {e.id for e in self.catalogue.events if e.registration_status == "fully_booked"}
-        self.retired_sources = {
+        booked = {e.id for e in catalogue.events if e.registration_status == "fully_booked"}
+        retired_sources = {
             s.id
-            for s in self.catalogue.sources
+            for s in catalogue.sources
             if s.event_id in booked
             and (
                 s.kind == "tickets"
@@ -167,9 +173,203 @@ class Service:
                 )
             )
         }
-        # Optional inference is serialized per process; it is operator-only.
-        self._model_slot = threading.Lock()
-        self._chat_runtime = None
+        self.catalogue = catalogue
+        self.sources = sources
+        self.events = events
+        self.retired_sources = retired_sources
+
+    def reload_catalogue(self, catalogue: Catalogue) -> bool:
+        """Atomically swap in a newer validated catalogue. Returns True if source_hash changed."""
+        if catalogue.source_hash == self.catalogue.source_hash:
+            return False
+        self._apply_catalogue(catalogue)
+        return True
+
+    async def refresh_catalogue_from_url(self, client=None) -> bool:
+        """Fetch an updated catalogue JSON using ETag (If-None-Match) when configured."""
+        url = self.settings.catalogue_url
+        if not url:
+            return False
+        import httpx
+
+        headers = {"Accept": "application/json"}
+        if self._catalogue_etag:
+            headers["If-None-Match"] = self._catalogue_etag
+        owns_client = client is None
+        http = client or httpx.AsyncClient(timeout=10.0, follow_redirects=True)
+        try:
+            response = await http.get(url, headers=headers)
+            if response.status_code == 304:
+                return False
+            if response.status_code != 200 or len(response.content) > 5_000_000:
+                return False
+            updated = Catalogue.model_validate_json(response.content)
+            etag = response.headers.get("etag")
+            if etag:
+                self._catalogue_etag = etag
+            return self.reload_catalogue(updated)
+        except Exception:
+            return False
+        finally:
+            if owns_client:
+                await http.aclose()
+
+    def updates_result(self, request: Request) -> Result:
+        """Chronological feed of recent speaker announcements, ticket windows, recordings and upcoming conferences."""
+        now = self.clock()
+        since_day = request.since[:10] if request.since else None
+        city_filter = request.city.casefold() if request.city else None
+        items: list[dict] = []
+        source_ids: list[str] = []
+
+        for event in self.catalogue.events:
+            if request.event_id and event.id != request.event_id:
+                continue
+            if city_filter and event.city.casefold() != city_filter:
+                continue
+            st = self.state(event)
+            if st in {"upcoming", "ongoing"}:
+                published_day = self.catalogue.published_at.date().isoformat()
+                if event.registration_status == "open" and event.registration_url:
+                    active_offer = next(
+                        (
+                            o
+                            for o in event.offers
+                            if not o.sold_out
+                            and o.valid_from <= now
+                            and (o.valid_until is None or now < o.valid_until)
+                        ),
+                        None,
+                    )
+                    offer_note = (
+                        f"{active_offer.name} {active_offer.currency} {active_offer.amount}"
+                        + (
+                            f" until {long_date(active_offer.valid_until.date().isoformat())}"
+                            if active_offer.valid_until
+                            else ""
+                        )
+                        if active_offer
+                        else "Registration open"
+                    )
+                    items.append(
+                        {
+                            "kind": "registration",
+                            "date": published_day,
+                            "event_id": event.id,
+                            "city": event.city,
+                            "title": f"{event.title}: registration open",
+                            "summary": f"{offer_note}. Venue: {event.venue}.",
+                            "url": str(event.registration_url),
+                            "page_url": str(event.page_url) if event.page_url else None,
+                        }
+                    )
+                    source_ids.extend(event.source_ids)
+                else:
+                    items.append(
+                        {
+                            "kind": "upcoming_event",
+                            "date": published_day,
+                            "event_id": event.id,
+                            "city": event.city,
+                            "title": f"{event.title} ({event.date})",
+                            "summary": event.tagline or f"{event.city} · {event.venue}",
+                            "url": str(event.page_url) if event.page_url else None,
+                        }
+                    )
+                    source_ids.extend(event.source_ids)
+
+        for speaker in self.catalogue.speakers:
+            if request.event_id and request.event_id not in speaker.event_ids:
+                continue
+            ev = next(
+                (self.events[eid] for eid in speaker.event_ids if eid in self.events),
+                None,
+            )
+            if ev is None:
+                continue
+            if city_filter and ev.city.casefold() != city_filter:
+                continue
+            ev_state = self.state(ev)
+            if ev_state not in {"upcoming", "ongoing"} and not speaker.announced_on:
+                continue
+            ann_date = speaker.announced_on or self.catalogue.published_at.date().isoformat()
+            if ev_state in {"upcoming", "ongoing"} or (since_day and ann_date >= since_day):
+                role_part = f", {speaker.role}" if speaker.role else ""
+                comp_part = f" ({speaker.company})" if speaker.company else ""
+                items.append(
+                    {
+                        "kind": "speaker_announcement",
+                        "date": ann_date,
+                        "event_id": ev.id,
+                        "city": ev.city,
+                        "speaker_id": speaker.id,
+                        "title": f"Speaker confirmed: {speaker.name}{comp_part}",
+                        "summary": f"{speaker.name}{role_part}{comp_part} confirmed for {ev.title}.",
+                        "url": (
+                            f"{str(ev.page_url).rstrip('/')}/london-2027/speakers"
+                            if ev.id == "agenteng-london-2027" and ev.page_url
+                            else (str(ev.page_url) if ev.page_url else None)
+                        ),
+                    }
+                )
+                source_ids.extend(speaker.source_ids)
+
+        for talk in self.catalogue.talks:
+            if talk.ai_generated or not talk.youtube_id:
+                continue
+            if request.event_id and talk.event_id != request.event_id:
+                continue
+            if city_filter and talk.city.casefold() != city_filter:
+                continue
+            items.append(
+                {
+                    "kind": "recording",
+                    "date": talk.date,
+                    "event_id": talk.event_id,
+                    "city": talk.city,
+                    "slug": talk.slug,
+                    "title": f"Recording published: {talk.title}",
+                    "summary": talk.summary or f"{talk.event_name} ({talk.date})",
+                    "url": f"https://www.youtube.com/watch?v={talk.youtube_id}",
+                    "talk_url": str(talk.url),
+                }
+            )
+            source_ids.extend(talk.source_ids)
+
+        if since_day:
+            items = [i for i in items if i["date"] >= since_day]
+
+        priority = {
+            "registration": 0,
+            "speaker_announcement": 1,
+            "upcoming_event": 2,
+            "recording": 3,
+        }
+        items.sort(key=lambda i: (i["date"], -priority.get(i["kind"], 9), i["title"]), reverse=True)
+        sliced = items[: request.limit]
+        answer = (
+            f"{len(sliced)} recent AgentEng update(s)"
+            + (f" since {since_day}" if since_day else "")
+            + f" (catalogue {self.catalogue.version}, published {self.catalogue.published_at.date().isoformat()})."
+            if sliced
+            else (
+                f"No published AgentEng updates found since {since_day}."
+                if since_day
+                else "No published AgentEng updates available."
+            )
+        )
+        return self.result(
+            answer,
+            {
+                "count": len(sliced),
+                "total": len(items),
+                "since": since_day,
+                "catalogue_version": self.catalogue.version,
+                "published_at": self.catalogue.published_at.isoformat(),
+                "updates": sliced,
+            },
+            source_ids,
+        )
 
     def authorized(self, token: str | None) -> bool:
         expected = self.settings.operator_token
@@ -1111,6 +1311,8 @@ class Service:
             return self.result(
                 "Unknown event_id. Use events to list published event IDs.", status="not_found"
             )
+        if request.operation == "updates":
+            return self.updates_result(request)
         if request.operation == "discover":
             from .discovery import coming_label, discovery, featured_events
 

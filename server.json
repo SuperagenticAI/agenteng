@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "world.agentengineering/agenteng",
+  "title": "Agent Engineering HQ",
+  "description": "Official read-only MCP server for Agent Engineering conferences (London 2027 Builders Edition, San Francisco 2027), live announcements, 17 agent engineering disciplines and 456+ curated agent tools.",
+  "websiteUrl": "https://agentengineering.world",
+  "repository": {
+    "url": "https://github.com/SuperagenticAI/agenteng",
+    "source": "github"
+  },
+  "version": "0.0.33",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://a2a.agentengineering.world/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "agenteng",
+      "version": "0.0.33",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.0.33 - 2026-12-06
+
+- Upgraded MCP server to Python SDK v2 (`mcp==2.3.0`, `MCPServer`) supporting MCP `2026-07-28` stateless `server/discover`, public `CacheHint` metadata (`ttlMs` / `cacheScope`), and opt-in `subscriptions/listen` live update notifications (while keeping backward negotiation for `2025-11-25` clients).
+- Added 9 focused read-only MCP tools alongside the full `agenteng` tool: `get_conference_overview`, `get_updates`, `list_speakers`, `get_tickets`, `search_agenteng`, `explore_tools`, `learn_discipline`, and zero-PII engagement helpers `draft_speaker_pitch` and `prepare_attendance_kit`.
+- Added 9 `agenteng://` MCP Resources and Resource Templates (`agenteng://london-2027`, `/speakers`, `/tickets`, `/programme`, `agenteng://updates`, `agenteng://disciplines`, `agenteng://disciplines/{discipline_id}`, `agenteng://events/{event_id}`, `agenteng://tools/{tool_id}`), 4 MCP Prompts (`london_2027_brief`, `whats_new`, `convince_my_manager`, `learn_discipline_guide`), and 2 `ui://` MCP Apps interactive cards (`ui://agenteng/london-2027-card`, `ui://agenteng/disciplines-board`, `text/html;profile=mcp-app`).
+- Added chronological `updates` operation (`since`, `event_id`, `city`, `limit`) and re-exported `catalogue.json` from website `main` (`563d5bb`) with all 17 Agent Engineering disciplines (including Goal Engineering).
+- Hardened hosted server: per-client sliding-window rate limiting + global cap, zero-redirect `POST /mcp` (no trailing slash required), safe multi-host support for `mcp.agentengineering.world` (including `POST /` routing on `mcp.*` hosts), `/.well-known/mcp.json` discovery, `server.json` MCP Registry manifest, privacy-safe structured request telemetry, and optional ETag-based live catalogue refresh (`AGENTENG_CATALOGUE_URL`).
+
 ## 0.0.32 - 2026-12-05
 
 - London 2027 registration is now open. The curated override sets `registration_status: open`, the Luma registration link https://luma.com/agentenglondon2027 and three published offers in GBP: Early bird £99 (from 5 December 2026 until 11 January 2027), Regular £149 (12 to 25 January) and Late bird £199 (26 January until the event on 17 February 2027). `agenteng tickets london-2027`, `agenteng event london-2027`, the ask answers, REST, MCP and A2A show them. The exporter fails if the site publishes different prices or a different Luma URL.

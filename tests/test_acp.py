@@ -117,7 +117,11 @@ def test_session_attaches_mcp_and_rejects_without_terminal(tmp_path):
     assert server["name"] == "agenteng"
     assert Path(server["command"]).is_absolute()
     assert server["args"] == ["-m", "agenteng", "mcp"]
-    assert sent["mcp_tools"] == ["agenteng"] and sent["mcp_status"] == "ok"
+    assert (
+        "agenteng" in sent["mcp_tools"]
+        and "get_updates" in sent["mcp_tools"]
+        and sent["mcp_status"] == "ok"
+    )
     assert sent["permission_option"] == "reject"
     assert "agenteng-london-2026-14" in sent["prompt"][1]
     assert sent["prompt"][-1] == "scaffold a demo of talk agenteng-london-2026-14"

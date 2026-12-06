@@ -81,8 +81,8 @@ def test_curated_override_matches_catalogue_and_is_hashed_into_docs():
     assert str(live.origin.href) == ORIGIN_HREF
 
     ids = [d.id for d in load_catalogue().disciplines]
-    assert ids[-4:] == ["factory", "frontier", "verification", "decision"]
-    assert "goal" not in ids
+    assert ids[-5:] == ["factory", "frontier", "goal", "decision", "verification"]
+    assert "goal" in ids
     exporter = (ROOT / "scripts" / "export-website.mjs").read_text()
     assert "scripts/curated/frontier-engineering.json" in exporter
     assert "The override is redundant; confirm and retire it." in exporter
@@ -100,7 +100,7 @@ def test_frontier_entry_has_no_em_dashes_superqode_or_productivity_claims():
 def test_disciplines_lists_frontier_with_origin_and_principles():
     result = lookup(operation="disciplines")
     items = result.data["items"]
-    assert len(items) == 16
+    assert len(items) == 17
     row = next(d for d in items if d["id"] == "frontier")
     assert row["name"] == "Frontier Engineering"
     assert row["description"] == DESCRIPTION

@@ -78,7 +78,7 @@ def test_learning_hub_overview_and_disciplines():
 
     overview = service.lookup(Request(operation="learn"))
     assert overview.status == "ok"
-    assert len(overview.data["disciplines"]) == 16
+    assert len(overview.data["disciplines"]) == 17
     assert {c["id"] for c in overview.data["upcoming_conferences"]} == {
         "agenteng-london-2027",
         "agenteng-sf-2027",

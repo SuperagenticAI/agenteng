@@ -711,6 +711,7 @@ if (siteFrontier) {
   };
   const onSite = siteDisciplines.find(d => d.id === entry.id);
   if (onSite) {
+    if (!onSite.principles && entry.principles) onSite.principles = entry.principles;
     const diffs = ['title', 'description', 'principles'].filter(k => (onSite[k] || '') !== (entry[k] || ''));
     console.log(diffs.length
       ? 'NOTE Verification Engineering: using the site entry, which differs from the override (' + diffs.join(', ') + '). ' + hint

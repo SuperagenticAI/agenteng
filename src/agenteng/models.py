@@ -546,6 +546,7 @@ class Request(Model):
         "tool",
         "learn",
         "verify",
+        "updates",
     ]
     event_id: str | None = Field(default=None, max_length=128)
     speaker_id: str | None = Field(default=None, max_length=128)
@@ -554,6 +555,7 @@ class Request(Model):
     query: str = Field(default="", max_length=4000)
     history: list[ChatTurn] = Field(default_factory=list, max_length=6)
     topic: str | None = Field(default=None, max_length=200)
+    since: str | None = Field(default=None, max_length=32)
     upcoming: bool = False
     past: bool = False
     latest: bool = False
@@ -566,9 +568,9 @@ class Request(Model):
     engine: Literal["lookup", "auto", "standard", "rlm"] = "lookup"
     limit: int = Field(default=20, ge=1, le=100)
     tool_id: str | None = Field(default=None, min_length=1, max_length=128)
-    discipline: DisciplineID | Literal["factory", "decision", "frontier", "verification"] | None = (
-        None
-    )
+    discipline: (
+        DisciplineID | Literal["factory", "decision", "frontier", "goal", "verification"] | None
+    ) = None
     kind: ToolKind | None = None
     category: str | None = Field(default=None, min_length=1, max_length=160)
     offset: int = Field(default=0, ge=0, le=10000)
@@ -614,6 +616,13 @@ class Request(Model):
             )
         if self.operation == "verify" and self.section == "plan" and len(self.query) > 300:
             raise ValueError("verify plan goals are limited to 300 characters")
+        if self.since is not None:
+            if self.operation != "updates":
+                raise ValueError("since only applies to updates")
+            try:
+                calendar_date.fromisoformat(self.since[:10])
+            except ValueError as exc:
+                raise ValueError("since must start with a valid YYYY-MM-DD date") from exc
         if self.at and self.operation not in {"now", "next", "live"}:
             raise ValueError("at only applies to now, next or live")
         if (self.seed is not None or self.size != 5) and self.operation != "bingo":
