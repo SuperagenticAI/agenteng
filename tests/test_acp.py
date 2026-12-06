@@ -361,7 +361,7 @@ def test_cancel_sends_session_cancel(tmp_path, monkeypatch):
 
     async def go():
         async with chat_session(sink) as session:
-            turn = asyncio.ensure_future(session.turn([acp_client.acp.text_block("go")]))
+            turn = asyncio.ensure_future(session.turn([acp_client.text_block("go")]))
             await asyncio.sleep(0.5)
             await session.cancel()
             return await asyncio.wait_for(turn, 10)
@@ -384,7 +384,7 @@ def test_ctrl_c_at_permission_prompt_cancels_turn(tmp_path, monkeypatch):
 
     async def go():
         async with chat_session(sink, prompter=prompter) as session:
-            stop = await session.turn([acp_client.acp.text_block("go")])
+            stop = await session.turn([acp_client.text_block("go")])
             return stop, session.client.permissions
 
     stop, permissions = asyncio.run(go())

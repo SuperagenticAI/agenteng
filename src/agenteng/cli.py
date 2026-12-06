@@ -1355,5 +1355,22 @@ def mcp_stdio(ctx):
     create_mcp(service, stdio=True).run(transport="stdio")
 
 
+@main.command("acp")
+@click.pass_context
+def acp_stdio(ctx):
+    """Run read-only ACP 1.1 agent over stdio for Zed, JetBrains and ACP editors (install [acp])."""
+    try:
+        from .acp_server import run_acp_stdio
+    except ImportError as exc:
+        raise click.ClickException("Install agenteng[acp] for ACP.") from exc
+    from dataclasses import replace
+
+    settings = Settings.from_env()
+    if ctx.obj["catalogue"]:
+        settings = replace(settings, catalogue_path=ctx.obj["catalogue"])
+    service = Service(settings)
+    asyncio.run(run_acp_stdio(service))
+
+
 if __name__ == "__main__":
     main()

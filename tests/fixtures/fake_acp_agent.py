@@ -20,6 +20,46 @@ import acp
 from acp import schema
 
 
+def _msg_text(text: str) -> schema.AgentMessageChunk:
+    return schema.AgentMessageChunk(
+        session_update="agent_message_chunk",
+        content=schema.TextContentBlock(type="text", text=text),
+    )
+
+
+def _thought_text(text: str) -> schema.AgentThoughtChunk:
+    return schema.AgentThoughtChunk(
+        session_update="agent_thought_chunk",
+        content=schema.TextContentBlock(type="text", text=text),
+    )
+
+
+def _plan_entry(content: str, *, status: str) -> schema.PlanEntry:
+    return schema.PlanEntry(content=content, priority="medium", status=status)
+
+
+def _plan_update(entries: list[schema.PlanEntry]) -> schema.AgentPlanUpdate:
+    return schema.AgentPlanUpdate(session_update="plan", entries=entries)
+
+
+def _start_tool(tool_call_id: str, title: str, *, kind: str, status: str) -> schema.ToolCallStart:
+    return schema.ToolCallStart(
+        session_update="tool_call",
+        tool_call_id=tool_call_id,
+        title=title,
+        kind=kind,
+        status=status,
+    )
+
+
+def _update_tool(tool_call_id: str, *, status: str) -> schema.ToolCallProgress:
+    return schema.ToolCallProgress(
+        session_update="tool_call_update",
+        tool_call_id=tool_call_id,
+        status=status,
+    )
+
+
 def record(**data) -> None:
     path = os.environ.get("FAKE_ACP_RECORD")
     if not path:
@@ -96,7 +136,7 @@ class FakeAgent(acp.Agent):
         record(prompt=texts, prompts=self.prompts, turns=self.turn)
         self.cancelled.clear()
         if os.environ.get("FAKE_ACP_MODE") == "slow":
-            await self.send(session_id, acp.update_agent_message_text("Working on it"))
+            await self.send(session_id, _msg_text("Working on it"))
             try:
                 await asyncio.wait_for(self.cancelled.wait(), 20)
             except asyncio.TimeoutError:
@@ -106,29 +146,29 @@ class FakeAgent(acp.Agent):
             return await self.later_turn(session_id, texts)
         await self.send(
             session_id,
-            acp.update_plan(
+            _plan_update(
                 [
-                    acp.plan_entry("Read the talk from AgentEng", status="in_progress"),
-                    acp.plan_entry("Write demo/README.md", status="pending"),
+                    _plan_entry("Read the talk from AgentEng", status="in_progress"),
+                    _plan_entry("Write demo/README.md", status="pending"),
                 ]
             ),
         )
-        await self.send(session_id, acp.update_agent_thought_text("Thinking about the talk."))
+        await self.send(session_id, _thought_text("Thinking about the talk."))
         for chunk in ("Looking up the talk ", "with AgentEng.\n"):
-            await self.send(session_id, acp.update_agent_message_text(chunk))
+            await self.send(session_id, _msg_text(chunk))
 
         title = ""
         servers = self.sessions.get(session_id) or []
         if os.environ.get("FAKE_ACP_USE_MCP") == "1" and servers:
             await self.send(
                 session_id,
-                acp.start_tool_call("mcp-1", "agenteng: talk", kind="fetch", status="in_progress"),
+                _start_tool("mcp-1", "agenteng: talk", kind="fetch", status="in_progress"),
             )
             title = await call_agenteng_mcp(
                 servers[0], os.environ.get("FAKE_ACP_TALK", "agenteng-london-2026-14")
             )
-            await self.send(session_id, acp.update_tool_call("mcp-1", status="completed"))
-            await self.send(session_id, acp.update_agent_message_text(f"Talk: {title}\n"))
+            await self.send(session_id, _update_tool("mcp-1", status="completed"))
+            await self.send(session_id, _msg_text(f"Talk: {title}\n"))
 
         edit = schema.ToolCallStart(
             session_update="tool_call",
@@ -163,14 +203,14 @@ class FakeAgent(acp.Agent):
             return schema.PromptResponse(stop_reason="cancelled")
         allowed = chosen in ("allow", "always")
         await self.send(
-            session_id, acp.update_tool_call("edit-1", status="completed" if allowed else "failed")
+            session_id, _update_tool("edit-1", status="completed" if allowed else "failed")
         )
         await self.send(
             session_id,
-            acp.update_plan(
+            _plan_update(
                 [
-                    acp.plan_entry("Read the talk from AgentEng", status="completed"),
-                    acp.plan_entry(
+                    _plan_entry("Read the talk from AgentEng", status="completed"),
+                    _plan_entry(
                         "Write demo/README.md", status="completed" if allowed else "pending"
                     ),
                 ]
@@ -178,9 +218,7 @@ class FakeAgent(acp.Agent):
         )
         await self.send(
             session_id,
-            acp.update_agent_message_text(
-                "Wrote the demo.\n" if allowed else "Skipped the write.\n"
-            ),
+            _msg_text("Wrote the demo.\n" if allowed else "Skipped the write.\n"),
         )
         return schema.PromptResponse(stop_reason="end_turn")
 
@@ -188,15 +226,11 @@ class FakeAgent(acp.Agent):
         text = texts[-1]
         attached = [t.split("`")[1] for t in texts[:-1] if t.startswith("AgentEng ")]
         if attached:
-            await self.send(
-                session_id, acp.update_agent_message_text(f"Using context: {', '.join(attached)}\n")
-            )
+            await self.send(session_id, _msg_text(f"Using context: {', '.join(attached)}\n"))
         if "patch" in text.lower():
             await self.send(
                 session_id,
-                acp.start_tool_call(
-                    "edit-2", "Patch demo/app.py", kind="edit", status="in_progress"
-                ),
+                _start_tool("edit-2", "Patch demo/app.py", kind="edit", status="in_progress"),
             )
             await self.send(
                 session_id,
@@ -214,7 +248,7 @@ class FakeAgent(acp.Agent):
                     ],
                 ),
             )
-        await self.send(session_id, acp.update_agent_message_text(f"Turn {self.turn}: {text}\n"))
+        await self.send(session_id, _msg_text(f"Turn {self.turn}: {text}\n"))
         return schema.PromptResponse(stop_reason="end_turn")
 
     async def cancel(self, session_id, **kw):

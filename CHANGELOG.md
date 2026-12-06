@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.0.34 - 2026-12-06
+
+- Upgraded Agent Client Protocol SDK to `agent-client-protocol[http]==1.1.0` and updated the ACP client preamble to reference all focused MCP tools and `https://mcp.agentengineering.world`.
+- Added read-only ACP 1.1 Agent (`agenteng acp` over stdio for Zed, JetBrains and ACP editors) with instant slash commands (`/london-2027`, `/updates`, `/speakers`, `/tickets`, `/disciplines`, `/learn`, `/tools`, `/verify`, `/help`) and natural-language Q&A.
+- Mounted hosted Remote ACP Streamable HTTP (`/acp` POST, GET SSE, DELETE with `Acp-Connection-Id` and `Acp-Session-Id`) on Cloud Run, with safe multi-host support for `acp.agentengineering.world` (routing root `/` requests directly to `/acp`).
+
 ## 0.0.33 - 2026-12-06
 
 - Upgraded MCP server to Python SDK v2 (`mcp==2.3.0`, `MCPServer`) supporting MCP `2026-07-28` stateless `server/discover`, public `CacheHint` metadata (`ttlMs` / `cacheScope`), and opt-in `subscriptions/listen` live update notifications (while keeping backward negotiation for `2025-11-25` clients).

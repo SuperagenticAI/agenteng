@@ -20,6 +20,12 @@ from starlette.responses import HTMLResponse, JSONResponse, Response
 
 from . import __version__
 from .a2a import add_a2a
+from .acp_server import (
+    ACP_CONNECTION_HEADER,
+    ACP_SESSION_HEADER,
+    create_acp_http_server,
+    mount_acp_http,
+)
 from .auth import bearer
 from .discovery import featured_events, html_page, llms_text
 from .mcp import create_mcp, create_mcp_http_app, publish_catalogue_updates
@@ -133,16 +139,26 @@ class McpSlashMiddleware:
                 scope["path"] = "/mcp/"
                 if scope.get("raw_path") == b"/mcp":
                     scope["raw_path"] = b"/mcp/"
-            elif path == "/" and scope.get("method") in {"POST", "DELETE"}:
+            elif path == "/" and scope.get("method") in {"GET", "POST", "DELETE"}:
                 host = ""
                 for name, value in scope.get("headers") or ():
                     if name == b"host":
                         host = value.decode("latin-1", errors="ignore").split(":")[0].lower()
                         break
-                if host.startswith("mcp."):
+                if host.startswith("mcp.") and scope.get("method") in {"POST", "DELETE"}:
                     scope = dict(scope)
                     scope["path"] = "/mcp/"
                     scope["raw_path"] = b"/mcp/"
+                elif host.startswith("acp.") and (
+                    scope.get("method") in {"POST", "DELETE"}
+                    or any(
+                        n == b"accept" and b"text/event-stream" in v.lower()
+                        for n, v in (scope.get("headers") or ())
+                    )
+                ):
+                    scope = dict(scope)
+                    scope["path"] = "/acp"
+                    scope["raw_path"] = b"/acp"
         return await self.app(scope, receive, send)
 
 
@@ -150,6 +166,7 @@ def create_app(service: Service | None = None):
     service = service or Service()
     mcp = create_mcp(service)
     mcp_http_app = create_mcp_http_app(mcp, service)
+    acp_server = create_acp_http_server(service)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -180,6 +197,7 @@ def create_app(service: Service | None = None):
                     refresh_task.cancel()
                     with suppress(asyncio.CancelledError):
                         await refresh_task
+                await acp_server.close()
 
     app = FastAPI(title="Agent Engineering HQ", version=__version__, lifespan=lifespan)
 
@@ -204,8 +222,15 @@ def create_app(service: Service | None = None):
             "MCP-Session-Id",
             "Mcp-Method",
             "Mcp-Name",
+            ACP_CONNECTION_HEADER,
+            ACP_SESSION_HEADER,
         ],
-        expose_headers=["MCP-Session-Id", "MCP-Protocol-Version"],
+        expose_headers=[
+            "MCP-Session-Id",
+            "MCP-Protocol-Version",
+            ACP_CONNECTION_HEADER,
+            ACP_SESSION_HEADER,
+        ],
     )
     app.add_middleware(
         TrustedHostMiddleware,
@@ -225,11 +250,19 @@ def create_app(service: Service | None = None):
             return JSONResponse({"error": "Origin not allowed"}, status_code=403)
         started = time.perf_counter()
         response = await call_next(request)
-        if request.url.path in {"/.well-known/agent-card.json", "/.well-known/mcp.json"}:
+        if request.url.path in {
+            "/.well-known/agent-card.json",
+            "/.well-known/mcp.json",
+            "/.well-known/acp.json",
+        }:
             response.headers["Cache-Control"] = "public, max-age=300"
         elif request.method == "POST":
             response.headers["Cache-Control"] = "no-store"
-        if request.url.path.startswith("/mcp") or request.url.path == "/v1/query":
+        if (
+            request.url.path.startswith("/mcp")
+            or request.url.path.startswith("/acp")
+            or request.url.path == "/v1/query"
+        ):
             logger.info(
                 json.dumps(
                     {
@@ -276,6 +309,42 @@ def create_app(service: Service | None = None):
                 },
                 "catalogue_version": service.catalogue.version,
                 "published_at": service.catalogue.published_at.isoformat(),
+            },
+            headers={"Cache-Control": "public, max-age=300"},
+        )
+
+    @app.get("/.well-known/acp.json", include_in_schema=False)
+    async def acp_discovery():
+        base = service.settings.public_url.rstrip("/")
+        return JSONResponse(
+            {
+                "name": "Agent Engineering HQ",
+                "version": __version__,
+                "protocol": "ACP/1",
+                "description": (
+                    "Official read-only ACP 1.1 agent for Agent Engineering conferences "
+                    "(London 2027 Builders Edition, San Francisco 2027), live updates, "
+                    "17 disciplines and 456+ curated agent tools."
+                ),
+                "website": "https://agentengineering.world",
+                "endpoints": {
+                    "streamable_http": "https://acp.agentengineering.world",
+                    "streamable_http_path": "https://acp.agentengineering.world/acp",
+                    "streamable_http_alias": f"{base}/acp",
+                },
+                "stdio": {"command": "agenteng", "args": ["acp"]},
+                "authentication": {"type": "none", "read_only": True},
+                "commands": [
+                    "/london-2027",
+                    "/updates",
+                    "/speakers",
+                    "/tickets",
+                    "/disciplines",
+                    "/learn <discipline>",
+                    "/tools <query>",
+                    "/verify",
+                    "/help",
+                ],
             },
             headers={"Cache-Control": "public, max-age=300"},
         )
@@ -377,6 +446,7 @@ def create_app(service: Service | None = None):
             "tool_directory_version": service.tool_directory.version,
             "tool_listing_count": len(service.tool_directory.tools),
             "live_sync_enabled": bool(service.settings.catalogue_url),
+            "acp_enabled": True,
         }
 
     @app.get("/catalogue.json")
@@ -401,9 +471,11 @@ def create_app(service: Service | None = None):
     async def query(payload: Request, request: HTTPRequest):
         return await service.execute(payload, token=bearer(request.headers))
 
+    mount_acp_http(app, acp_server)
     app.mount("/mcp", mcp_http_app)
     # A2A tenant catch-all routes must be registered after our named routes.
     app.state.agent_card = add_a2a(app, service)
     app.state.service = service
     app.state.mcp = mcp
+    app.state.acp_server = acp_server
     return app

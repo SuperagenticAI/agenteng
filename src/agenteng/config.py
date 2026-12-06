@@ -30,7 +30,10 @@ def validate_origin(url: str) -> str:
 @dataclass(frozen=True)
 class Settings:
     public_url: str = "https://a2a.agentengineering.world"
-    extra_allowed_hosts: tuple[str, ...] = ("mcp.agentengineering.world",)
+    extra_allowed_hosts: tuple[str, ...] = (
+        "mcp.agentengineering.world",
+        "acp.agentengineering.world",
+    )
     catalogue_path: str | None = None
     catalogue_url: str = ""
     catalogue_refresh_seconds: int = 300
@@ -66,7 +69,8 @@ class Settings:
             extra_allowed_hosts=tuple(
                 x.strip()
                 for x in os.getenv(
-                    "AGENTENG_EXTRA_ALLOWED_HOSTS", "mcp.agentengineering.world"
+                    "AGENTENG_EXTRA_ALLOWED_HOSTS",
+                    "mcp.agentengineering.world,acp.agentengineering.world",
                 ).split(",")
                 if x.strip()
             ),
