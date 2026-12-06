@@ -12,7 +12,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://a2a.agentengineering.world/mcp"
+      "url": "https://mcp.agentengineering.world"
     }
   ],
   "packages": [
