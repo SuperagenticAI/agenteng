@@ -226,6 +226,155 @@ def mount_acp_http(app: FastAPI, acp_server: AcpServer) -> None:
         )
 
 
-async def run_acp_stdio(service: Service) -> None:
-    """Serve AgentEngAcpAgent over stdio for local ACP editors (Zed, JetBrains)."""
-    await acp.run_agent(AgentEngAcpAgent(service))
+async def run_acp_stdio(
+    service: Service,
+    *,
+    coding: bool = False,
+    mode: str = "auto",
+) -> None:
+    """Serve AgentEng ACP 1.1 agent over stdio for local ACP editors (Zed, JetBrains, VS Code)."""
+    if coding:
+        await acp.run_agent(AgentEngCodingAcpAgent(service, mode=mode))
+    else:
+        await acp.run_agent(AgentEngAcpAgent(service))
+
+
+class AgentEngCodingAcpAgent(AgentEngAcpAgent):
+    """Local-only ACP 1.1 coding agent using the single-tool pydantic-monty Python harness.
+
+    NEVER mounted on the hosted Cloud Run server. Auto mode is the default: normal
+    workspace reads/edits and safe dev/test commands run smoothly, while dangerous
+    commands or sensitive writes trigger ACP `request_permission`.
+    """
+
+    def __init__(self, service: Service, *, mode: str = "auto", provider: Any = None):
+        super().__init__(service)
+        self._mode = mode
+        self._provider = provider
+        self._session_cwds: OrderedDict[str, str] = OrderedDict()
+
+    async def initialize(
+        self,
+        protocol_version: int,
+        client_capabilities: schema.ClientCapabilities | None = None,
+        client_info: schema.Implementation | None = None,
+        **kwargs: Any,
+    ) -> schema.InitializeResponse:
+        return schema.InitializeResponse(
+            protocol_version=acp.PROTOCOL_VERSION,
+            agent_info=schema.Implementation(
+                name="agenteng-coding",
+                title=f"Agent Engineering HQ Coding Agent ({self._mode})",
+                version=__version__,
+            ),
+        )
+
+    async def new_session(
+        self,
+        cwd: str,
+        mcp_servers: list[Any] | None = None,
+        **kwargs: Any,
+    ) -> schema.NewSessionResponse:
+        resp = await super().new_session(cwd=cwd, mcp_servers=mcp_servers, **kwargs)
+        if len(self._session_cwds) >= MAX_SESSIONS:
+            self._session_cwds.popitem(last=False)
+        self._session_cwds[resp.session_id] = cwd
+        return resp
+
+    async def prompt(
+        self,
+        prompt: list[Any],
+        session_id: str,
+        message_id: str | None = None,
+        **kwargs: Any,
+    ) -> schema.PromptResponse:
+        import asyncio
+        from pathlib import Path
+
+        from .coding_agent import WorkspaceSandbox, resolve_local_provider, run_coding_turn
+
+        text = _extract_prompt_text(prompt)
+        # Instant slash commands still bypass the LLM with zero latency.
+        if text.startswith("/"):
+            return await super().prompt(
+                prompt=prompt, session_id=session_id, message_id=message_id, **kwargs
+            )
+
+        cwd = self._session_cwds.get(session_id) or "."
+        loop = asyncio.get_running_loop()
+
+        async def ask_permission(action: str, title: str, details: dict[str, Any]) -> bool:
+            if self._conn is None:
+                return False
+            content = []
+            if action in {"write", "edit"} and "path" in details:
+                content.append(
+                    schema.FileEditToolCallContent(
+                        type="diff",
+                        path=details["path"],
+                        old_text=details.get("old_text", ""),
+                        new_text=details.get("new_text", ""),
+                    )
+                )
+            options = [
+                schema.PermissionOption(option_id="allow", name="Allow once", kind="allow_once"),
+                schema.PermissionOption(option_id="reject", name="Reject", kind="reject_once"),
+            ]
+            resp = await self._conn.request_permission(
+                session_id=session_id,
+                tool_call=schema.ToolCallUpdate(
+                    tool_call_id=f"perm-{uuid.uuid4().hex[:8]}",
+                    title=title,
+                    kind="edit" if action in {"write", "edit"} else "execute",
+                    content=content or None,
+                ),
+                options=options,
+            )
+            outcome = getattr(resp, "outcome", None)
+            chosen = getattr(outcome, "option_id", None)
+            return chosen == "allow"
+
+        sandbox = WorkspaceSandbox(
+            root=Path(cwd),
+            service=self._service,
+            mode=self._mode,  # type: ignore[arg-type]
+            request_permission=ask_permission,
+            event_loop=loop,
+        )
+        provider = self._provider or resolve_local_provider(self._service)
+
+        def on_code(code: str, _output: Any) -> None:
+            if self._conn is None:
+                return
+            call_id = f"py-{uuid.uuid4().hex[:8]}"
+            preview = code.strip().splitlines()[0][:80] if code.strip() else "python"
+            asyncio.run_coroutine_threadsafe(
+                self._conn.session_update(
+                    session_id=session_id,
+                    update=schema.ToolCallStart(
+                        session_update="tool_call",
+                        tool_call_id=call_id,
+                        title=f"python: {preview}",
+                        kind="execute",
+                        status="completed",
+                    ),
+                ),
+                loop,
+            )
+
+        reply = await asyncio.to_thread(
+            run_coding_turn,
+            prompt=text,
+            sandbox=sandbox,
+            provider=provider,
+            on_code=on_code,
+        )
+        if self._conn is not None:
+            await self._conn.session_update(
+                session_id=session_id,
+                update=schema.AgentMessageChunk(
+                    session_update="agent_message_chunk",
+                    content=schema.TextContentBlock(type="text", text=reply),
+                ),
+            )
+        return schema.PromptResponse(stop_reason="end_turn")

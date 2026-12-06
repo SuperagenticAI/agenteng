@@ -8,7 +8,7 @@
     "url": "https://github.com/SuperagenticAI/agenteng",
     "source": "github"
   },
-  "version": "0.0.34",
+  "version": "0.0.35",
   "remotes": [
     {
       "type": "streamable-http",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "agenteng",
-      "version": "0.0.34",
+      "version": "0.0.35",
       "transport": {
         "type": "stdio"
       },

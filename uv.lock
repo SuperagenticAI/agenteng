@@ -56,7 +56,7 @@ http = [
 
 [[package]]
 name = "agenteng"
-version = "0.0.34"
+version = "0.0.35"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
@@ -75,6 +75,11 @@ acp = [
     { name = "agent-client-protocol", extra = ["http"] },
     { name = "mcp" },
 ]
+coding = [
+    { name = "agent-client-protocol", extra = ["http"] },
+    { name = "mcp" },
+    { name = "pydantic-monty" },
+]
 mcp = [
     { name = "mcp" },
 ]
@@ -85,6 +90,7 @@ server = [
     { name = "a2a-sdk", extra = ["fastapi"] },
     { name = "agent-client-protocol", extra = ["http"] },
     { name = "mcp" },
+    { name = "pydantic-monty" },
     { name = "uvicorn" },
 ]
 
@@ -101,20 +107,24 @@ requires-dist = [
     { name = "a2a-sdk", extras = ["fastapi"], marker = "extra == 'a2a'", specifier = "==1.1.2" },
     { name = "a2a-sdk", extras = ["fastapi"], marker = "extra == 'server'", specifier = "==1.1.2" },
     { name = "agent-client-protocol", extras = ["http"], marker = "extra == 'acp'", specifier = "==1.1.0" },
+    { name = "agent-client-protocol", extras = ["http"], marker = "extra == 'coding'", specifier = "==1.1.0" },
     { name = "agent-client-protocol", extras = ["http"], marker = "extra == 'server'", specifier = "==1.1.0" },
     { name = "click", specifier = ">=8.1,<9" },
     { name = "httpx", specifier = ">=0.28,<1" },
     { name = "mcp", marker = "extra == 'acp'", specifier = "==2.3.0" },
+    { name = "mcp", marker = "extra == 'coding'", specifier = "==2.3.0" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = "==2.3.0" },
     { name = "mcp", marker = "extra == 'server'", specifier = "==2.3.0" },
     { name = "pydantic", specifier = ">=2.12,<3" },
+    { name = "pydantic-monty", marker = "extra == 'coding'", specifier = "==1.0.0" },
     { name = "pydantic-monty", marker = "extra == 'rlm'", specifier = "==1.0.0" },
+    { name = "pydantic-monty", marker = "extra == 'server'", specifier = "==1.0.0" },
     { name = "questionary", specifier = ">=2,<3" },
     { name = "rich", specifier = ">=13,<15" },
     { name = "uvicorn", marker = "extra == 'a2a'", specifier = ">=0.34,<1" },
     { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.34,<1" },
 ]
-provides-extras = ["mcp", "a2a", "server", "rlm", "acp"]
+provides-extras = ["mcp", "a2a", "server", "rlm", "acp", "coding"]
 
 [package.metadata.requires-dev]
 dev = [

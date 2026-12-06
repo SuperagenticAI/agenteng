@@ -1356,9 +1356,21 @@ def mcp_stdio(ctx):
 
 
 @main.command("acp")
+@click.option(
+    "--coding",
+    is_flag=True,
+    help="Enable the local single-tool Python coding agent (requires [coding] and a local LLM API key).",
+)
+@click.option(
+    "--mode",
+    type=click.Choice(["auto", "strict", "read-only"]),
+    default="auto",
+    show_default=True,
+    help="Permission policy for --coding mode (auto prompts only for dangerous actions).",
+)
 @click.pass_context
-def acp_stdio(ctx):
-    """Run read-only ACP 1.1 agent over stdio for Zed, JetBrains and ACP editors (install [acp])."""
+def acp_stdio(ctx, coding, mode):
+    """Run ACP 1.1 agent over stdio for Zed, JetBrains, VS Code and ACP editors (install [acp])."""
     try:
         from .acp_server import run_acp_stdio
     except ImportError as exc:
@@ -1369,7 +1381,7 @@ def acp_stdio(ctx):
     if ctx.obj["catalogue"]:
         settings = replace(settings, catalogue_path=ctx.obj["catalogue"])
     service = Service(settings)
-    asyncio.run(run_acp_stdio(service))
+    asyncio.run(run_acp_stdio(service, coding=coding, mode=mode))
 
 
 if __name__ == "__main__":

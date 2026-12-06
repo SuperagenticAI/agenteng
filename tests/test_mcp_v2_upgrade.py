@@ -338,6 +338,27 @@ async def test_mcp_subdomain_routing_engagement_tools_and_ui_apps(service):
             assert "17 Agent Engineering Disciplines" in board_html
             assert "Goal Engineering" in board_html
 
+            # Read-only MCP Code Mode composes multiple lookups in 1 round-trip.
+            cm = await session.call_tool(
+                "code_mode",
+                {
+                    "code": (
+                        "spks = speakers('agenteng-london-2027')\n"
+                        "t = tickets('agenteng-london-2027')\n"
+                        "{'companies': [s['company'] for s in spks], 'luma': t['registration_url']}"
+                    )
+                },
+            )
+            assert not cm.is_error
+            cm_data = cm.structured_content["data"]["result"]
+            assert cm_data["luma"] == "https://luma.com/agentenglondon2027"
+            assert {"Google", "Databricks", "JetBrains", "AWS"} <= set(cm_data["companies"])
+
+            # Code Mode sandbox blocks OS/file access cleanly.
+            blocked = await session.call_tool("code_mode", {"code": "open('/etc/passwd').read()"})
+            assert not blocked.is_error
+            assert blocked.structured_content["status"] == "error"
+
     # Official MCP Registry server.json is valid JSON with expected namespace.
     manifest = json.loads(Path("server.json").read_text())
     assert manifest["name"] == "world.agentengineering/agenteng"

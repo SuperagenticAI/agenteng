@@ -9,10 +9,11 @@ Exposes:
 
 from __future__ import annotations
 
+import asyncio
 import html
 import json
 import os
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import quote, urlsplit
 
 from mcp.server.caching import CacheHint
@@ -39,6 +40,85 @@ STATIC_RESOURCE_URIS = (
 UI_LONDON_2027_CARD = "ui://agenteng/london-2027-card"
 UI_DISCIPLINES_BOARD = "ui://agenteng/disciplines-board"
 MCP_APP_MIME = "text/html;profile=mcp-app"
+
+CODE_MODE_MAX_BYTES = 8_192
+CODE_MODE_MAX_OUTPUT_BYTES = 16_384
+CODE_MODE_PREAMBLE = """
+def events(upcoming=False, city=None):
+    return _lookup("events", {"upcoming": upcoming, "city": city})
+
+def event(event_id="agenteng-london-2027"):
+    return _lookup("event", {"event_id": event_id})
+
+def speakers(event_id="agenteng-london-2027", query=""):
+    return _lookup("speakers", {"event_id": event_id, "query": query})
+
+def tickets(event_id="agenteng-london-2027"):
+    return _lookup("tickets", {"event_id": event_id})
+
+def updates(since=None, event_id=None, limit=20):
+    return _lookup("updates", {"since": since, "event_id": event_id, "limit": limit})
+
+def disciplines():
+    return _lookup("disciplines", {})
+
+def tools(discipline=None, query="", limit=20, offset=0):
+    return _lookup("tools", {"discipline": discipline, "query": query, "limit": limit, "offset": offset})
+
+def talks(event_id=None, city=None):
+    return _lookup("talks", {"event_id": event_id, "city": city})
+
+def learn(discipline=None):
+    return _lookup("learn", {"discipline": discipline})
+
+def verify(section=None):
+    return _lookup("verify", {"section": section})
+
+def lookup(operation, **kwargs):
+    return _lookup(operation, kwargs)
+"""
+
+
+def _run_code_mode_sync(service: Service, code: str) -> Result:
+    if not isinstance(code, str) or not code.strip():
+        raise ValueError("code must be a non-empty Python snippet")
+    if len(code.encode("utf-8")) > CODE_MODE_MAX_BYTES:
+        raise ValueError(f"code exceeds {CODE_MODE_MAX_BYTES} byte limit")
+    try:
+        from pydantic_monty import Monty
+    except ImportError as exc:
+        raise RuntimeError("code_mode requires pydantic-monty (install agenteng[server])") from exc
+
+    cited_sources: list[str] = []
+
+    def _safe_lookup(operation: str, kwargs: dict[str, Any] | None = None) -> Any:
+        if operation == "chat":
+            raise ValueError("chat is not available inside code_mode")
+        params = {k: v for k, v in (kwargs or {}).items() if v is not None}
+        params.pop("engine", None)
+        res = service.lookup(Request(operation=operation, **params))  # type: ignore[arg-type]
+        cited_sources.extend(s.id for s in res.sources)
+        return res.data
+
+    with Monty(max_processes=1, checkout_timeout=2.0, request_timeout=5.0) as pool:
+        with pool.checkout(
+            limits={
+                "max_memory": 8 * 1024 * 1024,
+                "max_feed_duration_secs": 1.0,
+                "max_suspensions": 16,
+            }
+        ) as kernel:
+            kernel.feed_run(CODE_MODE_PREAMBLE)
+            output = kernel.feed_run(code, external_lookup={"_lookup": _safe_lookup})
+
+    serialized = json.dumps(output, ensure_ascii=False, default=str)
+    if len(serialized.encode("utf-8")) > CODE_MODE_MAX_OUTPUT_BYTES:
+        raise ValueError("code_mode output exceeds 16 KB limit; filter or slice your result")
+    return service.result(
+        "Executed read-only Python query in sandboxed MCP Code Mode.",
+        {"result": output},
+        cited_sources,
+    )
 
 
 def _luma_utm(url: str | None, content: str) -> str | None:
@@ -186,7 +266,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
             "https://agentengineering.world/). Next after London: Agent Engineering San Francisco "
             "2027 (Tuesday 29 June 2027, https://agentengineering.world/san-francisco). "
             "Use focused tools (`get_conference_overview`, `get_updates`, `list_speakers`, "
-            "`get_tickets`, `search_agenteng`, `explore_tools`, `learn_discipline`) or the full "
+            "`get_tickets`, `search_agenteng`, `explore_tools`, `learn_discipline`, `code_mode`) or the full "
             "`agenteng` tool for all 34 operations across 17 disciplines and 456+ tools. "
             "Attach `agenteng://london-2027`, `agenteng://updates` or `agenteng://disciplines/{id}` "
             "resources directly when supported. No attendee records or submissions are accepted."
@@ -476,6 +556,28 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
             },
             [s.id for s in ev_res.sources],
         )
+
+    @mcp.tool(
+        name="code_mode",
+        title="MCP Code Mode (Read-Only Python)",
+        description=(
+            "Run a read-only Python query inside a sandboxed pydantic-monty interpreter (8 MB RAM, "
+            "1s timeout, zero filesystem/network access) to compose multiple AgentEng catalogue "
+            "lookups in a single call. Helpers: events(), event(), speakers(), tickets(), "
+            "updates(), disciplines(), tools(), talks(), learn(), verify(), lookup(op, **kwargs)."
+        ),
+        annotations=pure_annotations,
+        structured_output=True,
+    )
+    async def code_mode(code: str) -> Result:
+        try:
+            return await asyncio.to_thread(_run_code_mode_sync, service, code)
+        except Exception as exc:
+            return service.result(
+                f"Code Mode error ({type(exc).__name__}): {exc}",
+                {"error": str(exc)},
+                status="error",
+            )
 
     # ------------------------------------------------------------------
     # MCP Resources & Resource Templates

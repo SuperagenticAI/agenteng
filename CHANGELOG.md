@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.0.35 - 2026-12-06
+
+- Added read-only **MCP Code Mode** (`code_mode` tool backed by `pydantic-monty`, 8 MB RAM, 1s timeout, zero filesystem/network access) so external agents can compose multi-step queries over events, speakers, tickets, updates, 17 disciplines and 456+ tools in a single MCP call.
+- Added local-only single-tool Python coding harness (`src/agenteng/coding_agent.py`, `agenteng acp --coding [--mode auto|strict|read-only]`, `[coding]` extra) using a persistent `pydantic-monty` kernel with workspace jailing, secret-file blocking, and auto mode that prompts via ACP `request_permission` only for dangerous commands or sensitive writes. Hosted Cloud Run remains strictly read-only.
+
 ## 0.0.34 - 2026-12-06
 
 - Upgraded Agent Client Protocol SDK to `agent-client-protocol[http]==1.1.0` and updated the ACP client preamble to reference all focused MCP tools and `https://mcp.agentengineering.world`.
