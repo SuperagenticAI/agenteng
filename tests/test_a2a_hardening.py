@@ -232,3 +232,34 @@ async def test_a2a_internal_error_hides_details(service, monkeypatch):
         body = res.json()
         assert body["error"]["code"] == -32603
         assert "SECRET_INTERNAL_DB_PATH" not in res.text
+
+
+@pytest.mark.asyncio
+async def test_a2a_natural_language_questions_answer_cleanly(service):
+    app = create_app(service)
+    cases = [
+        ("When and where is Agent Engineering London 2027?", "17 February 2027"),
+        ("Who is speaking at London 2027?", "Daniela Petruzalek"),
+        ("How much are tickets for London 2027 and where do I buy them?", "£99"),
+        ("What is Goal Engineering?", "Goal Engineering"),
+        ("What MCP tools do you recommend for memory?", "matching listings"),
+        ("What is the latest news and updates?", "update(s)"),
+        ("When is Agent Engineering San Francisco 2027?", "29 June 2027"),
+    ]
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app),
+            base_url="http://localhost",
+            headers={"A2A-Version": "1.0"},
+        ) as client,
+    ):
+        for idx, (question, expected) in enumerate(cases, 1):
+            res = await client.post("/", json=_rpc_payload([{"text": question}], msg_id=f"nl-{idx}"))
+            assert res.status_code == 200
+            body = res.json()
+            assert "error" not in body, (question, body)
+            answer = body["result"]["message"]["parts"][0]["text"]
+            data = body["result"]["message"]["parts"][1]["data"]
+            assert data["status"] == "ok", (question, data)
+            assert expected in answer, (question, answer)

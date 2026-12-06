@@ -1416,6 +1416,12 @@ class Service:
                 return focused_search(self, request.query, request.limit, allow_faq=True)
 
             query_terms = terms(request.query)
+            if (
+                not request.event_id
+                and not request.city
+                and query_terms & {"updates", "update", "news", "announcements", "announcement"}
+            ):
+                return self.lookup(Request(operation="updates"))
             event_day = self.event_day_answer(request, query_terms)
             if event_day is not None:
                 return event_day
@@ -1507,9 +1513,12 @@ class Service:
                     "show",
                     "suggest",
                     "recommend",
+                    "recommended",
                     "popular",
                     "best",
                     "top",
+                    "good",
+                    "any",
                     "tools",
                     "tool",
                     "frameworks",
@@ -1523,6 +1532,23 @@ class Service:
                     "all",
                     "use",
                     "using",
+                    "do",
+                    "you",
+                    "we",
+                    "my",
+                    "our",
+                    "in",
+                    "on",
+                    "to",
+                    "get",
+                    "give",
+                    "need",
+                    "want",
+                    "should",
+                    "would",
+                    "could",
+                    "help",
+                    "looking",
                     *aliases,
                 }
                 routed = Request(
@@ -1531,7 +1557,17 @@ class Service:
                     query=" ".join(sorted(query_terms - filler)),
                     limit=request.limit,
                 )
-                return self.lookup(routed)
+                result = self.lookup(routed)
+                if (
+                    discipline
+                    and routed.query
+                    and isinstance(result.data, dict)
+                    and result.data.get("total", 0) == 0
+                ):
+                    result = self.lookup(
+                        Request(operation="tools", discipline=discipline, limit=request.limit)
+                    )
+                return result
             if (
                 re.search(r"\b(agent\s*[- ]?eng(?:ineering)?|agenteng)\b", request.query.casefold())
                 and not (
@@ -1724,6 +1760,9 @@ class Service:
             ahead = [e for e in rows if self.state(e) in {"upcoming", "ongoing"}]
             if len(rows) == 1 and ahead and (ahead[0].venue_details or ahead[0].programme_note):
                 answer = self.event_summary(ahead[0])
+            elif len(rows) == 1 and ahead:
+                page = f" ({ahead[0].page_url})" if ahead[0].page_url else ""
+                answer = f"{self.event_brief(ahead[0])}{page}."
             elif request.upcoming and ahead:
                 answer = f"{len(rows)} upcoming event(s). Next: {self.event_brief(ahead[0])}."
             return self.result(
@@ -2133,8 +2172,16 @@ class Service:
             intro = ""
             if event.registration_status == "open" and event.registration_note:
                 intro = f"{event.title}: {event.registration_note}" + (
-                    f" Register at {event.registration_url}. " if event.registration_url else " "
+                    f" Register at {event.registration_url}." if event.registration_url else ""
                 )
+                if event.offers:
+                    symbol = {"GBP": "£", "USD": "$", "EUR": "€"}
+                    tiers = ", ".join(
+                        f"{o.name} {symbol.get(o.currency, o.currency + ' ')}{o.amount}"
+                        for o in event.offers
+                    )
+                    intro += f" Published tiers: {tiers}."
+                intro += " "
             return self.result(
                 intro
                 + "Published price window only. Availability and approval must be confirmed on the registration page.",
