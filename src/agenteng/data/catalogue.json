@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-32893ad72115",
-  "published_at": "2026-12-06T08:14:30.630Z",
-  "source_commit": "563d5bbc689180ddff006a97a59d58afd6c1d104",
-  "source_hash": "32893ad72115d8bb14c4f730875b52ce6dd452405d336ef8a643c6bdae43d5f9",
+  "version": "website-dd859e93e91d",
+  "published_at": "2026-12-07T07:47:55.143Z",
+  "source_commit": "689a5ef4c400f1ffed58008495d09bfc9e9ccaeb",
+  "source_hash": "dd859e93e91d422e1ee3d696ca541e4d229f9fce174af37e5f1189a6951d21e6",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -263,16 +263,16 @@
         },
         {
           "name": "Regular",
-          "amount": 149,
+          "amount": 199,
           "currency": "GBP",
           "valid_from": "2027-01-12T00:00:00+00:00",
-          "valid_until": "2027-01-26T00:00:00+00:00"
+          "valid_until": "2027-02-01T00:00:00+00:00"
         },
         {
           "name": "Late bird",
-          "amount": 199,
+          "amount": 249,
           "currency": "GBP",
-          "valid_from": "2027-01-26T00:00:00+00:00",
+          "valid_from": "2027-02-01T00:00:00+00:00",
           "valid_until": "2027-02-17T17:00:00+00:00"
         }
       ],
@@ -1657,7 +1657,7 @@
     {
       "id": "london2027-faq-6",
       "question": "How do I register for Agent Engineering London 2027, and what do tickets cost?",
-      "answer": "Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £149 from 12 January, and Late bird is £199 from 26 January until the event on 17 February 2027.",
+      "answer": "Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £199 from 12 January, and Late bird is £249 from 1 February until the event on 17 February 2027.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-6"
@@ -4174,7 +4174,7 @@
     {
       "id": "agenteng-london-2027",
       "url": "https://agentengineering.world/",
-      "text": "Agent Engineering London 2027: Builders Edition. Wednesday, 17 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London. One day, single track, limited spaces. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird £99 until 11 January 2027, Regular £149 from 12 January, Late bird £199 from 26 January until the event on 17 February 2027.",
+      "text": "Agent Engineering London 2027: Builders Edition. Wednesday, 17 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London. One day, single track, limited spaces. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird £99 until 11 January 2027, Regular £199 from 12 January, Late bird £249 from 1 February until the event on 17 February 2027.",
       "event_id": "agenteng-london-2027",
       "kind": "event"
     },
@@ -4251,7 +4251,7 @@
     {
       "id": "london2027-faq-6",
       "url": "https://agentengineering.world/#faq",
-      "text": "How do I register for Agent Engineering London 2027, and what do tickets cost?\nRegistration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £149 from 12 January, and Late bird is £199 from 26 January until the event on 17 February 2027.",
+      "text": "How do I register for Agent Engineering London 2027, and what do tickets cost?\nRegistration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £199 from 12 January, and Late bird is £249 from 1 February until the event on 17 February 2027.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },

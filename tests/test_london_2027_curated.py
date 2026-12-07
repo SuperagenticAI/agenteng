@@ -216,8 +216,8 @@ def test_override_is_in_the_catalogue(svc):
     assert str(event.registration_url) == "https://luma.com/agentenglondon2027"
     assert [(o.name, o.amount, o.currency) for o in event.offers] == [
         ("Early bird", 99, "GBP"),
-        ("Regular", 149, "GBP"),
-        ("Late bird", 199, "GBP"),
+        ("Regular", 199, "GBP"),
+        ("Late bird", 249, "GBP"),
     ]
     # Early bird opens 5 December 2026; each window ends where the next begins.
     assert event.offers[0].valid_from.isoformat() == "2026-12-05T00:00:00+00:00"
