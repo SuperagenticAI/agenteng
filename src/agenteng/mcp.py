@@ -165,7 +165,7 @@ def _render_london_2027_card(service: Service) -> str:
         ".price{font-family:ui-monospace,monospace;font-size:14px;font-weight:700;color:#67e8f9}"
         ".cta{display:inline-block;padding:9px 15px;border-radius:8px;background:#38bdf8;color:#06111f;font-weight:700;font-size:13px;text-decoration:none}"
         "</style></head><body><div class='card'>"
-        "<div class='eyebrow'>Builders Edition · 17 Feb 2027 · Single Track</div>"
+        "<div class='eyebrow'>Builders Edition · 24 Feb 2027 · Single Track</div>"
         f"<h1>{title}</h1>"
         f"<div class='meta'>📍 {venue} (3 min walk from ExCeL London)</div>"
         "<div class='meta'>🕒 08:00 registration · 09:00–17:00 GMT · Lunch &amp; refreshments included</div>"
@@ -260,7 +260,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
         instructions=(
             "Official read-only MCP server for Agent Engineering HQ (London and San Francisco). "
             "Next flagship conference: Agent Engineering London 2027 (Builders Edition, Wednesday "
-            "17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, "
+            "24 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, "
             "London E16 1AL, about a 3 minute walk from ExCeL London, one day, single track, "
             "limited spaces, registration open at https://luma.com/agentenglondon2027, "
             "https://agentengineering.world/). Next after London: Agent Engineering San Francisco "
@@ -361,7 +361,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
         name="get_tickets",
         title="Tickets & Pricing",
         description=(
-            "Get live ticket pricing tiers (Early Bird £99, Regular £149, Late Bird £199), "
+            "Get live ticket pricing tiers (Early Bird £99, Regular £199, Late Bird £249), "
             "active tier window, Luma registration URL and invoice/receipt instructions."
         ),
         annotations=pure_annotations,
@@ -466,7 +466,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
         body_lines = [
             "Hi Shashi,",
             "",
-            f"I'm building production agent systems in {clean_disc} engineering and would love to be considered for Agent Engineering London 2027 (Builders Edition, 17 Feb 2027).",
+            f"I'm building production agent systems in {clean_disc} engineering and would love to be considered for Agent Engineering London 2027 (Builders Edition, 24 Feb 2027).",
             "",
             f"Proposed engineering focus (20-min talk): {clean_topic}",
         ]
@@ -529,9 +529,9 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
         luma_url = _luma_utm(tkt.get("registration_url"), "attendance-kit")
         clean_role = role.strip()[:80] or "AI Engineer"
         manager_email = (
-            f"Subject: Request to attend {ev.get('title', 'Agent Engineering London 2027')} ({ev.get('date', '2027-02-17')})\n\n"
+            f"Subject: Request to attend {ev.get('title', 'Agent Engineering London 2027')} ({ev.get('date', '2027-02-24')})\n\n"
             f"Hi,\n\n"
-            f"I'd like to attend {ev.get('title', 'Agent Engineering London 2027')} on {ev.get('date', '2027-02-17')} "
+            f"I'd like to attend {ev.get('title', 'Agent Engineering London 2027')} on {ev.get('date', '2027-02-24')} "
             f"at {ev.get('venue', 'Crowne Plaza London Docklands')}.\n\n"
             f"Why it's relevant to my work as a {clean_role}:\n"
             f"- Single-track, 1-day technical conference focused exclusively on production AI agents (harnesses, context, memory, evals, inference, protocols and coding agents).\n"
@@ -587,7 +587,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
         "agenteng://london-2027",
         name="london-2027-overview",
         title="Agent Engineering London 2027 Overview",
-        description="Complete overview for London 2027 Builders Edition (17 Feb 2027, Docklands).",
+        description="Complete overview for London 2027 Builders Edition (24 Feb 2027, Docklands).",
         mime_type="application/json",
     )
     def resource_london_2027() -> str:
@@ -746,7 +746,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
         return (
             f"Call `get_conference_overview`, `list_speakers`, and `get_tickets` for "
             f"`agenteng-london-2027`, then draft a concise, practical approval email from a {role} "
-            "to their engineering manager. Include the date (Wednesday 17 February 2027), venue "
+            "to their engineering manager. Include the date (Wednesday 24 February 2027), venue "
             "(Crowne Plaza London Docklands), confirmed speaker companies, single-track technical "
             "format, current ticket price, and the Luma invoice/receipt download instructions."
         )

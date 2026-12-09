@@ -34,7 +34,9 @@ async def test_agent_card_discovery_alias_and_verify(service):
     app = create_app(service)
     async with (
         app.router.lifespan_context(app),
-        httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://localhost") as client,
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app), base_url="http://localhost"
+        ) as client,
     ):
         canonical = await client.get("/.well-known/agent-card.json")
         alias = await client.get("/.well-known/agent.json")
@@ -205,7 +207,9 @@ async def test_a2a_input_hardening_and_error_isolation(service):
         # Unsupported streaming rejected cleanly
         res = await client.post(
             "/",
-            json=_rpc_payload([{"text": "London 2027"}], msg_id="stream", method="SendStreamingMessage"),
+            json=_rpc_payload(
+                [{"text": "London 2027"}], msg_id="stream", method="SendStreamingMessage"
+            ),
         )
         assert "error" in res.json()
 
@@ -238,7 +242,7 @@ async def test_a2a_internal_error_hides_details(service, monkeypatch):
 async def test_a2a_natural_language_questions_answer_cleanly(service):
     app = create_app(service)
     cases = [
-        ("When and where is Agent Engineering London 2027?", "17 February 2027"),
+        ("When and where is Agent Engineering London 2027?", "24 February 2027"),
         ("Who is speaking at London 2027?", "Daniela Petruzalek"),
         ("How much are tickets for London 2027 and where do I buy them?", "£99"),
         ("What is Goal Engineering?", "Goal Engineering"),
@@ -255,7 +259,9 @@ async def test_a2a_natural_language_questions_answer_cleanly(service):
         ) as client,
     ):
         for idx, (question, expected) in enumerate(cases, 1):
-            res = await client.post("/", json=_rpc_payload([{"text": question}], msg_id=f"nl-{idx}"))
+            res = await client.post(
+                "/", json=_rpc_payload([{"text": question}], msg_id=f"nl-{idx}")
+            )
             assert res.status_code == 200
             body = res.json()
             assert "error" not in body, (question, body)

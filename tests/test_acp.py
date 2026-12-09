@@ -535,6 +535,7 @@ def test_menu_entry_without_agents_shows_install_hints(monkeypatch, capsys):
     from agenteng import cli, interactive
 
     monkeypatch.setattr("agenteng.acp_agents.installed_agents", lambda: [])
+    monkeypatch.setattr("agenteng.acp_agents.AgentSpec.resolve", lambda self: None)
     monkeypatch.setattr(cli, "run_code", lambda *a, **k: pytest.fail("should not run"))
     monkeypatch.setattr("agenteng.render.make_console", _wide_console)
     interactive._code_with_agent(object())

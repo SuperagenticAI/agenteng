@@ -48,7 +48,7 @@ def _route_prompt(service: Service, text: str) -> Result:
             "Agent Engineering HQ ACP Agent (read-only).\n"
             "Commands: /london-2027, /updates, /speakers, /tickets, /disciplines, "
             "/learn <discipline>, /tools <query>, /verify — or ask any question about "
-            "Agent Engineering London 2027 (17 Feb 2027, Crowne Plaza London Docklands) "
+            "Agent Engineering London 2027 (24 Feb 2027, Crowne Plaza London Docklands) "
             "and San Francisco 2027.",
             {
                 "commands": [

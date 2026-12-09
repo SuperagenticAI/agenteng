@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.0.39 - 2026-12-09
+
+- Agent Engineering London 2027, Builders Edition, is now Wednesday 24 February 2027, moved from 17 February 2027. The curated override, catalogue, CLI, MCP, A2A and ACP copy follow that date. Late bird tickets run until the event.
+- The MCP tickets tool description and the release checks now match the published tiers: Early bird £99, Regular £199 and Late bird £249.
+- Release verification counts the 17 disciplines already in the catalogue, including Goal Engineering.
+
 ## 0.0.35 - 2026-12-06
 
 - Added read-only **MCP Code Mode** (`code_mode` tool backed by `pydantic-monty`, 8 MB RAM, 1s timeout, zero filesystem/network access) so external agents can compose multi-step queries over events, speakers, tickets, updates, 17 disciplines and 456+ tools in a single MCP call.

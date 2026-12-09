@@ -73,7 +73,7 @@ def long_date(iso: str) -> str:
 
 
 def weekday_date(iso: str) -> str:
-    """2027-02-17 -> Wednesday 17 February 2027."""
+    """2027-02-24 -> Wednesday 24 February 2027."""
     return f"{date.fromisoformat(iso):%A} {long_date(iso)}"
 
 

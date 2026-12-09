@@ -88,7 +88,7 @@ with tempfile.TemporaryDirectory(prefix="agenteng-export-stability-") as directo
     assert caught_up.returncode == 0 and "venue override is redundant" in caught_up.stdout
     mutate(f'name: "{stale}"', 'name: "Somewhere Else"')
     assert "London 2027 venue drift" in export("l27-bad-venue.json", False).stderr
-    mutate('date: "2027-02-17"', 'date: "2027-03-17"')
+    mutate('date: "2027-02-24"', 'date: "2027-03-17"')
     assert "London 2027 date drift" in export("l27-bad-date.json", False).stderr
     mutate(
         "export const london2027Speakers: London2027Speaker[] = [];",

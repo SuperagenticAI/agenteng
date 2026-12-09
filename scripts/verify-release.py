@@ -118,7 +118,7 @@ assert version("agenteng") == agenteng.__version__
     assert upcoming["data"][0]["id"] == "agenteng-london-2027"
     assert "Crowne Plaza London Docklands" in upcoming["data"][0]["venue"]
     assert "Everyman" not in json.dumps(upcoming["data"][0])
-    assert [o["amount"] for o in upcoming["data"][0]["offers"]] == [99, 149, 199]
+    assert [o["amount"] for o in upcoming["data"][0]["offers"]] == [99, 199, 249]
     assert upcoming["data"][0]["registration_url"] == "https://luma.com/agentenglondon2027"
     speakers = json.loads(
         subprocess.check_output(
@@ -146,8 +146,14 @@ assert version("agenteng") == agenteng.__version__
     )
     disciplines = json.loads(disciplines_output)
     items = disciplines["data"]["items"]
-    assert disciplines["engine"] == "lookup" and len(items) == 16
-    assert [row["id"] for row in items][-4:] == ["factory", "frontier", "verification", "decision"]
+    assert disciplines["engine"] == "lookup" and len(items) == 17
+    assert [row["id"] for row in items][-5:] == [
+        "factory",
+        "frontier",
+        "goal",
+        "decision",
+        "verification",
+    ]
     frontier = next(row for row in items if row["id"] == "frontier")
     assert frontier["note"] == "no tool listings yet" and frontier["tool_count"] is None
     assert frontier["origin"]["href"] == "https://www.youtube.com/watch?v=4AiKCcx825g"

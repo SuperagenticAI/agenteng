@@ -1,15 +1,15 @@
 {
-  "_note": "Curated override layered on the website export by scripts/export-website.mjs. The site still publishes the Everyman Canary Wharf venue for London 2027 in the pinned export commit, and the ticket windows and registration link are curated here. Remove this file's venue, speakers, offers and FAQ entries once the pinned site commit publishes the same facts, then delete the override. See docs/SITE-SYNC.md, section London 2027 curated override.",
+  "_note": "Curated override layered on the website export by scripts/export-website.mjs. The site now publishes Crowne Plaza London Docklands and 24 February 2027. expect_site.venue_name still records the historical Everyman Canary Wharf value so the drift guard accepts it. Ticket windows, speakers and the registration link stay curated here. Remove this file's venue, speakers, offers and FAQ entries once the pinned site commit publishes the same facts, then delete the override. See docs/SITE-SYNC.md, section London 2027 curated override.",
   "id": "agenteng-london-2027",
   "expect_site": {
-    "date": "2027-02-17",
+    "date": "2027-02-24",
     "venue_name": "Everyman Canary Wharf",
     "page": "https://agentengineering.world/"
   },
   "title": "Agent Engineering London 2027: Builders Edition",
-  "date": "2027-02-17",
-  "start": "2027-02-17T09:00:00+00:00",
-  "end": "2027-02-17T17:00:00+00:00",
+  "date": "2027-02-24",
+  "start": "2027-02-24T09:00:00+00:00",
+  "end": "2027-02-24T17:00:00+00:00",
   "tagline": "One day. One track. The engineering behind AI agents.",
   "venue": "Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL",
   "venue_details": {
@@ -28,7 +28,7 @@
   "talks_announced": false,
   "registration_status": "open",
   "registration_note": "Registration is open on Luma.",
-  "source_text": "Agent Engineering London 2027: Builders Edition. Wednesday, 17 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London. One day, single track, limited spaces. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird £99 until 11 January 2027, Regular £199 from 12 January, Late bird £249 from 1 February until the event on 17 February 2027.",
+  "source_text": "Agent Engineering London 2027: Builders Edition. Wednesday, 24 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London. One day, single track, limited spaces. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird £99 until 11 January 2027, Regular £199 from 12 January, Late bird £249 from 1 February until the event on 24 February 2027.",
   "speakers": [
     {
       "id": "daniela-petruzalek",
@@ -58,7 +58,7 @@
   "faqs": [
     {
       "question": "When is Agent Engineering London 2027?",
-      "answer": "Wednesday, 17 February 2027. This is the Builders Edition."
+      "answer": "Wednesday, 24 February 2027. This is the Builders Edition."
     },
     {
       "question": "Where is Agent Engineering London 2027?",
@@ -82,7 +82,7 @@
     },
     {
       "question": "How do I register for Agent Engineering London 2027, and what do tickets cost?",
-      "answer": "Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £199 from 12 January, and Late bird is £249 from 1 February until the event on 17 February 2027."
+      "answer": "Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird is £99 until 11 January 2027, Regular is £199 from 12 January, and Late bird is £249 from 1 February until the event on 24 February 2027."
     },
     {
       "question": "How do I download an invoice or receipt for my ticket?",
@@ -94,7 +94,7 @@
     },
     {
       "question": "Is Agent Engineering London 2027 the same as London 2026?",
-      "answer": "No. Builders Edition is the second London edition, on Wednesday 17 February 2027, at a different venue from London 2026. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026."
+      "answer": "No. Builders Edition is the second London edition, on Wednesday 24 February 2027, at a different venue from London 2026. The October 2026 Founders Edition remains available in the event archive at https://agentengineering.world/london-2026."
     }
   ],
   "registration_url": "https://luma.com/agentenglondon2027",
@@ -118,7 +118,7 @@
       "amount": 249,
       "currency": "GBP",
       "valid_from": "2027-02-01T00:00:00+00:00",
-      "valid_until": "2027-02-17T17:00:00+00:00"
+      "valid_until": "2027-02-24T17:00:00+00:00"
     }
   ]
 }

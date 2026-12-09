@@ -110,7 +110,7 @@ agenteng events [OPTIONS] [CITY]
 | `--past`, `--history`, `--previous` | Only past events. |  |
 | `--latest` | Only the most recently held event in the selected city. |  |
 
-`agenteng events --next` (and `--upcoming`) lists upcoming events with London 2027 first, then San Francisco 2027. `agenteng events --london --latest` is the current latest London community event (Agents in Production at MongoDB, `london-mongodb-2026`). The published alias `mongodb-london` also works with `event`, `faq` and other event-id options (`agenteng faq --event mongodb-london`). `agenteng event --london` still opens the AgentEng London 2026 conference. The alias `london-2027` and the hidden flag `--london-2027` open the Builders Edition (17 February 2027, Crowne Plaza London Docklands).
+`agenteng events --next` (and `--upcoming`) lists upcoming events with London 2027 first, then San Francisco 2027. `agenteng events --london --latest` is the current latest London community event (Agents in Production at MongoDB, `london-mongodb-2026`). The published alias `mongodb-london` also works with `event`, `faq` and other event-id options (`agenteng faq --event mongodb-london`). `agenteng event --london` still opens the AgentEng London 2026 conference. The alias `london-2027` and the hidden flag `--london-2027` open the Builders Edition (24 February 2027, Crowne Plaza London Docklands).
 
 ```sh
 agenteng events --city London --upcoming

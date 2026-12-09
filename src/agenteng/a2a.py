@@ -41,7 +41,7 @@ def agent_card(service):
         description=(
             "AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ "
             "technical events in London and San Francisco. Next flagship conferences: London 2027 "
-            "Builders Edition (17 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, "
+            "Builders Edition (24 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, "
             "Western Gateway, London E16 1AL, limited spaces, https://agentengineering.world/) and "
             "San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). "
             "Discover dates, speakers, live updates, full talk abstracts, agendas, FAQ, venue, "
@@ -274,9 +274,7 @@ class Executor(AgentExecutor):
         if message is None:
             raise InvalidParamsError("A user message is required.")
         if not message.parts or len(message.parts) > MAX_MESSAGE_PARTS:
-            raise InvalidParamsError(
-                f"Send between 1 and {MAX_MESSAGE_PARTS} message parts."
-            )
+            raise InvalidParamsError(f"Send between 1 and {MAX_MESSAGE_PARTS} message parts.")
         if any(p.HasField("raw") or p.HasField("url") for p in message.parts):
             raise InvalidParamsError("Only JSON request data or text input is supported.")
         data_parts = [p for p in message.parts if p.HasField("data")]

@@ -24,13 +24,13 @@ def run_cli(*args: str):
 def test_london_2027_and_sf_2027_in_catalogue_and_cli():
     service = Service()
     london27 = service.events["agenteng-london-2027"]
-    assert london27.date == "2027-02-17"
+    assert london27.date == "2027-02-24"
     assert london27.city == "London"
     assert "Crowne Plaza London Docklands" in london27.venue
     assert "Everyman" not in london27.venue
     assert london27.registration_status == "open"
     assert [o.name for o in london27.offers] == ["Early bird", "Regular", "Late bird"]
-    assert [o.amount for o in london27.offers] == [99, 149, 199]
+    assert [o.amount for o in london27.offers] == [99, 199, 249]
     assert str(london27.registration_url) == "https://luma.com/agentenglondon2027"
     assert str(london27.page_url) == f"{SITE}/"
     # Curated facts: limited spaces (no attendee count), no talk counts.

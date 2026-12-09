@@ -801,10 +801,11 @@ const site_links = {next_event: nextConf ? {name: nextConf.name, when: nextConf.
   london_2026: site + '/london-2026', gallery: site + '/gallery', london_videos: londonVideosPage, agenteng: site + '/agenteng'};
 
 // Upcoming 2027 conferences: London 2027 Builders Edition and San Francisco 2027.
-// London 2027 is a curated override layered on the site export (scripts/curated/london-2027.json):
-// the site still publishes the Everyman Canary Wharf venue and no speakers. The drift guards below
-// keep the override honest: they fail when the site changes in a way the override does not expect,
-// and print a note once the site publishes the same facts so the override can be retired.
+// London 2027 is a curated override layered on the site export (scripts/curated/london-2027.json).
+// The site now publishes Crowne Plaza London Docklands and 24 February 2027. expect_site.venue_name
+// still records the historical Everyman name. The drift guards below fail when the site changes in a
+// way the override does not expect, and print a note once the site publishes the same facts so the
+// override can be retired.
 const london2027Data = constant('london2027');
 const london2027Id = 'agenteng-london-2027';
 const london2027Url = site + '/';  // the site serves London 2027 on its homepage; /london-2027 redirects there

@@ -1,7 +1,7 @@
 """London 2027 curated override: facts, answers across CLI/REST/MCP/A2A, and content guards.
 
-The site still publishes the Everyman venue for London 2027, so scripts/curated/london-2027.json
-is layered on the export. These tests fail if a re-export silently reverts the override, and if
+scripts/curated/london-2027.json is layered on the export. The site now publishes Crowne Plaza
+and 24 February 2027; expect_site.venue_name still records the historical Everyman value. These tests fail if a re-export silently reverts the override, and if
 London 2027 ever shows talk counts, superlatives, sponsors, a stale venue or other conference
 names. Ticket windows and the Luma link are curated facts and are asserted below.
 """
@@ -202,7 +202,7 @@ def only_london_2027(text: str) -> str:
 def test_override_is_in_the_catalogue(svc):
     event = svc.events[L27]
     assert event.title == CURATED["title"] == "Agent Engineering London 2027: Builders Edition"
-    assert event.date == "2027-02-17"
+    assert event.date == "2027-02-24"
     assert event.venue == VENUE == CURATED["venue"]
     assert event.venue_tour_url is None
     assert event.track == "single"
@@ -318,7 +318,7 @@ def test_questions_say_the_new_facts(svc):
     assert "JetBrains" in who.answer and "AWS" in who.answer
     assert "announcing soon" in who.answer
     when = svc.lookup(Request(operation="ask", query="when is London 2027"))
-    assert "Wednesday 17 February 2027" in when.answer and VENUE in when.answer
+    assert "Wednesday 24 February 2027" in when.answer and VENUE in when.answer
     agenda = svc.lookup(Request(operation="ask", query="what is the London 2027 agenda"))
     assert "09:00 to 17:00 of 20-minute talks" in agenda.answer
     assert "announcing soon" in agenda.answer
@@ -360,7 +360,7 @@ def test_london_2027_is_first_in_next_and_conference_answers(svc):
     discover = svc.lookup(Request(operation="discover", city="London"))
     assert discover.data["events"][0]["id"] == L27
     assert (
-        f"Next in London: Agent Engineering London 2027: Builders Edition, 17 February 2027, {VENUE}"
+        f"Next in London: Agent Engineering London 2027: Builders Edition, 24 February 2027, {VENUE}"
         in discover.answer
     )
     sf = svc.lookup(

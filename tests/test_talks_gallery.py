@@ -192,12 +192,12 @@ def test_next_event_prompt_and_coming_label():
     data = discovery(service)
     assert "Find the next Agent Engineering Conference in London" not in data["suggested_questions"]
     assert "What is the next Agent Engineering event in London?" in data["suggested_questions"]
-    assert data["next_event"]["label"] == "coming 17 February 2027"
+    assert data["next_event"]["label"] == "coming 24 February 2027"
     assert set(data["next_event"]) == {"name", "when", "url", "label"}
     answer = service.lookup(
         Request(operation="ask", query="What is the next Agent Engineering event in London?")
     ).answer
-    assert "Agent Engineering London 2027 is coming 17 February 2027" in answer
+    assert "Agent Engineering London 2027 is coming 24 February 2027" in answer
 
 
 def test_no_em_dashes_in_new_output():
