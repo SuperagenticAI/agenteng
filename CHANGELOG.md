@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.0.40 - 2026-12-09
+
+- Exporter: reads `src/data/faqs.ts`, where site main 55df9d6 moved the London 2026 FAQs, so the website export runs again against site main.
+- Exporter: San Francisco 2027 is exported with month precision when the site publishes a month-only date (`2027-06`).
+- Catalogue re-exported from website main `5fdff96`. San Francisco 2027 is now June 2027 (date TBC), matching the site. The README, MCP, A2A and discovery copy say the same.
+- London 2027 Early bird offer starts 10 December 2026, matching the site's "Ticket sales open 10 December 2026". It was 5 December 2026.
+- London 2027 stays Wednesday 24 February 2027 at Crowne Plaza London Docklands, with Early bird £99, Regular £199 and Late bird £249 on Luma at https://luma.com/agentenglondon2027.
+
 ## 0.0.39 - 2026-12-09
 
 - Agent Engineering London 2027, Builders Edition, is now Wednesday 24 February 2027, moved from 17 February 2027. The curated override, catalogue, CLI, MCP, A2A and ACP copy follow that date. Late bird tickets run until the event.

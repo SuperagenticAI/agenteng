@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-dd859e93e91d",
-  "published_at": "2026-12-07T07:47:55.143Z",
-  "source_commit": "689a5ef4c400f1ffed58008495d09bfc9e9ccaeb",
-  "source_hash": "dd859e93e91d422e1ee3d696ca541e4d229f9fce174af37e5f1189a6951d21e6",
+  "version": "website-6d887d0d32b5",
+  "published_at": "2026-12-09T22:11:32.384Z",
+  "source_commit": "5fdff96321fab2546e01133ba1e9bc339da1526c",
+  "source_hash": "6d887d0d32b564f9be37737dd91f4d730e6e1a8aae37a7f8938fbde9df361cba",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -258,7 +258,7 @@
           "name": "Early bird",
           "amount": 99,
           "currency": "GBP",
-          "valid_from": "2026-12-05T00:00:00+00:00",
+          "valid_from": "2026-12-10T00:00:00+00:00",
           "valid_until": "2027-01-12T00:00:00+00:00"
         },
         {
@@ -285,8 +285,8 @@
       "title": "Agent Engineering San Francisco 2027",
       "city": "San Francisco",
       "timezone": "America/Los_Angeles",
-      "date": "2027-06-29",
-      "date_precision": "day",
+      "date": "2027-06",
+      "date_precision": "month",
       "venue": "San Francisco, venue to be announced",
       "page_url": "https://agentengineering.world/san-francisco",
       "track": "single",
@@ -1693,7 +1693,7 @@
     {
       "id": "sf2027-faq-0",
       "question": "When and where is Agent Engineering San Francisco?",
-      "answer": "Agent Engineering San Francisco takes place on Tuesday 29 June 2027. The venue will be announced here and on the Agent Engineering HQ calendar on Luma (https://luma.com/agent-engineering).",
+      "answer": "Agent Engineering San Francisco takes place in June 2027 (exact date to be confirmed). The date and venue will be announced here and on the Agent Engineering HQ calendar on Luma (https://luma.com/agent-engineering).",
       "event_id": "agenteng-sf-2027",
       "source_ids": [
         "sf2027-faq-0"
@@ -1833,7 +1833,7 @@
   ],
   "hq": {
     "url": "https://agentengineering.world/agent-engineering-hq",
-    "summary": "Agent Engineering HQ defines the 17 disciplines of Agent Engineering and runs builder-led AI agent conferences in London (24 February 2027) and San Francisco (29 June 2027), backed by the open-source agenteng CLI, MCP server, ACP workflow and A2A 1.0 agent.",
+    "summary": "Agent Engineering HQ defines the 17 disciplines of Agent Engineering and runs builder-led AI agent conferences in London (24 February 2027) and San Francisco (June 2027, date to be confirmed), backed by the open-source agenteng CLI, MCP server, ACP workflow and A2A 1.0 agent.",
     "cities": "Agent Engineering HQ runs San Francisco. London events run with London Agentic AI. Both hold the same standard of technical depth.",
     "manifesto": [
       "Agents are not features. They are long-running systems with their own development lifecycle, and they need their own engineering discipline.",
@@ -4279,14 +4279,14 @@
     {
       "id": "agenteng-sf-2027",
       "url": "https://agentengineering.world/san-francisco",
-      "text": "Agent Engineering San Francisco 2027. 29 June 2027. San Francisco, venue to be announced. Builder-led technical AI agent conference covering all 14 agent engineering disciplines. Speakers and venue announcing soon.",
+      "text": "Agent Engineering San Francisco 2027. June 2027 (date TBC). San Francisco, venue to be announced. Builder-led technical AI agent conference covering all 14 agent engineering disciplines. Speakers and venue announcing soon.",
       "event_id": "agenteng-sf-2027",
       "kind": "event"
     },
     {
       "id": "sf2027-faq-0",
       "url": "https://agentengineering.world/san-francisco#faq",
-      "text": "When and where is Agent Engineering San Francisco?\nAgent Engineering San Francisco takes place on Tuesday 29 June 2027. The venue will be announced here and on the Agent Engineering HQ calendar on Luma (https://luma.com/agent-engineering).",
+      "text": "When and where is Agent Engineering San Francisco?\nAgent Engineering San Francisco takes place in June 2027 (exact date to be confirmed). The date and venue will be announced here and on the Agent Engineering HQ calendar on Luma (https://luma.com/agent-engineering).",
       "event_id": "agenteng-sf-2027",
       "kind": "faq"
     },

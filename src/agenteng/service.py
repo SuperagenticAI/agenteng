@@ -67,14 +67,33 @@ PAST_FULLY_BOOKED = "The event was fully booked."
 
 
 def long_date(iso: str) -> str:
-    """2026-10-16 -> 16 October 2026."""
+    """2026-10-16 -> 16 October 2026. Month-only 2027-06 -> June 2027."""
+    if len(iso) == 7:
+        month = date.fromisoformat(iso + "-01")
+        return f"{month.strftime('%B')} {month.year}"
     day = date.fromisoformat(iso)
     return f"{day.day} {day.strftime('%B')} {day.year}"
 
 
 def weekday_date(iso: str) -> str:
-    """2027-02-24 -> Wednesday 24 February 2027."""
+    """2027-02-24 -> Wednesday 24 February 2027. Month-only 2027-06 -> June 2027."""
+    if len(iso) == 7:
+        return long_date(iso)
     return f"{date.fromisoformat(iso):%A} {long_date(iso)}"
+
+
+def date_phrase(event: "Event") -> str:
+    """'on Wednesday 24 February 2027' for day precision, 'in June 2027' for month precision."""
+    if event.date_precision == "month":
+        return f"in {long_date(event.date)}"
+    return f"on {weekday_date(event.date)}"
+
+
+def held_phrase(event: "Event") -> str:
+    """'on 16 October 2026' for day precision, 'in July 2026' for month precision."""
+    if event.date_precision == "month":
+        return f"in {long_date(event.date)}"
+    return f"on {long_date(event.date)}"
 
 
 ANNOUNCING_SOON = "announcing soon"
@@ -941,7 +960,10 @@ class Service:
 
     def event_brief(self, event: Event) -> str:
         """One line: title, date and venue."""
-        return f"{event.title}, {long_date(event.date)}, {event.venue}"
+        label = long_date(event.date)
+        if event.id == "agenteng-sf-2027" and event.date_precision == "month":
+            label += " (date TBC)"
+        return f"{event.title}, {label}, {event.venue}"
 
     def upcoming_first(self, result: Result) -> Result:
         """Events answers lead with what is next; past events follow in date order."""
@@ -959,7 +981,7 @@ class Service:
 
     def event_summary(self, event: Event) -> str:
         """Plain answer for an upcoming edition: date, venue, format, programme, speakers."""
-        parts = [f"{event.title} is on {weekday_date(event.date)} at {event.venue}."]
+        parts = [f"{event.title} is {date_phrase(event)} at {event.venue}."]
         for note in (event.format_note, event.programme_note):
             if note:
                 parts.append(note)
@@ -1007,7 +1029,7 @@ class Service:
             guide = self.catalogue.guide
             if not (venue or when) or not guide or guide.event_id != event.id:
                 return None
-            text = f"{event.title} took place on {long_date(event.date)} at {event.venue}."
+            text = f"{event.title} took place {held_phrase(event)} at {event.venue}."
             if venue and guide.venue:
                 text += f" {guide.venue.getting_there}"
             return self.result(
@@ -1051,7 +1073,7 @@ class Service:
         if city and city.casefold() != event.city.casefold():
             return None
         plain = request.query.casefold()
-        held = f"{event.title} took place on {long_date(event.date)} at {event.venue}."
+        held = f"{event.title} took place {held_phrase(event)} at {event.venue}."
         timed = self.time_answer(request, event, plain)
         if timed is not None:
             return timed
@@ -1075,7 +1097,7 @@ class Service:
         venue = guide.venue
         if times and venue:
             return self.result(
-                f"{event.title} took place on {long_date(event.date)} at {event.venue}. "
+                f"{event.title} took place {held_phrase(event)} at {event.venue}. "
                 f"Doors opened at {venue.doors} and the programme started at "
                 f"{venue.programme_starts.replace(' sharp', '')}.",
                 {
@@ -1692,7 +1714,7 @@ class Service:
                     answer = (
                         f"Next: {self.event_brief(lead)}."
                         if ahead
-                        else f"{lead.title} took place on {long_date(lead.date)} at {lead.venue}."
+                        else f"{lead.title} took place {held_phrase(lead)} at {lead.venue}."
                     )
                     return self.result(
                         answer,

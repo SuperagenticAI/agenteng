@@ -264,7 +264,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
             "London E16 1AL, about a 3 minute walk from ExCeL London, one day, single track, "
             "limited spaces, registration open at https://luma.com/agentenglondon2027, "
             "https://agentengineering.world/). Next after London: Agent Engineering San Francisco "
-            "2027 (Tuesday 29 June 2027, https://agentengineering.world/san-francisco). "
+            "2027 (June 2027, date TBC, https://agentengineering.world/san-francisco). "
             "Use focused tools (`get_conference_overview`, `get_updates`, `list_speakers`, "
             "`get_tickets`, `search_agenteng`, `explore_tools`, `learn_discipline`, `code_mode`) or the full "
             "`agenteng` tool for all 34 operations across 17 disciplines and 456+ tools. "

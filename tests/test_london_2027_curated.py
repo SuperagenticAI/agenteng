@@ -219,8 +219,8 @@ def test_override_is_in_the_catalogue(svc):
         ("Regular", 199, "GBP"),
         ("Late bird", 249, "GBP"),
     ]
-    # Early bird opens 5 December 2026; each window ends where the next begins.
-    assert event.offers[0].valid_from.isoformat() == "2026-12-05T00:00:00+00:00"
+    # Early bird opens 10 December 2026; each window ends where the next begins.
+    assert event.offers[0].valid_from.isoformat() == "2026-12-10T00:00:00+00:00"
     assert event.offers[0].valid_until == event.offers[1].valid_from
     assert event.offers[1].valid_until == event.offers[2].valid_from
     assert event.offers[2].valid_until == event.end
@@ -368,7 +368,7 @@ def test_london_2027_is_first_in_next_and_conference_answers(svc):
     )
     assert [e["id"] for e in sf.data] == ["agenteng-sf-2027"]
     assert "venue to be announced" in sf.answer
-    assert svc.events["agenteng-sf-2027"].date == "2027-06-29"
+    assert svc.events["agenteng-sf-2027"].date == "2027-06"
 
 
 def test_past_offers_stay_out_of_next_and_upcoming_answers(svc):

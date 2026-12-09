@@ -47,7 +47,7 @@
 
 ## Why AgentEng?
 
-**AgentEng** brings [Agent Engineering HQ](https://agentengineering.world) to your terminal and coding agent. It is an offline-capable Python CLI, MCP server, A2A 1.0 agent and ACP coding-agent companion for conferences, meetups and events in **London** and **San Francisco**, including **Agent Engineering London 2027 (Builders Edition, 24 February 2027, Limited spaces)** and **Agent Engineering San Francisco 2027 (29 June 2027)**, plus a learning hub and tool directory across **14 agent engineering disciplines**.
+**AgentEng** brings [Agent Engineering HQ](https://agentengineering.world) to your terminal and coding agent. It is an offline-capable Python CLI, MCP server, A2A 1.0 agent and ACP coding-agent companion for conferences, meetups and events in **London** and **San Francisco**, including **Agent Engineering London 2027 (Builders Edition, 24 February 2027, Limited spaces)** and **Agent Engineering San Francisco 2027 (June 2027, date TBC)**, plus a learning hub and tool directory across **14 agent engineering disciplines**.
 
 Explore the bundled catalogue with **no provider key or model calls**. Read cards and tables in your terminal, or use the same structured results through CLI JSON, MCP, A2A and HTTP.
 
@@ -83,7 +83,7 @@ pip install -U 'agenteng[server]'
 To pin the installer to a release, pass the version to `sh`:
 
 ```sh
-curl -fsSL https://agentengineering.world/install.sh | AGENTENG_VERSION=0.0.39 sh
+curl -fsSL https://agentengineering.world/install.sh | AGENTENG_VERSION=0.0.40 sh
 ```
 
 ### 2. Discover an event or learn the discipline
@@ -91,7 +91,7 @@ curl -fsSL https://agentengineering.world/install.sh | AGENTENG_VERSION=0.0.39 s
 ```sh
 agenteng                            # interactive menu (TTY)
 agenteng discover                   # London / San Francisco 2027 overview
-agenteng events --upcoming          # London 2027 (24 Feb) & SF 2027 (29 Jun)
+agenteng events --upcoming          # London 2027 (24 Feb) & SF 2027 (Jun 2027, date TBC)
 agenteng event agenteng-london-2027 # London 2027 Builders Edition
 agenteng learn                      # 14-discipline learning hub
 agenteng learn harness              # Harness Engineering guide, talks & tools

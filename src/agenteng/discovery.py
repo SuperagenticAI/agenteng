@@ -129,7 +129,7 @@ def discovery(service, city=None):
             "participant_credential_required": False,
             "london_2027": "Builders Edition on Wednesday 24 February 2027 at Crowne Plaza London Docklands; one day, single track, limited spaces; talk topics and titles announcing soon; registration open on Luma",
             "london_2026": "Invited programme; no public CFP",
-            "san_francisco": "29 June 2027; speakers and venue announcing soon",
+            "san_francisco": "June 2027 (date TBC); speakers and venue announcing soon",
         },
         "freshness": {
             "published_at": service.catalogue.published_at.isoformat(),
@@ -232,7 +232,7 @@ def html_page(service, event=None):
         + "".join(cards)
         + "<p>Upcoming flagship conferences: "
         '<a href="https://agentengineering.world/">Agent Engineering London 2027 (Builders Edition, 24 February 2027)</a> · '
-        '<a href="https://agentengineering.world/san-francisco">Agent Engineering San Francisco 2027 (29 June 2027)</a>.</p>'
+        '<a href="https://agentengineering.world/san-francisco">Agent Engineering San Francisco 2027 (June 2027, date TBC)</a>.</p>'
         "<p>London 2026 has an invited programme and no public CFP. "
         "Future-event ideas are for possible consideration; no review, response or acceptance is promised.</p>"
         f"<p>Catalogue published: {escape(service.catalogue.published_at.isoformat())}. "
@@ -255,7 +255,7 @@ def llms_text(service):
         "",
         "## Upcoming flagship conferences (2027)",
         f"- [Agent Engineering London 2027: Builders Edition]({WEBSITE}/): Wednesday 24 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL. One day, single track, limited spaces. Confirmed speakers from Google, Databricks, JetBrains and AWS. Talk topics and titles announcing soon. Registration is open on Luma: https://luma.com/agentenglondon2027.",
-        f"- [Agent Engineering San Francisco 2027]({WEBSITE}/san-francisco): Tuesday 29 June 2027, San Francisco. Venue and speakers announcing soon.",
+        f"- [Agent Engineering San Francisco 2027]({WEBSITE}/san-francisco): June 2027 (date TBC), San Francisco. Venue and speakers announcing soon.",
         "",
         "## Published events",
     ]
@@ -279,7 +279,7 @@ def llms_text(service):
         "- Local MCP: install agenteng[mcp], then run agenteng mcp. Lookup uses no model calls.",
         "",
         "## Participation and accuracy",
-        "London 2026 has an invited programme and no public CFP. London 2027 Builders Edition (24 February 2027) and San Francisco 2027 (29 June 2027) are curated on engineering depth with zero pay-to-speak slots.",
+        "London 2026 has an invited programme and no public CFP. London 2027 Builders Edition (24 February 2027) and San Francisco 2027 (June 2027, date TBC) are curated on engineering depth with zero pay-to-speak slots.",
         "AgentEng serves public information only. It accepts no attendee records, personal agendas or proposal submissions.",
         "Ideas do not guarantee review, a response, acceptance or an event. Do not infer open calls or ticket availability.",
         f"Snapshot published: {service.catalogue.published_at.isoformat()}. Confirm current details on {WEBSITE}.",
@@ -294,7 +294,7 @@ def connection(client, transport, url):
             "AgentEng Protocol Stack (CLI · MCP · A2A 1.0 · ACP)\n"
             f"Website: {WEBSITE}\n"
             f"London 2027 (Builders Edition, 24 Feb 2027): {WEBSITE}/\n"
-            f"San Francisco 2027 (29 Jun 2027): {WEBSITE}/san-francisco\n\n"
+            f"San Francisco 2027 (Jun 2027, date TBC): {WEBSITE}/san-francisco\n\n"
             "[1] CLI (offline, Python 3.12+):\n"
             "  curl -fsSL https://agentengineering.world/install.sh | sh\n"
             "  agenteng conferences --next\n"

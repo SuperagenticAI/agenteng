@@ -248,7 +248,7 @@ async def test_a2a_natural_language_questions_answer_cleanly(service):
         ("What is Goal Engineering?", "Goal Engineering"),
         ("What MCP tools do you recommend for memory?", "matching listings"),
         ("What is the latest news and updates?", "update(s)"),
-        ("When is Agent Engineering San Francisco 2027?", "29 June 2027"),
+        ("When is Agent Engineering San Francisco 2027?", "June 2027"),
     ]
     async with (
         app.router.lifespan_context(app),

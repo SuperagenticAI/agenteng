@@ -43,7 +43,7 @@ def agent_card(service):
             "technical events in London and San Francisco. Next flagship conferences: London 2027 "
             "Builders Edition (24 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, "
             "Western Gateway, London E16 1AL, limited spaces, https://agentengineering.world/) and "
-            "San Francisco 2027 (29 June 2027, https://agentengineering.world/san-francisco). "
+            "San Francisco 2027 (June 2027, date TBC, https://agentengineering.world/san-francisco). "
             "Discover dates, speakers, live updates, full talk abstracts, agendas, FAQ, venue, "
             "learning resources across 17 agent engineering disciplines, Verification Engineering "
             f"checklists and release gates, and a {tool_count}-tool directory. "

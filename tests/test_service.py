@@ -16,7 +16,7 @@ def test_export_has_evidence_and_honest_dates(service):
     c = service.catalogue
     assert (len(c.events), len(c.speakers), len(c.sessions)) == (14, 24, 28)
     past = [e for e in c.events if e.date_precision == "month"]
-    assert len(past) == 8
+    assert len(past) == 9  # includes San Francisco 2027, month-only since site 2ab36f6
     assert all(e.start is None and e.end is None for e in past)
     assert len(service.lookup(Request(operation="events", upcoming=True)).data) == 5
 

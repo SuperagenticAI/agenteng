@@ -40,7 +40,8 @@ def test_london_2027_and_sf_2027_in_catalogue_and_cli():
     assert "\u2014" not in london27_json
 
     sf27 = service.events["agenteng-sf-2027"]
-    assert sf27.date == "2027-06-29"
+    assert sf27.date == "2027-06"
+    assert sf27.date_precision == "month"
     assert sf27.city == "San Francisco"
     assert sf27.registration_status == "coming_soon"
     assert str(sf27.page_url) == f"{SITE}/san-francisco"

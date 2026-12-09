@@ -166,6 +166,7 @@ values.set('speakers', [...roster].sort((a,b) => (b.listedOn ?? b.announcedOn).l
 values.set('whoIsSpeakingAnswer', 'The lineup: ' + roster.map(
   s => `${s.name}, ${s.role} at ${s.company}`).join('; ') + '. See the published speakers page.');
 read('src/components/FAQSection.tsx');
+read('src/data/faqs.ts');
 const site = 'https://agentengineering.world';
 // SF meetups and events moved to /san-francisco/events (site 935f076); /san-francisco is the 2027 conference page.
 const sfEvents = site + '/san-francisco/events';
@@ -927,7 +928,8 @@ events.push({
   city: 'San Francisco',
   timezone: 'America/Los_Angeles',
   date: sf2027Conf.startDate,
-  date_precision: 'day',
+  // Site main 2ab36f6 made SF 2027 month-only ("2027-06", "June 2027 (date TBC)").
+  date_precision: /^\d{4}-\d{2}$/.test(sf2027Conf.startDate) ? 'month' : 'day',
   venue: 'San Francisco, venue to be announced',
   page_url: sf2027Url,
   track: 'single',
