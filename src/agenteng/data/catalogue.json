@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-db97a5cc4028",
-  "published_at": "2026-12-10T08:02:24.501Z",
-  "source_commit": "ea4735f0075bf55269b38fcf142d0a0f23bdc704",
-  "source_hash": "db97a5cc4028094f5b04fa1b617dda93240c73541a9153da02aee5ca8a657626",
+  "version": "website-01bcd4a5b4fa",
+  "published_at": "2026-12-10T08:07:17.412Z",
+  "source_commit": "8a6f8cd63d88ff0b3a084a86fb032b7855e78623",
+  "source_hash": "01bcd4a5b4fa11b967ef770d2012293de67fb2ab172db007969e695ab607a5e6",
   "events": [
     {
       "id": "agenteng-london-2026",
