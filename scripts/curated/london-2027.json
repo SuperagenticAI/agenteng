@@ -43,9 +43,9 @@
       "company": "Databricks"
     },
     {
-      "id": "nikolai-chisler",
-      "name": "Nikolai Chisler",
-      "role": "Head of GSI Partnerships, EMEA",
+      "id": "sergey-ignatov",
+      "name": "Sergey Ignatov",
+      "role": "Director of Engineering",
       "company": "JetBrains"
     },
     {
@@ -53,6 +53,12 @@
       "name": "Xiaowei Zhu",
       "role": "International Business Development Leader",
       "company": "AWS"
+    },
+    {
+      "id": "david-asamu",
+      "name": "David Asamu",
+      "role": "Engineer, LangGraph Platform",
+      "company": "LangChain"
     }
   ],
   "faqs": [
@@ -78,7 +84,7 @@
     },
     {
       "question": "Who is speaking at Agent Engineering London 2027?",
-      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains, Head of GSI Partnerships, EMEA), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon."
+      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Sergey Ignatov (JetBrains, Director of Engineering), Xiaowei Zhu (AWS, International Business Development Leader), David Asamu (LangChain, Engineer, LangGraph Platform). Talk topics and titles are announcing soon."
     },
     {
       "question": "How do I register for Agent Engineering London 2027, and what do tickets cost?",

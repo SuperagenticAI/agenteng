@@ -14,7 +14,7 @@ LONDON = "agenteng-london-2026"
 
 def test_export_has_evidence_and_honest_dates(service):
     c = service.catalogue
-    assert (len(c.events), len(c.speakers), len(c.sessions)) == (14, 24, 28)
+    assert (len(c.events), len(c.speakers), len(c.sessions)) == (14, 25, 28)
     past = [e for e in c.events if e.date_precision == "month"]
     assert len(past) == 9  # includes San Francisco 2027, month-only since site 2ab36f6
     assert all(e.start is None and e.end is None for e in past)

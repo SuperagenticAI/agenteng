@@ -124,9 +124,13 @@ async def test_mcp_v2_tools_resources_prompts_and_no_slash_endpoint(service):
             )
             assert not speakers.is_error
             speaker_names = {s["name"] for s in speakers.structured_content["data"]}
-            assert {"Daniela Petruzalek", "Sultan Al Awar", "Nikolai Chisler", "Xiaowei Zhu"} <= (
-                speaker_names
-            )
+            assert {
+                "Daniela Petruzalek",
+                "Sultan Al Awar",
+                "Sergey Ignatov",
+                "Xiaowei Zhu",
+                "David Asamu",
+            } <= (speaker_names)
 
             updates = await session.call_tool(
                 "get_updates", {"event_id": "agenteng-london-2027", "limit": 10}

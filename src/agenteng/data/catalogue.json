@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "website-6d887d0d32b5",
-  "published_at": "2026-12-09T22:11:32.384Z",
-  "source_commit": "5fdff96321fab2546e01133ba1e9bc339da1526c",
-  "source_hash": "6d887d0d32b564f9be37737dd91f4d730e6e1a8aae37a7f8938fbde9df361cba",
+  "version": "website-96047ae0ec36",
+  "published_at": "2026-12-10T07:38:12.726Z",
+  "source_commit": "329da8500fe4258512c4a2b0f7010dd25edc132d",
+  "source_hash": "96047ae0ec364772b1e9a3e96c0e426707dac8fdda4a502689a1a1aab6c88b68",
   "events": [
     {
       "id": "agenteng-london-2026",
@@ -919,15 +919,15 @@
       ]
     },
     {
-      "id": "nikolai-chisler",
-      "name": "Nikolai Chisler",
-      "role": "Head of GSI Partnerships, EMEA",
+      "id": "sergey-ignatov",
+      "name": "Sergey Ignatov",
+      "role": "Director of Engineering",
       "company": "JetBrains",
       "event_ids": [
         "agenteng-london-2027"
       ],
       "source_ids": [
-        "london2027-speaker-nikolai-chisler"
+        "london2027-speaker-sergey-ignatov"
       ]
     },
     {
@@ -940,6 +940,18 @@
       ],
       "source_ids": [
         "london2027-speaker-xiaowei-zhu"
+      ]
+    },
+    {
+      "id": "david-asamu",
+      "name": "David Asamu",
+      "role": "Engineer, LangGraph Platform",
+      "company": "LangChain",
+      "event_ids": [
+        "agenteng-london-2027"
+      ],
+      "source_ids": [
+        "london2027-speaker-david-asamu"
       ]
     }
   ],
@@ -1648,7 +1660,7 @@
     {
       "id": "london2027-faq-5",
       "question": "Who is speaking at Agent Engineering London 2027?",
-      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains, Head of GSI Partnerships, EMEA), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
+      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Sergey Ignatov (JetBrains, Director of Engineering), Xiaowei Zhu (AWS, International Business Development Leader), David Asamu (LangChain, Engineer, LangGraph Platform). Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "source_ids": [
         "london2027-faq-5"
@@ -4193,9 +4205,9 @@
       "kind": "speaker"
     },
     {
-      "id": "london2027-speaker-nikolai-chisler",
+      "id": "london2027-speaker-sergey-ignatov",
       "url": "https://agentengineering.world/",
-      "text": "Nikolai Chisler, Head of GSI Partnerships, EMEA, JetBrains. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
+      "text": "Sergey Ignatov, Director of Engineering, JetBrains. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "speaker"
     },
@@ -4203,6 +4215,13 @@
       "id": "london2027-speaker-xiaowei-zhu",
       "url": "https://agentengineering.world/",
       "text": "Xiaowei Zhu, International Business Development Leader, AWS. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
+      "event_id": "agenteng-london-2027",
+      "kind": "speaker"
+    },
+    {
+      "id": "london2027-speaker-david-asamu",
+      "url": "https://agentengineering.world/",
+      "text": "David Asamu, Engineer, LangGraph Platform, LangChain. Confirmed speaker for Agent Engineering London 2027: Builders Edition. Talk topic and title: announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "speaker"
     },
@@ -4244,7 +4263,7 @@
     {
       "id": "london2027-faq-5",
       "url": "https://agentengineering.world/#faq",
-      "text": "Who is speaking at Agent Engineering London 2027?\nConfirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Nikolai Chisler (JetBrains, Head of GSI Partnerships, EMEA), Xiaowei Zhu (AWS, International Business Development Leader). Talk topics and titles are announcing soon.",
+      "text": "Who is speaking at Agent Engineering London 2027?\nConfirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Sergey Ignatov (JetBrains, Director of Engineering), Xiaowei Zhu (AWS, International Business Development Leader), David Asamu (LangChain, Engineer, LangGraph Platform). Talk topics and titles are announcing soon.",
       "event_id": "agenteng-london-2027",
       "kind": "faq"
     },

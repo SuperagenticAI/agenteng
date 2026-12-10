@@ -253,9 +253,14 @@ def test_confirmed_speakers_and_the_shared_daniela_record(svc):
     assert by_id["daniela-petruzalek"].role == "Senior Developer Relations Engineer"
     assert by_id["sultan-al-awar"].company == "Databricks"
     assert by_id["sultan-al-awar"].role == "Solutions Architect"
-    assert (by_id["nikolai-chisler"].company, by_id["nikolai-chisler"].role) == (
+    assert (by_id["sergey-ignatov"].company, by_id["sergey-ignatov"].role) == (
         "JetBrains",
-        "Head of GSI Partnerships, EMEA",
+        "Director of Engineering",
+    )
+    assert "nikolai-chisler" not in by_id
+    assert (by_id["david-asamu"].company, by_id["david-asamu"].role) == (
+        "LangChain",
+        "Engineer, LangGraph Platform",
     )
     assert by_id["xiaowei-zhu"].company == "AWS"
     assert by_id["xiaowei-zhu"].role == "International Business Development Leader"
@@ -312,10 +317,17 @@ def test_questions_say_the_new_facts(svc):
         assert r.data["latitude"] == 51.50847 and r.data["longitude"] == 0.0199
         assert r.data["venue_details"]["address"].endswith("E16 1AL")
     who = svc.lookup(Request(operation="ask", query="who is speaking at London 2027"))
-    for name in ("Daniela Petruzalek", "Sultan Al Awar", "Nikolai Chisler", "Xiaowei Zhu"):
+    for name in (
+        "Daniela Petruzalek",
+        "Sultan Al Awar",
+        "Sergey Ignatov",
+        "Xiaowei Zhu",
+        "David Asamu",
+    ):
         assert name in who.answer
+    assert "Nikolai" not in who.answer
     assert "Google" in who.answer and "Databricks" in who.answer
-    assert "JetBrains" in who.answer and "AWS" in who.answer
+    assert "JetBrains" in who.answer and "AWS" in who.answer and "LangChain" in who.answer
     assert "announcing soon" in who.answer
     when = svc.lookup(Request(operation="ask", query="when is London 2027"))
     assert "Wednesday 24 February 2027" in when.answer and VENUE in when.answer
@@ -411,7 +423,7 @@ def test_cli_json_and_rich(frozen_cli):
     assert cli_json("venue", "london-2027")["data"]["latitude"] == 51.50847
     assert "Royal Victoria DLR" in cli_json("venue", "london-2027")["answer"]
     speakers = cli_json("speakers", "--event", "london-2027")
-    assert len(speakers["data"]) == 4 and all(s["talk_title"] is None for s in speakers["data"])
+    assert len(speakers["data"]) == 5 and all(s["talk_title"] is None for s in speakers["data"])
     assert "09:00 to 17:00" in cli_json("agenda", "london-2027")["answer"]
     assert cli_json("agenda", "london-2027")["data"]["talks_announced"] is False
     talks = cli_json("talks", "--event", "london-2027")
