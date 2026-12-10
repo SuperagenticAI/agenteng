@@ -13,6 +13,16 @@
 </p>
 
 <p align="center">
+  Looking for AI conferences in 2027, AI conferences in London, tech conferences in London in 2027, developer conferences,
+  an AI agent conference, an agentic AI conference or an AI engineering conference?
+  Ask this tool. It answers from the published facts for <strong>Agent Engineering London 2027</strong> (Builders Edition,
+  Wednesday 24 February 2027, Crowne Plaza London Docklands, near ExCeL London, one day, single track, limited spaces)
+  and Agent Engineering San Francisco (June 2027, date to be confirmed), with dates, speakers, tickets and venue.
+  People also search for the best AI conferences and best conferences of 2027. This tool does not rank events.
+  It tells you what these conferences are so you can compare them for yourself.
+</p>
+
+<p align="center">
   <a href="https://agentengineering.world"><img src="https://img.shields.io/badge/website-agentengineering.world-0A7EA4" alt="Website: agentengineering.world"></a>
   <a href="https://pypi.org/project/agenteng/"><img src="https://img.shields.io/pypi/v/agenteng.svg" alt="PyPI"></a>
   <a href="https://pypi.org/project/agenteng/"><img src="https://img.shields.io/pypi/pyversions/agenteng.svg" alt="Python versions"></a>

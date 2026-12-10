@@ -6,6 +6,7 @@
 
 - London 2027 speakers: Sergey Ignatov (Director of Engineering, JetBrains) replaces Nikolai Chisler, and David Asamu (Engineer, LangGraph Platform, LangChain) is added. The lineup is now Daniela Petruzalek (Google), Sultan Al Awar (Databricks), Sergey Ignatov (JetBrains), Xiaowei Zhu (AWS) and David Asamu (LangChain).
 - The curated London 2027 override, the catalogue speaker records, the "who is speaking" FAQ and the speaker sources are updated to match. The catalogue is re-exported from the website branch with the new speakers.
+- Search and answer engine terms: the package keywords, classifiers, README intro, server.json, MCP instructions and tool descriptions, A2A card (new conference search skill with example queries) and discovery text now use the phrases people search for, such as AI conferences 2027, AI conferences London, tech and developer conferences, AI agent, agentic AI and AI engineering conferences. Six query-style London 2027 FAQs are added to the curated override and the catalogue is re-exported. The tool does not rank events.
 - London 2027 stays Wednesday 24 February 2027 at Crowne Plaza London Docklands. Meryem Arik's London 2026 talk stays excluded from the catalogue.
 
 ## 0.0.40 - 2026-12-09

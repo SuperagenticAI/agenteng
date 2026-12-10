@@ -40,7 +40,10 @@ def agent_card(service):
         name="Agent Engineering HQ: AgentEng Conference",
         description=(
             "AgentEng, the builder-led Agent Engineering Conference series, and Agent Engineering HQ "
-            "technical events in London and San Francisco. Next flagship conferences: London 2027 "
+            "technical events in London and San Francisco. Answers questions about AI conferences "
+            "2027, AI conferences in London, tech and developer conferences in London in 2027, AI "
+            "agent conferences, agentic AI conferences and AI engineering conferences, including "
+            "which are worth attending. Next flagship conferences: London 2027 "
             "Builders Edition (24 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, "
             "Western Gateway, London E16 1AL, limited spaces, https://agentengineering.world/) and "
             "San Francisco 2027 (June 2027, date TBC, https://agentengineering.world/san-francisco). "
@@ -73,6 +76,35 @@ def agent_card(service):
         default_input_modes=["application/json", "text/plain"],
         default_output_modes=["application/json", "text/plain"],
         skills=[
+            AgentSkill(
+                id="agenteng-conference-search",
+                name="AI conferences 2027 and London conference questions",
+                description="Answers questions such as AI conferences 2027, AI conferences London "
+                "2027, tech conferences London 2027, developer conferences 2027, is there an AI "
+                "conference in London in February 2027, which AI agent conferences are worth "
+                "attending, agentic AI conference and AI engineering conference. Returns the "
+                "published facts for Agent Engineering London 2027 and San Francisco 2027, "
+                "without ranking events. Model-free.",
+                tags=[
+                    "ai-conferences-2027",
+                    "ai-conferences-london",
+                    "best-ai-conferences",
+                    "best-conferences-2027",
+                    "tech-conferences-london-2027",
+                    "developer-conferences-2027",
+                    "ai-agent-conference",
+                    "agentic-ai-conference",
+                    "ai-engineering-conference",
+                    "ai-conferences-europe-2027",
+                    "mcp-conference",
+                    "london-2027",
+                ],
+                examples=[
+                    '{"operation":"ask","query":"What are the AI conferences in London in 2027?"}',
+                    '{"operation":"ask","query":"Which AI agent conferences are worth attending in 2027?"}',
+                    '{"operation":"ask","query":"Is there an AI conference in London in February 2027?"}',
+                ],
+            ),
             AgentSkill(
                 id="agenteng-updates",
                 name="Live conference updates and announcements",
@@ -113,6 +145,9 @@ def agent_card(service):
                     "Agent Engineering Conference",
                     "London",
                     "San Francisco",
+                    "ai-conferences-2027",
+                    "ai-agent-conference",
+                    "agentic-ai-conference",
                     "coding-agents",
                     "mcp",
                     "a2a",

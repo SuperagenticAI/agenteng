@@ -11,7 +11,9 @@ WEBSITE = "https://agentengineering.world"
 DESCRIPTION = (
     "Agent Engineering HQ runs AgentEng, the builder-led technical AI agent conference "
     "series and technical events in London and San Francisco for engineers building and operating "
-    "AI agents across the site disciplines with open-source CLI, MCP, ACP and A2A 1.0 tooling."
+    "AI agents across the site disciplines with open-source CLI, MCP, ACP and A2A 1.0 tooling. "
+    "It answers questions about AI conferences in 2027, AI conferences in London, tech and "
+    "developer conferences, AI agent conferences, agentic AI conferences and AI engineering conferences."
 )
 
 

@@ -1,15 +1,23 @@
 [project]
 name = "agenteng"
 version = "0.0.41"
-description = "AgentEng conferences and events in London and San Francisco: CLI, MCP and A2A for Agent Engineering HQ"
+description = "AI conferences 2027 and AI agent conferences in London and San Francisco: CLI, MCP and A2A for Agent Engineering HQ"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-keywords = ["agent-engineering", "agenteng", "conferences", "london", "san-francisco", "coding-agents", "events", "cli", "mcp", "a2a", "acp"]
+keywords = [
+  "agent-engineering", "agenteng", "conferences", "london", "san-francisco", "coding-agents", "events", "cli", "mcp", "a2a", "acp",
+  "ai-conferences", "ai-conferences-2027", "ai-conferences-london", "ai-conference-london-2027", "best-ai-conferences",
+  "best-conferences-2027", "tech-conferences-london-2027", "developer-conferences-2027", "developer-conferences-london",
+  "ai-agent-conference", "ai-agent-conferences-2027", "agentic-ai-conference", "ai-engineering-conference",
+  "ai-conferences-europe-2027", "mcp-conference", "llm-conference", "single-track-conference", "ai-conference-february-2027",
+]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: Developers",
+  "Topic :: Software Development",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",

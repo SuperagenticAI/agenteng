@@ -156,8 +156,13 @@ def values(obj) -> str:
     return "" if obj is None else str(obj)
 
 
+# People search for "best AI conferences", so one FAQ question is phrased that way. The word is
+# allowed in that exact question only. The answer and every other output stay free of superlatives.
+SEARCH_PHRASED_QUESTION = "What are the best AI conferences for developers in 2027?"
+
+
 def assert_clean(text: str, label: str, skip: tuple[str, ...] = ()) -> None:
-    text = values(london_2027_only(text))
+    text = values(london_2027_only(text)).replace(SEARCH_PHRASED_QUESTION, "")
     for name, pattern in FORBIDDEN.items():
         if name in skip:
             continue
