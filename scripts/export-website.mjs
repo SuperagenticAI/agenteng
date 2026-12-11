@@ -24,6 +24,17 @@ function read(file) {
   for (const statement of tree.statements) {
     if (ts.isVariableStatement(statement)) for (const d of statement.declarationList.declarations) {
       if (ts.isIdentifier(d.name) && d.initializer) definitions.set(d.name.text, d.initializer);
+      // Public ticket copy uses object destructuring; read it without executing code.
+      if (ts.isObjectBindingPattern(d.name) && d.initializer) {
+        for (const element of d.name.elements) {
+          if (!ts.isIdentifier(element.name) || element.dotDotDotToken || element.initializer) {
+            throw new Error('Only simple public object bindings are supported');
+          }
+          definitions.set(element.name.text, ts.factory.createPropertyAccessExpression(
+            d.initializer, element.propertyName ?? element.name
+          ));
+        }
+      }
     }
   }
   return text;
@@ -148,6 +159,7 @@ read('src/data/venue.ts');
 read('src/data/disciplines.ts');
 read('src/data/events.ts');
 read('src/data/london-2027.ts');
+read('src/data/london-2027-speakers.ts');
 read('src/data/sf-2027.ts');
 read('src/data/london-next-event.ts');
 read('src/pages/LondonAgentsInProduction.tsx');
@@ -847,7 +859,7 @@ if (siteVenueName === curated.venue_details.name) {
 } else {
   throw new Error(`London 2027 venue drift: site publishes "${siteVenueName}", which is neither the stale venue "${curated.expect_site.venue_name}" nor the curated "${curated.venue_details.name}". ${overrideHint}`);
 }
-const siteSpeakers = constant('london2027Speakers');
+const siteSpeakers = constant('london2027ConfirmedSpeakers');
 for (const s of siteSpeakers) {
   const match = curated.speakers.find(c => c.name === s.name);
   if (!match) throw new Error(`London 2027 speaker drift: the site lists ${s.name}, who is not in the curated override. ${overrideHint}`);
@@ -890,20 +902,26 @@ events.push({
 for (const c of curated.speakers) {
   const sid = source(
     'london2027-speaker-' + c.id,
-    london2027Url,
+    london2027Url + 'london-2027/speakers#speaker-' + c.id,
     `${c.name}, ${[c.role, c.company].filter(Boolean).join(', ')}. Confirmed speaker for ${curated.title}. Talk topic and title: announcing soon.`,
     london2027Id,
     'speaker',
+  );
+  // Keep the public profiles intact across every protocol and discovery view.
+  const details = Object.fromEntries(
+    ['company_url', 'location', 'links', 'projects', 'disciplines', 'announced_on']
+      .filter(key => c[key] !== undefined).map(key => [key, c[key]])
   );
   const existing = speakers.find(s => s.id === c.id);
   if (existing) {
     if (existing.name !== c.name || existing.company !== c.company || (c.role && existing.role !== c.role)) {
       throw new Error(`London 2027 speaker ${c.id} differs from the existing speaker record (${existing.role} at ${existing.company}). ${overrideHint}`);
     }
+    Object.assign(existing, details);
     existing.event_ids.push(london2027Id);
     existing.source_ids.push(sid);
   } else {
-    speakers.push({id: c.id, name: c.name, role: c.role, company: c.company, event_ids: [london2027Id], source_ids: [sid]});
+    speakers.push({id: c.id, name: c.name, role: c.role, company: c.company, ...details, event_ids: [london2027Id], source_ids: [sid]});
   }
 }
 for (const [i, f] of curated.faqs.entries()) {

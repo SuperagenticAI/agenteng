@@ -202,3 +202,26 @@ Run `python scripts/check-website-commands.py WEBSITE_REPO` after each sync.
 - The participation policy is read from `public/llms-full.txt` when it exists (the site's `public/llms.txt` is now a short summary) and from `public/llms.txt` on older site commits.
 - Meryem Arik asked that her talk not be published. The exporter always omits her recording from the gallery and `/london-2026/videos`, and fails if the site listing no longer excludes her or if a row for her would be exported.
 - The literal evaluator now accepts conditional expressions (`a ? b : c`), which the site uses for the ticket FAQ answer.
+
+
+## London 2027 speaker refresh (11 December 2026)
+
+The announced lineup contains Daniela Petruzalek (Google), Sultan Al Awar
+(Databricks), Sergey Ignatov (JetBrains), Xiaowei Zhu (AWS), David Asamu
+(LangChain), Alex McLeman (Alibaba Cloud), Mike Darlington (Vercel), and
+Dmytro Yaroshenko (Factory). Titles follow the organiser's local website draft;
+Alex's AI GTM and Mike's Applied AI Architect titles remain proposed there.
+Talk titles are not announced.
+
+The exporter now reads `src/data/london-2027-speakers.ts`, checks its current
+confirmed lineup against the curated override, and preserves company URLs,
+locations, social links, projects, disciplines and announcement dates. The
+shared catalogue powers CLI, REST, MCP, ACP and A2A responses. Discovery HTML,
+Event performers and llms.txt derive their speaker lists from that catalogue.
+
+Public website profiles: https://agentengineering.world/london-2027/speakers
+Public machine-readable roster: https://agentengineering.world/london-2027-speakers.json
+
+Re-export with `node scripts/export-website.mjs WEBSITE_REPO`. Keep the curated
+profiles aligned with the website until the override is retired. Local edits
+and a regenerated catalogue do not deploy the hosted protocol services.

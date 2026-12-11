@@ -28,37 +28,310 @@
   "talks_announced": false,
   "registration_status": "open",
   "registration_note": "Registration is open on Luma.",
-  "source_text": "Agent Engineering London 2027: Builders Edition. Wednesday, 24 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London. One day, single track, limited spaces. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird £99 until 11 January 2027, Regular £199 from 12 January, Late bird £249 from 1 February until the event on 24 February 2027.",
+  "source_text": "Agent Engineering London 2027: Builders Edition. Wednesday, 24 February 2027. Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL (51.50847, 0.01990). Next to Royal Victoria DLR, a few minutes' walk to Custom House (Elizabeth line) and about a 3 minute walk from ExCeL London. One day, single track, limited spaces. Tentative programme 09:00 to 17:00 of 20-minute talks. Talk topics and titles: announcing soon. Registration is open on Luma at https://luma.com/agentenglondon2027. Early bird £99 until 11 January 2027, Regular £199 from 12 January, Late bird £249 from 1 February until the event on 24 February 2027. Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Sergey Ignatov (JetBrains, Director of Engineering), Xiaowei Zhu (AWS, International Business Development Leader), David Asamu (LangChain, Engineer, LangGraph Platform), Alex McLeman (Alibaba Cloud, AI GTM), Mike Darlington (Vercel, Applied AI Architect), Dmytro Yaroshenko (Factory, Applied AI Solutions). Profiles: https://agentengineering.world/london-2027/speakers.",
   "speakers": [
     {
       "id": "daniela-petruzalek",
       "name": "Daniela Petruzalek",
       "role": "Senior Developer Relations Engineer",
-      "company": "Google"
+      "company": "Google",
+      "company_url": "https://about.google",
+      "location": {
+        "city": "London",
+        "country": "GB"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/petruzalek/",
+        "x": "https://x.com/danicat83",
+        "github": "https://github.com/danicat",
+        "website": "https://danicat.dev/"
+      },
+      "projects": [
+        {
+          "name": "Google Antigravity",
+          "url": "https://antigravity.google",
+          "blurb": "Google's agent-first development platform (Antigravity 2.0, CLI, IDE extensions, Orchestrator and Remote Agents)."
+        },
+        {
+          "name": "Google ADK",
+          "url": "https://adk.dev",
+          "blurb": "Open-source Agent Development Kit for building, debugging and deploying production AI agents across Python, TypeScript, Go, Java and Kotlin."
+        },
+        {
+          "name": "A2A Protocol",
+          "url": "https://a2a-protocol.org",
+          "blurb": "Open Agent2Agent interoperability protocol for cross-language agent discovery via Agent Cards and task execution."
+        },
+        {
+          "name": "Gemini 4 & Gemini 4 Neon",
+          "url": "https://deepmind.google/models/gemini/",
+          "blurb": "Google's Gemini 4 model family, including Gemini 4 Neon engineered for coding agents, tool use and steerability."
+        },
+        {
+          "name": "godoctor",
+          "url": "https://github.com/danicat/godoctor",
+          "blurb": "Open-source Model Context Protocol (MCP) server for Go development workflows."
+        }
+      ],
+      "disciplines": [
+        "agentic",
+        "code",
+        "protocol",
+        "harness"
+      ],
+      "announced_on": "2026-12-04"
     },
     {
       "id": "sultan-al-awar",
       "name": "Sultan Al Awar",
       "role": "Solutions Architect",
-      "company": "Databricks"
+      "company": "Databricks",
+      "company_url": "https://www.databricks.com",
+      "location": {
+        "city": "London",
+        "country": "GB"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/sultan-al-awar/"
+      },
+      "projects": [
+        {
+          "name": "Omnigent",
+          "url": "https://www.databricks.com/blog",
+          "blurb": "Open-source coding agent meta-harness supported by Databricks to compose, collaborate on and govern coding agents with YAML workflows and Unity AI Gateway."
+        },
+        {
+          "name": "Agent Bricks",
+          "url": "https://www.databricks.com/product/artificial-intelligence",
+          "blurb": "Databricks developer platform for custom AI agents: Agent Runtime, AgentKit durable execution, Lakebase memory, Databricks Sandboxes and MCP tools."
+        },
+        {
+          "name": "Mosaic AI",
+          "url": "https://www.databricks.com/product/machine-learning/mosaic-ai",
+          "blurb": "Foundation Model APIs, Model Serving, Vector Search and the Mosaic AI Agent Framework for production enterprise agents."
+        },
+        {
+          "name": "MLflow Tracing & Eval",
+          "url": "https://mlflow.org",
+          "blurb": "Open-source tracing, LLM judges and custom scorers for production AgentOps and evaluation pipelines."
+        }
+      ],
+      "disciplines": [
+        "eval",
+        "context",
+        "agentic",
+        "harness"
+      ],
+      "announced_on": "2026-12-04"
     },
     {
       "id": "sergey-ignatov",
       "name": "Sergey Ignatov",
       "role": "Director of Engineering",
-      "company": "JetBrains"
+      "company": "JetBrains",
+      "company_url": "https://www.jetbrains.com",
+      "location": {
+        "city": "Amsterdam",
+        "country": "NL"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/sergey-ignatov/",
+        "x": "https://x.com/sergey__ignatov",
+        "github": "https://github.com/ignatov"
+      },
+      "projects": [
+        {
+          "name": "Agent Client Protocol",
+          "url": "https://agentclientprotocol.com",
+          "blurb": "Open protocol that lets any coding agent work inside any editor. He is a lead maintainer, together with Ben Brandt of Zed."
+        },
+        {
+          "name": "GoLand",
+          "url": "https://www.jetbrains.com/go/",
+          "blurb": "The JetBrains IDE for Go, which he co-created."
+        },
+        {
+          "name": "DataGrip",
+          "url": "https://www.jetbrains.com/datagrip/",
+          "blurb": "The JetBrains database IDE, which he helped start and lead."
+        },
+        {
+          "name": "intellij-erlang",
+          "url": "https://github.com/ignatov/intellij-erlang",
+          "blurb": "Erlang plugin for IntelliJ-based IDEs, written by him."
+        }
+      ],
+      "disciplines": [
+        "protocol",
+        "code"
+      ],
+      "announced_on": "2026-12-04"
     },
     {
       "id": "xiaowei-zhu",
       "name": "Xiaowei Zhu",
       "role": "International Business Development Leader",
-      "company": "AWS"
+      "company": "AWS",
+      "company_url": "https://aws.amazon.com",
+      "location": {
+        "city": "London",
+        "country": "GB"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/xiaoweicareer/"
+      },
+      "projects": [
+        {
+          "name": "Amazon Bedrock",
+          "url": "https://aws.amazon.com/bedrock/",
+          "blurb": "Managed AWS platform integrating global and Chinese frontier models including DeepSeek, Qwen, Zhipu GLM, Moonshot Kimi and MiniMax."
+        },
+        {
+          "name": "Chinese Frontier Lab Ecosystem",
+          "url": "https://aws.amazon.com/bedrock/",
+          "blurb": "Cross-border cloud and enterprise adoption across Chinese frontier labs: DeepSeek, Alibaba Qwen, Zhipu AI (GLM), Moonshot AI (Kimi) and MiniMax."
+        },
+        {
+          "name": "Amazon Bedrock Agents",
+          "url": "https://aws.amazon.com/bedrock/agents/",
+          "blurb": "AWS managed infrastructure for hosting, scaling and governing production AI agents across multi-model stacks."
+        }
+      ],
+      "disciplines": [
+        "frontier",
+        "inference",
+        "agentic"
+      ],
+      "announced_on": "2026-12-04"
     },
     {
       "id": "david-asamu",
       "name": "David Asamu",
       "role": "Engineer, LangGraph Platform",
-      "company": "LangChain"
+      "company": "LangChain",
+      "company_url": "https://www.langchain.com",
+      "location": {
+        "city": "London",
+        "country": "GB"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/david-asamu/"
+      },
+      "projects": [
+        {
+          "name": "LangSmith Deployment",
+          "url": "https://www.langchain.com/langsmith/deployment",
+          "blurb": "Deployment platform for agents, including Agent Server, which runs agents in production."
+        },
+        {
+          "name": "LangGraph",
+          "url": "https://www.langchain.com/langgraph",
+          "blurb": "LangChain's open-source framework for building stateful, long-running agents."
+        }
+      ],
+      "disciplines": [
+        "harness"
+      ],
+      "announced_on": "2026-12-04"
+    },
+    {
+      "id": "alex-mcleman",
+      "name": "Alex McLeman",
+      "role": "AI GTM",
+      "company": "Alibaba Cloud",
+      "company_url": "https://www.alibabacloud.com",
+      "location": {
+        "city": "London",
+        "country": "GB"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/alexmcleman/"
+      },
+      "projects": [
+        {
+          "name": "Alibaba Cloud Model Studio",
+          "url": "https://www.alibabacloud.com/en/product/modelstudio",
+          "blurb": "Alibaba Cloud's platform for accessing, adapting and deploying foundation models, including Qwen."
+        },
+        {
+          "name": "Qwen-Agent",
+          "url": "https://github.com/QwenLM/Qwen-Agent",
+          "blurb": "Open-source Qwen agent framework with function calling, MCP tools, code execution and retrieval."
+        }
+      ],
+      "disciplines": [
+        "frontier",
+        "inference",
+        "agentic"
+      ],
+      "announced_on": "2026-12-11"
+    },
+    {
+      "id": "mike-darlington",
+      "name": "Mike Darlington",
+      "role": "Applied AI Architect",
+      "company": "Vercel",
+      "company_url": "https://vercel.com",
+      "location": {
+        "city": "London",
+        "country": "GB"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/darlingtondev/",
+        "x": "https://x.com/DarlingtonDev",
+        "github": "https://github.com/DarlingtonDeveloper",
+        "website": "https://www.darlington.dev/"
+      },
+      "projects": [
+        {
+          "name": "Vercel AI SDK",
+          "url": "https://github.com/vercel/ai",
+          "blurb": "Open-source TypeScript toolkit for building AI applications and agents."
+        },
+        {
+          "name": "Cortex",
+          "url": "https://github.com/MikeSquared-Agency/cortex",
+          "blurb": "Embedded graph memory for AI agents, built in Rust with vector search and typed knowledge nodes."
+        }
+      ],
+      "disciplines": [
+        "agentic",
+        "memory",
+        "context"
+      ],
+      "announced_on": "2026-12-11"
+    },
+    {
+      "id": "dmytro-yaroshenko",
+      "name": "Dmytro Yaroshenko",
+      "role": "Applied AI Solutions",
+      "company": "Factory",
+      "company_url": "https://factory.ai",
+      "location": {
+        "city": "London",
+        "country": "GB"
+      },
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/yarodmi/"
+      },
+      "projects": [
+        {
+          "name": "Factory Droid",
+          "url": "https://github.com/Factory-AI/factory",
+          "blurb": "Factory's coding agent for software development across the terminal, web and developer integrations."
+        },
+        {
+          "name": "Droid Action",
+          "url": "https://github.com/Factory-AI/droid-action",
+          "blurb": "Factory's GitHub Actions integration for AI-assisted code reviews, security scans and pull request descriptions."
+        }
+      ],
+      "disciplines": [
+        "code",
+        "harness",
+        "agentic"
+      ],
+      "announced_on": "2026-12-11"
     }
   ],
   "faqs": [
@@ -84,7 +357,7 @@
     },
     {
       "question": "Who is speaking at Agent Engineering London 2027?",
-      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Sergey Ignatov (JetBrains, Director of Engineering), Xiaowei Zhu (AWS, International Business Development Leader), David Asamu (LangChain, Engineer, LangGraph Platform). Talk topics and titles are announcing soon."
+      "answer": "Confirmed speakers: Daniela Petruzalek (Google, Senior Developer Relations Engineer), Sultan Al Awar (Databricks, Solutions Architect), Sergey Ignatov (JetBrains, Director of Engineering), Xiaowei Zhu (AWS, International Business Development Leader), David Asamu (LangChain, Engineer, LangGraph Platform), Alex McLeman (Alibaba Cloud, AI GTM), Mike Darlington (Vercel, Applied AI Architect), Dmytro Yaroshenko (Factory, Applied AI Solutions). Talk topics and titles are announcing soon. Profiles: https://agentengineering.world/london-2027/speakers."
     },
     {
       "question": "How do I register for Agent Engineering London 2027, and what do tickets cost?",
@@ -108,7 +381,7 @@
     },
     {
       "question": "Is there an AI conference in London in February 2027?",
-      "answer": "Yes. Agent Engineering London 2027 is on Wednesday 24 February 2027 at Crowne Plaza London Docklands, Royal Victoria Dock, London E16 1AL. Registration is from 08:00 and talks run from 09:00 to 17:00. It is a developer conference on the engineering behind production AI agents, with speakers from Google, Databricks, JetBrains, AWS and LangChain."
+      "answer": "Yes. Agent Engineering London 2027 is on Wednesday 24 February 2027 at Crowne Plaza London Docklands, Royal Victoria Dock, London E16 1AL. Registration is from 08:00 and talks run from 09:00 to 17:00. It is a developer conference on the engineering behind production AI agents, with speakers from Google, Databricks, JetBrains, AWS, LangChain, Alibaba Cloud, Vercel and Factory."
     },
     {
       "question": "Which AI agent conferences are worth attending in 2027?",

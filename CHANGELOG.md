@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.0.42 - 2026-12-11
+
+- Add Alex McLeman (AI GTM, Alibaba Cloud), Mike Darlington (Applied AI Architect, Vercel) and Dmytro Yaroshenko (Applied AI Solutions, Factory) to the London 2027 lineup, bringing it to eight announced speakers. Talk topics and titles remain to be announced.
+- Preserve speaker profile links, company URLs, projects, disciplines, locations and announcement dates in the shared catalogue used by CLI, REST, MCP, ACP and A2A.
+- Refresh discovery HTML, Event performers, agent discovery and llms.txt from the same speaker records, with links to the public speaker page and machine-readable profiles.
+- Read the current confirmed website roster during export and support the simple object bindings used by public ticket copy. Update protocol and packaged-wheel checks for the new lineup.
+
 ## 0.0.41 - 2026-12-10
 
 - London 2027 speakers: Sergey Ignatov (Director of Engineering, JetBrains) replaces Nikolai Chisler, and David Asamu (Engineer, LangGraph Platform, LangChain) is added. The lineup is now Daniela Petruzalek (Google), Sultan Al Awar (Databricks), Sergey Ignatov (JetBrains), Xiaowei Zhu (AWS) and David Asamu (LangChain).

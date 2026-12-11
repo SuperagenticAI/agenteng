@@ -103,6 +103,21 @@ def discovery(service, city=None):
             for e in featured_events(service)
             if not city or e.city.casefold() == city.casefold()
         ],
+        "london_2027_speakers": {
+            "profiles_url": WEBSITE + "/london-2027/speakers",
+            "data_url": WEBSITE + "/london-2027-speakers.json",
+            "lineup": [
+                {
+                    "id": speaker.id,
+                    "name": speaker.name,
+                    "role": speaker.role,
+                    "company": speaker.company,
+                    "url": WEBSITE + "/london-2027/speakers#speaker-" + speaker.id,
+                }
+                for speaker in service.catalogue.speakers
+                if "agenteng-london-2027" in speaker.event_ids
+            ],
+        },
         "interfaces": {
             "mcp": origin + "/mcp/",
             "a2a_card": origin + "/.well-known/agent-card.json",
@@ -172,6 +187,32 @@ def event_schema(service, event):
                 "addressCountry": "GB" if event.city == "London" else "US",
             },
         },
+        **(
+            {
+                "image": [WEBSITE + "/og/london-2027-speakers.jpg"],
+                "performer": [
+                    {
+                        "@type": "Person",
+                        "name": speaker.name,
+                        "jobTitle": speaker.role,
+                        "url": WEBSITE + "/london-2027/speakers#speaker-" + speaker.id,
+                        "worksFor": {"@type": "Organization", "name": speaker.company},
+                        "sameAs": [
+                            str(url)
+                            for url in (
+                                speaker.links.model_dump(exclude_none=True).values()
+                                if speaker.links
+                                else []
+                            )
+                        ],
+                    }
+                    for speaker in service.catalogue.speakers
+                    if event.id in speaker.event_ids
+                ],
+            }
+            if event.id == "agenteng-london-2027"
+            else {}
+        ),
         "organizer": {
             "@type": "Organization",
             "name": ORGANIZER,
@@ -200,10 +241,22 @@ def html_page(service, event=None):
             links.append(
                 f'<a href="{escape(str(row.registration_url), quote=True)}">Official registration</a>'
             )
+        lineup_html = ""
+        if row.id == "agenteng-london-2027":
+            lineup_html = (
+                "<p>Confirmed speakers: "
+                + "; ".join(
+                    f'<a href="{WEBSITE}/london-2027/speakers#speaker-{escape(speaker.id)}">'
+                    f"{escape(speaker.name)}</a> ({escape(speaker.company)})"
+                    for speaker in service.catalogue.speakers
+                    if row.id in speaker.event_ids
+                )
+                + ".</p>"
+            )
         cards.append(
             f"<article><h2>{escape(row.title)}</h2><p>{escape(row.city)} · "
             f"{escape(row.date)} · {escape(service.state(row))}</p><p>{escape(row.venue)}</p>"
-            f"<p>{' · '.join(links)}</p></article>"
+            f"<p>{' · '.join(links)}</p>{lineup_html}</article>"
         )
     schema = (
         event_schema(service, event)
@@ -250,13 +303,15 @@ def html_page(service, event=None):
 
 def llms_text(service):
     origin = service.settings.public_url
+    lineup = [s for s in service.catalogue.speakers if "agenteng-london-2027" in s.event_ids]
+    speaker_summary = "; ".join(f"{speaker.name} ({speaker.company})" for speaker in lineup)
     lines = [
         "# AgentEng: Agent Engineering Conference and Agent Engineering HQ",
         "",
         "> " + DESCRIPTION,
         "",
         "## Upcoming flagship conferences (2027)",
-        f"- [Agent Engineering London 2027: Builders Edition]({WEBSITE}/): Wednesday 24 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL. One day, single track, limited spaces. Confirmed speakers from Google, Databricks, JetBrains and AWS. Talk topics and titles announcing soon. Registration is open on Luma: https://luma.com/agentenglondon2027.",
+        f"- [Agent Engineering London 2027: Builders Edition]({WEBSITE}/): Wednesday 24 February 2027, Crowne Plaza London Docklands, Royal Victoria Dock, Western Gateway, London E16 1AL. One day, single track, limited spaces. Confirmed speakers: {speaker_summary}. Profiles: {WEBSITE}/london-2027/speakers. Structured profiles: {WEBSITE}/london-2027-speakers.json. Talk topics and titles announcing soon. Registration is open on Luma: https://luma.com/agentenglondon2027.",
         f"- [Agent Engineering San Francisco 2027]({WEBSITE}/san-francisco): June 2027 (date TBC), San Francisco. Venue and speakers announcing soon.",
         "",
         "## Published events",

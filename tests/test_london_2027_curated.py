@@ -22,7 +22,7 @@ from mcp.client.streamable_http import streamable_http_client
 from agenteng.a2a import agent_card
 from agenteng.cli import main
 from agenteng.config import Settings
-from agenteng.discovery import html_page, llms_text
+from agenteng.discovery import discovery, event_schema, html_page, llms_text
 from agenteng.mcp import create_mcp
 from agenteng.models import Request
 from agenteng.output import make_console
@@ -286,7 +286,7 @@ def test_confirmed_speakers_and_the_shared_daniela_record(svc):
         for r in listed.data
     )
     assert "Talk topics and titles: announcing soon." in listed.answer
-    assert "Google ADK" not in json.dumps(listed.data)
+    assert by_id["daniela-petruzalek"].projects  # Ecosystem links are distinct from talk titles.
     lineup = svc.event_data(svc.events[L27])["lineup"]
     assert all(row["talk_title"] is None for row in lineup)
     # Her MongoDB talk is untouched, and her own page says she is confirmed for London 2027.
@@ -328,6 +328,9 @@ def test_questions_say_the_new_facts(svc):
         "Sergey Ignatov",
         "Xiaowei Zhu",
         "David Asamu",
+        "Alex McLeman",
+        "Mike Darlington",
+        "Dmytro Yaroshenko",
     ):
         assert name in who.answer
     assert "Nikolai" not in who.answer
@@ -428,7 +431,9 @@ def test_cli_json_and_rich(frozen_cli):
     assert cli_json("venue", "london-2027")["data"]["latitude"] == 51.50847
     assert "Royal Victoria DLR" in cli_json("venue", "london-2027")["answer"]
     speakers = cli_json("speakers", "--event", "london-2027")
-    assert len(speakers["data"]) == 5 and all(s["talk_title"] is None for s in speakers["data"])
+    assert len(speakers["data"]) == len(CURATED["speakers"]) and all(
+        s["talk_title"] is None for s in speakers["data"]
+    )
     assert "09:00 to 17:00" in cli_json("agenda", "london-2027")["answer"]
     assert cli_json("agenda", "london-2027")["data"]["talks_announced"] is False
     talks = cli_json("talks", "--event", "london-2027")
@@ -488,7 +493,9 @@ async def test_rest_a2a_and_mcp_answers(svc):
         assert rest["data"][0]["id"] == L27
         for q, expect in (
             ("where is Agent Engineering London 2027", VENUE),
-            ("who is speaking at London 2027", "Sultan Al Awar"),
+            ("who is speaking at London 2027", "Alex McLeman"),
+            ("who is speaking at London 2027", "Mike Darlington"),
+            ("who is speaking at London 2027", "Dmytro Yaroshenko"),
             ("is there an AI agent conference in London", "Next: Agent Engineering London 2027"),
             ("where was London 2026 held", "Everyman Canary Wharf"),
         ):
@@ -523,7 +530,9 @@ async def test_rest_a2a_and_mcp_answers(svc):
                 await session.initialize()
                 for q, expect in (
                     ("where is Agent Engineering London 2027", VENUE),
-                    ("who is speaking at London 2027", "Xiaowei Zhu"),
+                    ("who is speaking at London 2027", "Alex McLeman"),
+                    ("who is speaking at London 2027", "Mike Darlington"),
+                    ("who is speaking at London 2027", "Dmytro Yaroshenko"),
                     ("where was London 2026 held", "Everyman Canary Wharf"),
                 ):
                     result = await session.call_tool(
@@ -555,3 +564,36 @@ def test_guard_patterns_catch_what_they_should():
         "Next to Royal Victoria DLR, about 5 minutes' walk from ExCeL London. 4 confirmed speakers."
     )
     assert_clean(ok, "allowed wording")
+
+
+@pytest.mark.parametrize(
+    "slug,company,profile",
+    [
+        ("alex-mcleman", "Alibaba Cloud", "alexmcleman"),
+        ("mike-darlington", "Vercel", "darlingtondev"),
+        ("dmytro-yaroshenko", "Factory", "yarodmi"),
+    ],
+)
+def test_new_speaker_profiles_are_searchable_with_sources(svc, slug, company, profile):
+    result = svc.lookup(Request(operation="speakers", event_id=L27, query=company))
+    row = next(row for row in result.data if row["id"] == slug)
+    assert row["company"] == company
+    assert profile in row["links"]["linkedin"]
+    assert row["projects"] and row["disciplines"]
+    assert row["announced_on"] == "2026-12-11"
+    assert row["talk_title"] is None
+    assert row["source_ids"]
+    guide = llms_text(svc)
+    assert row["name"] in guide and company in guide
+
+
+def test_new_lineup_is_visible_in_discovery_html_and_schema(svc):
+    data = discovery(svc)["london_2027_speakers"]
+    schema = event_schema(svc, svc.events[L27])
+    html = html_page(svc, svc.events[L27])
+    for name in ("Alex McLeman", "Mike Darlington", "Dmytro Yaroshenko"):
+        assert name in html
+        assert name in [speaker["name"] for speaker in data["lineup"]]
+        assert name in [person["name"] for person in schema["performer"]]
+    assert data["data_url"].endswith("/london-2027-speakers.json")
+    assert all(person["sameAs"] for person in schema["performer"])

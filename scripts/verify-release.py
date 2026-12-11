@@ -136,8 +136,17 @@ assert version("agenteng") == agenteng.__version__
             text=True,
         )
     )
-    assert speakers["engine"] == "lookup" and len(speakers["data"]) == 5
+    assert speakers["engine"] == "lookup" and len(speakers["data"]) == 8
     assert all(row["talk_title"] is None for row in speakers["data"])
+    released_speakers = {row["id"]: row for row in speakers["data"]}
+    for speaker_id, company in [
+        ("alex-mcleman", "Alibaba Cloud"),
+        ("mike-darlington", "Vercel"),
+        ("dmytro-yaroshenko", "Factory"),
+    ]:
+        row = released_speakers[speaker_id]
+        assert row["company"] == company and row["links"]["linkedin"]
+        assert row["projects"] and row["disciplines"]
     disciplines_output = subprocess.check_output(
         [str(environment / "bin/agenteng"), "--json", "disciplines"],
         cwd=target,
