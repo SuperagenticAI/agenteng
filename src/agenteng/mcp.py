@@ -74,6 +74,9 @@ def learn(discipline=None):
 def verify(section=None):
     return _lookup("verify", {"section": section})
 
+def decision(section=None, confidence=None, threshold=None, stakes=None):
+    return _lookup("decision", {"section": section, "confidence": confidence, "threshold": threshold, "stakes": stakes})
+
 def lookup(operation, **kwargs):
     return _lookup(operation, kwargs)
 """
@@ -295,7 +298,8 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
         title="AgentEng Unified Query",
         description=(
             "Full typed AgentEng query contract across all operations (events, updates, speakers, "
-            "tickets, agenda, venue, faq, gallery, talks, recordings, learn, verify, disciplines, "
+            "tickets, agenda, venue, faq, gallery, talks, recordings, learn, verify, decision, "
+            "factory, disciplines, "
             "tools, participate, discover). Prefer the focused tools when calling a single lookup. "
             "Free-text `ask` handles AI conference, tech conference and developer conference "
             "questions for 2027 and London."
@@ -576,7 +580,7 @@ def create_mcp(service: Service, *, stdio: bool = False) -> PublicMCPServer:
             "Run a read-only Python query inside a sandboxed pydantic-monty interpreter (8 MB RAM, "
             "1s timeout, zero filesystem/network access) to compose multiple AgentEng catalogue "
             "lookups in a single call. Helpers: events(), event(), speakers(), tickets(), "
-            "updates(), disciplines(), tools(), talks(), learn(), verify(), lookup(op, **kwargs)."
+            "updates(), disciplines(), tools(), talks(), learn(), verify(), decision(), lookup(op, **kwargs)."
         ),
         annotations=pure_annotations,
         structured_output=True,

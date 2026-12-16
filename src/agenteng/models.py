@@ -10,6 +10,8 @@ from pydantic import Field, HttpUrl, field_validator, model_validator
 
 from .contracts import Model
 from .tool_directory import TOOL_OPERATIONS, DisciplineID, ToolKind
+from .decision import DECISION_SECTIONS
+from .factory import FACTORY_SECTIONS
 from .verify import VERIFY_SECTIONS
 
 
@@ -546,6 +548,8 @@ class Request(Model):
         "tool",
         "learn",
         "verify",
+        "decision",
+        "factory",
         "updates",
     ]
     event_id: str | None = Field(default=None, max_length=128)
@@ -575,6 +579,9 @@ class Request(Model):
     category: str | None = Field(default=None, min_length=1, max_length=160)
     offset: int = Field(default=0, ge=0, le=10000)
     tool_status: Literal["listed", "hold", "deprecated", "all"] = "listed"
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    threshold: float | None = Field(default=None, ge=0, le=1)
+    stakes: Literal["low", "high"] | None = None
 
     @field_validator("city")
     @classmethod
@@ -600,12 +607,19 @@ class Request(Model):
             or (self.operation == "about" and self.section in ABOUT_SECTIONS)
             or (self.operation == "guide" and re.match(GUIDE_SECTION_PATTERN, self.section))
             or (self.operation == "verify" and self.section in VERIFY_SECTIONS)
+            or (self.operation == "decision" and self.section in DECISION_SECTIONS)
+            or (self.operation == "factory" and self.section in FACTORY_SECTIONS)
         ):
             raise ValueError(
                 "section applies to hq (manifesto, mindset, reading), "
-                "about (organiser, chair, connect), guide (a guide section id, or list) "
-                "or verify (checklist, gates, plan, a2a)"
+                "about (organiser, chair, connect), guide (a guide section id, or list), "
+                "verify (checklist, gates, plan, a2a), decision (system1, system2, route) "
+                "or factory (template, init, up, status, logs)"
             )
+        if (self.confidence is not None or self.threshold is not None or self.stakes) and not (
+            self.operation == "decision" and self.section == "route"
+        ):
+            raise ValueError("confidence, threshold and stakes only apply to decision route")
         if (
             self.operation == "verify"
             and self.section in {"plan", "a2a"}

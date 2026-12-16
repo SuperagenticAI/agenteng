@@ -136,7 +136,7 @@ agenteng tool langgraph
 agenteng --json tools --discipline code --limit 25
 ```
 
-**The 17 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Frontier · Goal · Decision · Verification. `agenteng verify` adds Verification Engineering checklists, release gates and plans. `agenteng learn` covers all 17 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings. All 17 come from the site; the Verification Engineering principles are still a curated addition until the site publishes them. Agents can start with `agenteng capabilities` and [the agent guide](docs/AGENT-CLI.md).
+**The 17 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Frontier · Goal · Decision · Verification. `agenteng verify` adds Verification Engineering checklists, release gates and plans. `agenteng decision` covers System 1, System 2 and a deterministic confidence router; `agenteng factory` scaffolds a local software factory (files only, no agents started). `agenteng learn` covers all 17 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings. All 17 come from the site; the Verification Engineering principles are still a curated addition until the site publishes them. Agents can start with `agenteng capabilities` and [the agent guide](docs/AGENT-CLI.md).
 
 See the [tool directory guide](docs/TOOLS.md) for filters, pagination and attribution.
 

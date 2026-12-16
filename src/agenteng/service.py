@@ -1448,6 +1448,14 @@ class Service:
             from .learning import learn as learn_resources
 
             return learn_resources(self, request)
+        if request.operation == "decision":
+            from .decision import lookup as decision_lookup
+
+            return decision_lookup(self, request)
+        if request.operation == "factory":
+            from .factory import lookup as factory_lookup
+
+            return factory_lookup(self, request)
         if request.operation == "verify":
             from .verify import lookup as verify_lookup
 
