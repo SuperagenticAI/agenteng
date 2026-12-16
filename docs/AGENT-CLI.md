@@ -83,3 +83,13 @@ The conference website writes edition flags, and the CLI accepts them:
 `agenteng verify a2a` (no target checks the public AgentEng A2A agent).
 `tickets` shows the published London 2027 tiers and the registration link; live
 availability is confirmed only on the registration page.
+
+## Factory and decision commands
+
+`agenteng decision system1`, `decision system2` and `decision route` are
+deterministic and make no model calls; `decision route --confidence 0.65`
+returns the chosen mode in `data.decision.mode`. `agenteng factory init DIR`
+writes files only into DIR and refuses to overwrite without `--force`; with no
+DIR it is a dry run. `factory up`, `status` and `logs` read and update local
+files only, start no processes and refuse `--remote`. A missing `factory.yaml`
+gives `status` `not_found`.

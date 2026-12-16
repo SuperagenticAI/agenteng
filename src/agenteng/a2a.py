@@ -296,6 +296,17 @@ def agent_card(service):
                     '{"operation":"verify","section":"plan","query":"a coding agent that fixes failing tests"}',
                 ],
             ),
+            AgentSkill(
+                id="agenteng-decision",
+                name="Decision Engineering",
+                description="System 1 (fast, cached policy, for routine low risk calls), System 2 (plan, verify, commit, for high stakes calls) and a deterministic confidence router: high stakes or confidence below the threshold (default 0.8) go to System 2. No model calls.",
+                tags=["decision", "decision-engineering", "system-1", "system-2", "routing"],
+                examples=[
+                    '{"operation":"decision","section":"system1"}',
+                    '{"operation":"decision","section":"system2"}',
+                    '{"operation":"decision","section":"route","confidence":0.65}',
+                ],
+            ),
         ],
     )
 

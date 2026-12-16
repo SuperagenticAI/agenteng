@@ -356,6 +356,208 @@ def verify_a2a(ctx, target):
     show(ctx, request, result)
 
 
+@main.group(invoke_without_command=True)
+@click.pass_context
+def decision(ctx):
+    """Decision Engineering: System 1, System 2 and the confidence router. No model calls."""
+    if ctx.invoked_subcommand is None:
+        dispatch(ctx, dict(operation="decision"))
+
+
+@decision.command("system1")
+@click.pass_context
+def decision_system1(ctx):
+    """System 1: fast, intuitive. Cached policy, low latency, for routine low risk calls."""
+    dispatch(ctx, dict(operation="decision", section="system1"))
+
+
+@decision.command("system2")
+@click.pass_context
+def decision_system2(ctx):
+    """System 2: slow, deliberate. Plan, verify, commit, for high stakes calls."""
+    dispatch(ctx, dict(operation="decision", section="system2"))
+
+
+@decision.command("route")
+@click.option(
+    "--confidence",
+    type=click.FloatRange(0, 1),
+    help="Route one call with this confidence (0 to 1). Omit to see the rule.",
+)
+@click.option(
+    "--threshold",
+    type=click.FloatRange(0, 1),
+    help="Confidence needed for System 1. Default 0.8, an example; set yours from calibration.",
+)
+@click.option(
+    "--stakes",
+    type=click.Choice(["low", "high"]),
+    help="High stakes always route to System 2.",
+)
+@click.pass_context
+def decision_route(ctx, confidence, threshold, stakes):
+    """Route by confidence: at or above the threshold to System 1, below it to System 2.
+
+    Deterministic: the same inputs always give the same route.
+    """
+    payload = dict(operation="decision", section="route")
+    for key, value in (("confidence", confidence), ("threshold", threshold), ("stakes", stakes)):
+        if value is not None:
+            payload[key] = value
+    dispatch(ctx, payload)
+
+
+@main.group(invoke_without_command=True)
+@click.pass_context
+def factory(ctx):
+    """Factory Engineering: scaffold a local software factory, then read its status and logs."""
+    if ctx.invoked_subcommand is None:
+        dispatch(ctx, dict(operation="factory"))
+
+
+def _local_service(ctx) -> Service:
+    settings = Settings.from_env()
+    if ctx.obj["catalogue"]:
+        from dataclasses import replace
+
+        settings = replace(settings, catalogue_path=ctx.obj["catalogue"])
+    return Service(settings)
+
+
+def _factory_local(ctx, section, root, run, answer):
+    """Run one local factory command and print its Result. Never uses --remote."""
+    from .factory import CONFIG, FactoryError
+
+    if ctx.obj["remote"]:
+        raise click.ClickException(
+            f"agenteng factory {section} works on local files only; drop --remote."
+        )
+    request = Request(operation="factory", section=section)
+    service = _local_service(ctx)
+    try:
+        data = run()
+    except FileNotFoundError:
+        result = service.result(
+            f"No {CONFIG} in {root}. Run `agenteng factory init DIR` first, then pass DIR.",
+            {"root": str(root), "command": "agenteng factory init DIR"},
+            status="not_found",
+        )
+    except (FactoryError, OSError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    else:
+        result = service.result(answer(data), data)
+    show(ctx, request, result)
+
+
+@factory.command("init")
+@click.argument("directory", required=False, type=click.Path(path_type=Path))
+@click.option(
+    "--force", is_flag=True, help="Overwrite factory.yaml and specs/spec-1.md if present."
+)
+@click.pass_context
+def factory_init(ctx, directory, force):
+    """Write factory.yaml (roles planner, coder, reviewer), an example spec and a local log.
+
+    Files go only into DIRECTORY. Without DIRECTORY this is a dry run that writes nothing.
+    Existing files are never overwritten without --force, and nothing is deleted.
+    No agents are started and no model is called.
+    """
+    from .factory import ROLES, TEMPLATE, init, plan_files
+
+    roles = ", ".join(r["id"] for r in ROLES)
+    if directory is None:
+        target = Path("DIR")
+        _factory_local(
+            ctx,
+            "init",
+            target,
+            lambda: {
+                "dry_run": True,
+                "would_create": [str(p) for p in plan_files(target)],
+                "roles": [r["id"] for r in ROLES],
+                "template": TEMPLATE.format(name="my-factory"),
+            },
+            lambda _data: (
+                "Dry run, nothing written. `agenteng factory init DIR` creates "
+                f"factory.yaml (roles: {roles}), specs/spec-1.md and a local log in DIR."
+            ),
+        )
+        return
+    _factory_local(
+        ctx,
+        "init",
+        directory,
+        lambda: init(directory, force=force),
+        lambda data: (
+            f"Created factory.yaml in {data['root']}. Roles: {roles}. "
+            "Local log ready. No agents were started and no model was called."
+        ),
+    )
+
+
+@factory.command("up")
+@click.argument("directory", default=".", type=click.Path(path_type=Path))
+@click.pass_context
+def factory_up(ctx, directory):
+    """Validate factory.yaml and record each role as ready in the local state file.
+
+    agenteng does not start agent processes or call models: your own agents read
+    factory.yaml and append to the log. DIRECTORY defaults to the current directory.
+    """
+    from .factory import up
+
+    _factory_local(
+        ctx,
+        "up",
+        directory,
+        lambda: up(directory),
+        lambda data: (
+            ", ".join(f"{role} ready" for role in data["roles"])
+            + ". Recorded locally in .agenteng-factory/state.json; no agents were started."
+        ),
+    )
+
+
+@factory.command("status")
+@click.argument("directory", default=".", type=click.Path(path_type=Path))
+@click.pass_context
+def factory_status(ctx, directory):
+    """Roles and spec stages, read from factory.yaml, the state file and specs/*.md."""
+    from .factory import status
+
+    def answer(data):
+        up_line = (
+            f"{data['roles_up']} roles up"
+            if data["up"]
+            else "Not up; run `agenteng factory up` to mark roles ready"
+        )
+        stages = "; ".join(f"{s['id']} {s['status']}" for s in data["specs"]) or "no specs"
+        return f"{up_line}. Specs: {stages}."
+
+    _factory_local(ctx, "status", directory, lambda: status(directory), answer)
+
+
+@factory.command("logs")
+@click.argument("directory", default=".", type=click.Path(path_type=Path))
+@click.option(
+    "--limit",
+    type=click.IntRange(1, 200),
+    default=20,
+    show_default=True,
+    help="How many recent entries to show.",
+)
+@click.pass_context
+def factory_logs(ctx, directory, limit):
+    """Recent entries from .agenteng-factory/log.jsonl, oldest first."""
+    from .factory import logs
+
+    def answer(data):
+        lines = [f"{e.get('role', '')} {e.get('event', '')}".strip() for e in data["entries"]]
+        return "; ".join(lines) if lines else "No log entries yet."
+
+    _factory_local(ctx, "logs", directory, lambda: logs(directory, limit), answer)
+
+
 @main.command()
 @click.option(
     "--discipline", type=click.Choice(ALL_DISCIPLINE_CHOICES), help="Only tools in this discipline."

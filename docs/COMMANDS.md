@@ -804,6 +804,144 @@ agenteng verify a2a ./agent-card.json
 
 Over REST `/v1/query`, MCP and A2A: `{"operation":"verify"}`, `{"operation":"verify","section":"checklist","topic":"safety"}`, `{"operation":"verify","section":"gates"}` and `{"operation":"verify","section":"plan","query":"a support agent"}`.
 
+## Decision Engineering
+
+System 1, System 2 and the router between them. Static, deterministic content and one pure routing rule: no model calls, no network, nothing stored. The same answers come back over REST, MCP and A2A.
+
+### agenteng decision
+
+Decision Engineering: System 1, System 2 and the confidence router. No model calls.
+
+With no subcommand, prints both modes, the routing rule and the public reference used.
+
+```text
+agenteng decision [OPTIONS] COMMAND [ARGS]...
+```
+
+```sh
+agenteng decision
+```
+
+### agenteng decision system1
+
+System 1: fast, intuitive. Cached policy, low latency, for routine low risk calls.
+
+```text
+agenteng decision system1 [OPTIONS]
+```
+
+```sh
+agenteng decision system1
+```
+
+### agenteng decision system2
+
+System 2: slow, deliberate. Plan, verify, commit, for high stakes calls.
+
+```text
+agenteng decision system2 [OPTIONS]
+```
+
+```sh
+agenteng decision system2
+```
+
+### agenteng decision route
+
+Route by confidence: at or above the threshold to System 1, below it to System 2. High stakes always go to System 2. Without `--confidence` it prints the rule; with it, it routes one call. The default threshold of 0.8 is an example; set yours from measured calibration.
+
+```text
+agenteng decision route [OPTIONS]
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--confidence` FLOAT | Route one call with this confidence (0 to 1). Omit to see the rule. |  |
+| `--threshold` FLOAT | Confidence needed for System 1. Default 0.8. |  |
+| `--stakes` CHOICE | High stakes always route to System 2. One of: `low`, `high`. |  |
+
+```sh
+agenteng decision route
+agenteng decision route --confidence 0.65
+agenteng decision route --confidence 0.95 --stakes high
+```
+
+Over REST `/v1/query`, MCP and A2A: `{"operation":"decision"}`, `{"operation":"decision","section":"system1"}`, `{"operation":"decision","section":"system2"}` and `{"operation":"decision","section":"route","confidence":0.65,"threshold":0.8,"stakes":"low"}`.
+
+## Factory Engineering
+
+A local software factory scaffold. `factory init DIR` writes files only into DIR, and never overwrites without `--force` or deletes anything. `up`, `status` and `logs` read and update files in that directory only. agenteng does not start agent processes, call a model or make a network request for any factory command: `factory.yaml` is a contract your own agents read, and they report progress by appending JSON lines such as `{"role": "planner", "event": "spec-12 -> 4 tasks"}` to `.agenteng-factory/log.jsonl` and by editing the `status:` first line of each spec. All four refuse `--remote`. Over REST, MCP and A2A, `{"operation":"factory"}` returns the roles and the `factory.yaml` template; the file sections (`init`, `up`, `status`, `logs`) return `unavailable` because the hosted service has no filesystem for callers.
+
+### agenteng factory
+
+Factory Engineering: scaffold a local software factory, then read its status and logs.
+
+With no subcommand, prints the roles, the `factory.yaml` template and the files the commands use.
+
+```text
+agenteng factory [OPTIONS] COMMAND [ARGS]...
+```
+
+```sh
+agenteng factory
+```
+
+### agenteng factory init
+
+Write `factory.yaml` (roles planner, coder, reviewer), an example spec (`specs/spec-1.md`) and a local log (`.agenteng-factory/log.jsonl`) into DIRECTORY. Without DIRECTORY this is a dry run that lists what would be written and writes nothing. Existing files are never overwritten without `--force`; symlinks are never written through.
+
+```text
+agenteng factory init [OPTIONS] [DIRECTORY]
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--force` | Overwrite factory.yaml and specs/spec-1.md if present. |  |
+
+```sh
+agenteng factory init ./my-factory
+```
+
+### agenteng factory up
+
+Validate `factory.yaml` and record each role as ready in `.agenteng-factory/state.json`, with one log line per role. It starts nothing: "ready" means the role is declared and valid. DIRECTORY defaults to the current directory. Exits non-zero with `status` `not_found` when there is no `factory.yaml`.
+
+```text
+agenteng factory up [OPTIONS] [DIRECTORY]
+```
+
+```sh
+agenteng factory up ./my-factory
+```
+
+### agenteng factory status
+
+Roles (ready or not up) and each spec's stage, read from `factory.yaml`, the state file and the first `status:` line of `specs/*.md`.
+
+```text
+agenteng factory status [OPTIONS] [DIRECTORY]
+```
+
+```sh
+agenteng factory status ./my-factory
+```
+
+### agenteng factory logs
+
+Recent entries from `.agenteng-factory/log.jsonl`, oldest first.
+
+```text
+agenteng factory logs [OPTIONS] [DIRECTORY]
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--limit` INTEGER RANGE | How many recent entries to show. | `20` |
+
+```sh
+agenteng factory logs ./my-factory --limit 5
+```
+
 ## Connect agents and run servers
 
 ### agenteng connect
