@@ -79,8 +79,9 @@ These print something other than Result JSON:
 | Code | When |
 | --- | --- |
 | `0` | Success, including an **empty but valid** result. |
-| `1` | Unknown ID, no single match, unavailable feature, invalid input or a failed request. |
+| `1` | Unavailable feature, invalid input or a failed request. |
 | `2` | Usage error: unknown option, missing argument or invalid choice. |
+| `3` | Not found: unknown ID or no single match (Result `status` `not_found`). |
 | `130` | `agenteng code` turn cancelled with Ctrl-C. |
 
 **Empty but valid** means a list or snapshot command ran correctly and found
@@ -92,9 +93,10 @@ the exit code, to tell empty from full. The commands this applies to are
 `events`, `speakers`, `talks`, `faq`, `themes`, `sponsors`, `recordings`,
 `a2a-talks`, `search`, `ask`, `agenda`, `now`, `next` and `live`.
 
-An unknown ID still exits `1` with `status` `not_found`: `agenteng event nope`,
+An unknown ID exits `3` with `status` `not_found`: `agenteng event nope`,
 `agenteng speaker nope`, `agenteng tool nope`, `agenteng talk nope` or
-`agenteng now nope`.
+`agenteng now nope`. In 0.0.43 and earlier these exited `1`; scripts that test for `1`
+should accept `3` (or check for any non-zero code).
 
 ## Events and programme
 

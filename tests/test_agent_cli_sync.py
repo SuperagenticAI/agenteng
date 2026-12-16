@@ -49,7 +49,7 @@ def test_london_2027_venue_tickets_and_speaking_policy():
     plain = data("participate")
     assert "event_id" not in plain["data"]
     missing = run("participate", "nope")
-    assert missing.exit_code == 1
+    assert missing.exit_code == 3
 
 
 def test_goal_engineering_is_accepted():
@@ -78,7 +78,7 @@ def test_capabilities_describes_commands_and_schemas():
     payload = json.loads(run("capabilities").stdout)
     names = {c["name"] for c in payload["commands"]}
     assert {"events", "venue", "verify", "capabilities"} <= names
-    assert set(payload["exit_codes"]) == {"0", "1", "2", "130"}
+    assert set(payload["exit_codes"]) == {"0", "1", "2", "3", "130"}
     schema = json.loads(run("capabilities", "--schema").stdout)
     assert "Result" in schema["schemas"] and "Request" in schema["schemas"]
 

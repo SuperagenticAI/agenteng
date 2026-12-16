@@ -68,7 +68,7 @@ def test_user_visible_copy_says_agenteng(tmp_path):
     help_text = runner.invoke(main, ["now", "--help"]).output
     assert "agenteng live" in help_text and "`ae " not in help_text
     failed = runner.invoke(main, ["talk", "zzqxv"])
-    assert failed.exit_code == 1
+    assert failed.exit_code == 3
 
 
 # --- exit codes: empty but valid is 0, unknown IDs stay 1 --------------------------
@@ -112,9 +112,9 @@ def test_empty_but_valid_results_exit_zero(tmp_path, args):
         ("query", '{"operation":"talks","event_id":"no-such-event"}'),
     ],
 )
-def test_unknown_ids_still_exit_one(tmp_path, args):
+def test_unknown_ids_exit_three(tmp_path, args):
     code, output = run_json(tmp_path, *args)
-    assert code == 1, output
+    assert code == 3, output
     assert json.loads(output)["status"] == "not_found"
 
 

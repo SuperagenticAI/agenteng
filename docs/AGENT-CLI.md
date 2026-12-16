@@ -53,8 +53,9 @@ agenteng capabilities | jq '.commands[].name'
 | Code | Meaning |
 | --- | --- |
 | `0` | Success. A list with no matches also exits `0`; its Result `status` is `not_found` with empty `data`. |
-| `1` | The answer is not ok (unknown ID, unavailable) or the command failed. |
+| `1` | The answer is unavailable or an error, or the command failed. |
 | `2` | Usage error: unknown command or option, invalid value, missing argument. |
+| `3` | Not found: an unknown ID or no single match (Result `status` `not_found`). In 0.0.43 and earlier this was `1`. |
 | `130` | Interrupted, or a cancelled coding turn. |
 
 When JSON output was requested (`--json`, `AGENTENG_OUTPUT=json` or an agent
