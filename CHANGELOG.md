@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.0.43 - 2026-12-16
+
+- Catalogue re-exported from website main `3e0a479`. The 21 London 2027 FAQs and the speaking policy ("Speaking is by invitation") now come from the site. The Frontier Engineering override is retired because the site publishes the same entry; the Verification Engineering principles stay curated.
+- The CLI accepts the edition flags the website writes: `agenteng venue --london-2027`, `tickets --london-2027`, `about --london-2027` and `participate --london-2027` (plus `--london-2026` and `--sf-2027`). `tickets` shows the published London 2027 tiers and the Luma link. `participate --london-2027` returns the edition's speaking policy.
+- `agenteng verify a2a` without a target checks the public AgentEng A2A agent. `agenteng tools --discipline goal` and `agenteng learn goal` work for Goal Engineering.
+- Agent-friendly CLI, backward compatible: `--json` and `--fields` work after any command; Result JSON and no prompts in AI agent shells (`AI_AGENT`, `CLAUDECODE`, `CURSOR_AGENT` and similar); `--no-input` and `AGENTENG_NO_INPUT`; JSON error objects with a hint on stderr when JSON is requested, with unchanged exit codes; new `agenteng capabilities [--schema]` describes every command, exit code and the output contract. See docs/AGENT-CLI.md.
+- Website command check skips hero-terminal output lines and the site-labelled factory and decision preview commands.
+- a2a-sdk 1.4.1.
+
 ## 0.0.42 - 2026-12-11
 
 - Add Alex McLeman (AI GTM, Alibaba Cloud), Mike Darlington (Applied AI Architect, Vercel) and Dmytro Yaroshenko (Applied AI Solutions, Factory) to the London 2027 lineup, bringing it to eight announced speakers. Talk topics and titles remain to be announced.
