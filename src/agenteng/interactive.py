@@ -14,7 +14,7 @@ import questionary.prompts.common as qcommon
 from questionary import Choice, Style
 
 from .discovery import connection
-from .output import BLUE, MAGENTA, VIOLET, stdin_is_tty, stdout_is_tty
+from .output import BLUE, MAGENTA, VIOLET, interactive_allowed
 from .render import event_label
 
 # Prefer a plain ASCII pointer so every terminal font can render it.
@@ -76,7 +76,7 @@ def require_event_id(ctx, event_id: str | None) -> str:
     """Resolve an optional event_id; offer a picker on a TTY."""
     if event_id:
         return event_id
-    if stdout_is_tty() and stdin_is_tty():
+    if interactive_allowed(ctx):
         picked = pick_event_id(ctx)
         if not picked:
             raise click.Abort()

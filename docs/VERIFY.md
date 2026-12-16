@@ -48,7 +48,7 @@ A local JSON file can be checked instead of a URL, which is how CI tests the val
 
 ## Curated discipline
 
-The conference site does not list Verification Engineering yet. `scripts/curated/verification-engineering.json` is layered on the website export by `scripts/export-website.mjs`, hashed into `source_hash`, and inserted before Decision Engineering. If the site publishes the same entry the exporter prints a note to retire the override; if the site text differs, the site text wins and the differing fields are printed. The discipline has no `origin` credit, because there is no single public source to credit.
+The conference site now lists Verification Engineering (title, short name and description) but not its principles. `scripts/curated/verification-engineering.json` is layered on the website export by `scripts/export-website.mjs`, hashed into `source_hash`, and inserted before Decision Engineering. If the site publishes the same entry the exporter prints a note to retire the override; if the site text differs, the site text wins and the differing fields are printed. The discipline has no `origin` credit, because there is no single public source to credit.
 
 ## References
 

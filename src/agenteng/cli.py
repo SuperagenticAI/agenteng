@@ -14,12 +14,97 @@ from . import __version__
 from .config import Settings
 from .discovery import connection, validate_origin
 from .models import Request, Result, canonical_city
-from .output import empty_but_valid, stdin_is_tty, stdout_is_tty
+from .output import (
+    detected_agent,
+    empty_but_valid,
+    explicit_json,
+    interactive_allowed,
+    output_mode,
+    stdin_is_tty,
+    stdout_is_tty,
+)
 from .service import Service
-from .tool_directory import DISCIPLINES, ToolKind
+from .tool_directory import DISCIPLINES, SITE_ONLY_DISCIPLINES, ToolKind
+
+
+class AgentGroup(click.Group):
+    """Click group whose errors are JSON objects on stderr when an agent asked for JSON."""
+
+    def main(self, args=None, prog_name=None, complete_var=None, standalone_mode=True, **extra):
+        import sys
+
+        if not standalone_mode:
+            return super().main(args, prog_name, complete_var, standalone_mode=False, **extra)
+        argv = list(sys.argv[1:] if args is None else args)
+        try:
+            rv = super().main(argv, prog_name, complete_var, standalone_mode=False, **extra)
+        except click.exceptions.Exit as exc:
+            sys.exit(exc.exit_code)
+        except click.exceptions.Abort:
+            click.echo("Aborted!", err=True)
+            sys.exit(1)
+        except click.ClickException as exc:
+            if wants_json_errors(argv):
+                click.echo(json.dumps(error_payload(exc, argv)), err=True)
+            else:
+                exc.show()
+            sys.exit(exc.exit_code)
+        except KeyboardInterrupt:
+            sys.exit(130)
+        if isinstance(rv, int):
+            sys.exit(rv)
+        sys.exit(0)
+
+
+def wants_json_errors(argv: list[str]) -> bool:
+    """--json, AGENTENG_OUTPUT=json or an agent shell (AI_AGENT, CLAUDECODE, CURSOR_AGENT...)."""
+    head = argv[: argv.index("--")] if "--" in argv else argv
+    if "--json" in head:
+        return True
+    return explicit_json(None)
+
+
+ERROR_HINTS = (
+    ("No such command", "Run `agenteng capabilities` to list commands and options."),
+    (
+        "No such option",
+        "Run `agenteng capabilities` or `agenteng COMMAND --help` for valid options.",
+    ),
+    ("Invalid value", "Use one of the listed values; `agenteng capabilities` lists every choice."),
+    ("Missing argument", "Pass the missing argument; `agenteng COMMAND --help` shows the usage."),
+    (
+        "event_id is required",
+        "List event IDs with `agenteng events`, or pass a city such as london.",
+    ),
+)
+
+
+def error_payload(exc: click.ClickException, argv: list[str]) -> dict:
+    """Stable error object: status, code, message, exit_code, hint and the command."""
+    message = exc.format_message()
+    usage = isinstance(exc, click.UsageError)
+    hint = next((h for needle, h in ERROR_HINTS if needle in message), None)
+    if hint is None:
+        hint = (
+            "Run `agenteng capabilities` for commands and options."
+            if usage
+            else "Check the message; `agenteng COMMAND --help` shows the usage."
+        )
+    command = getattr(getattr(exc, "ctx", None), "command_path", None) or "agenteng"
+    return {
+        "status": "error",
+        "error": {
+            "code": "usage_error" if usage else "error",
+            "message": message,
+            "exit_code": exc.exit_code,
+            "hint": hint,
+            "command": command,
+        },
+    }
 
 
 @click.group(
+    cls=AgentGroup,
     invoke_without_command=True,
     context_settings={"help_option_names": ["-h", "--help"]},
 )
@@ -34,33 +119,67 @@ from .tool_directory import DISCIPLINES, ToolKind
     is_flag=True,
     help="Print the shared structured Result JSON (also used when stdout is not a TTY).",
 )
+@click.option(
+    "--fields",
+    "fields",
+    help="Only these top-level Result fields in JSON, comma-separated (for example answer,data).",
+)
+@click.option(
+    "--no-input",
+    "no_input",
+    is_flag=True,
+    help="Never open menus or pickers (also AGENTENG_NO_INPUT=1, --json or an agent shell).",
+)
 @click.option("--list-disciplines", "site_shortcut", flag_value="disciplines", hidden=True)
 @click.option("--themes", "site_shortcut", flag_value="disciplines", hidden=True)
 @click.option("--list-cities", "site_shortcut", flag_value="discover", hidden=True)
 @click.option("--info", "site_shortcut", flag_value="about", hidden=True)
 @click.option("--agent-to-agent", "site_shortcut", flag_value="a2a-talks", hidden=True)
 @click.pass_context
-def main(ctx, catalogue, remote, as_json, site_shortcut):
+def main(ctx, catalogue, remote, as_json, fields, no_input, site_shortcut):
     """Agent Engineering HQ events, CLI, MCP and A2A.
 
     Run with no arguments in a terminal to open the interactive menu.
     Human-readable cards are the default on a TTY; agents get Result JSON via
-    --json, AGENTENG_OUTPUT=json, or a pipe.
+    --json (before or after the command), AGENTENG_OUTPUT=json, a pipe, or an
+    AI agent shell (AI_AGENT, CLAUDECODE, CURSOR_AGENT and similar). Errors are
+    then a JSON object on stderr. `agenteng capabilities` describes every command.
     """
     ctx.ensure_object(dict)
-    ctx.obj.update(catalogue=catalogue, remote=remote, as_json=as_json)
+    ctx.obj.update(
+        catalogue=catalogue,
+        remote=remote,
+        as_json=as_json,
+        no_input=no_input,
+        fields=parse_fields(fields),
+    )
     if ctx.invoked_subcommand is None and site_shortcut:
         # Website wording (`agenteng --list-disciplines`) runs the real command.
         # The site prints its disciplines under both --themes and --list-disciplines.
         ctx.invoke(main.commands[site_shortcut])
         return
     if ctx.invoked_subcommand is None:
-        if stdout_is_tty() and stdin_is_tty():
+        if interactive_allowed(ctx):
             from .interactive import run_menu
 
             run_menu(ctx)
         else:
             click.echo(ctx.get_help())
+
+
+def parse_fields(value: str | None) -> tuple[str, ...] | None:
+    if not value:
+        return None
+    from .models import Result as _Result
+
+    names = tuple(dict.fromkeys(f.strip() for f in value.split(",") if f.strip()))
+    unknown = [n for n in names if n not in _Result.model_fields]
+    if unknown:
+        raise click.BadParameter(
+            f"unknown field(s) {', '.join(unknown)}; choose from {', '.join(_Result.model_fields)}",
+            param_hint="--fields",
+        )
+    return names or None
 
 
 def execute(ctx, request: Request) -> Result:
@@ -103,15 +222,15 @@ def show(ctx, request, result, output=None, *, quiet=False):
             Path(output).write_bytes(result.artifact.encode())
         except OSError as exc:
             raise click.ClickException("Cannot create output; choose a new writable file.") from exc
-    forced_json = bool(ctx.obj["as_json"]) or (
-        os.environ.get("AGENTENG_OUTPUT", "").strip().lower() == "json"
-    )
-    if forced_json:
-        click.echo(result.model_dump_json(indent=2))
+    forced_json = bool(ctx.obj["as_json"]) or output_mode() == "json"
+    agent_shell = output_mode() != "text" and detected_agent() is not None
+    fields = ctx.obj.get("fields")
+    if forced_json or (not (result.artifact and not output) and fields):
+        click.echo(result_json(result, fields))
     elif result.artifact and not output:
         click.echo(result.artifact, nl=False)
-    elif not stdout_is_tty():
-        click.echo(result.model_dump_json(indent=2))
+    elif not stdout_is_tty() or agent_shell:
+        click.echo(result_json(result, fields))
     else:
         from .render import render_result
 
@@ -119,6 +238,18 @@ def show(ctx, request, result, output=None, *, quiet=False):
     if result.status != "ok" and not empty_ok:
         ctx.exit(1)
     return result
+
+
+def result_json(result: Result, fields: tuple[str, ...] | None = None) -> str:
+    """Result JSON, optionally only the named top-level fields (--fields answer,data)."""
+    payload = result.model_dump(mode="json")
+    if fields:
+        payload = {k: v for k, v in payload.items() if k in fields}
+        return json.dumps(payload, indent=2, ensure_ascii=False)
+    return result.model_dump_json(indent=2)
+
+
+RESULT_FIELDS = tuple(Result.model_fields)
 
 
 @main.command()
@@ -131,7 +262,7 @@ def disciplines(ctx, show_all=False, edition=None):
     dispatch(ctx, dict(operation="disciplines"))
 
 
-ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision", "frontier", "verification"]
+ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), *SITE_ONLY_DISCIPLINES]
 
 
 @main.command()
@@ -143,7 +274,7 @@ ALL_DISCIPLINE_CHOICES = [*list(DISCIPLINES), "factory", "decision", "frontier",
 def learn(ctx, discipline, query):
     """Explore offline learning resources, talks, tools and practices across the site disciplines.
 
-    DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier, verification or decision.
+    DISCIPLINE is optional, for example harness, context, memory, eval, protocol, code, factory, frontier, goal, verification or decision.
     """
     dispatch(ctx, dict(operation="learn", discipline=discipline, query=query))
 
@@ -183,17 +314,21 @@ def verify_plan(ctx, goal):
 
 
 @verify.command("a2a")
-@click.argument("target")
+@click.argument("target", required=False)
 @click.pass_context
 def verify_a2a(ctx, target):
     """Read-only check of an A2A agent card from an HTTPS URL or a local JSON file.
 
+    TARGET defaults to the public AgentEng A2A agent (AGENTENG_PUBLIC_URL,
+    https://a2a.agentengineering.world unless set).
     A bare origin such as https://agent.example checks /.well-known/agent-card.json.
     One GET, no credentials or cookies, no redirects, 10 second timeout, 256 KiB cap.
     Nothing is stored. Runs locally only, never through --remote.
     """
     from .verify import MAX_CARD_BYTES, card_result, card_url, fetch_card
 
+    if not target:
+        target = Settings.from_env().public_url
     request = Request(operation="verify", section="a2a", query=target)
     if ctx.obj["remote"]:
         raise click.ClickException("agenteng verify a2a runs locally only; drop --remote.")
@@ -623,15 +758,17 @@ def faq(ctx, event_id, query):
 @main.command()
 @click.argument("event_id", required=False)
 @city_shortcuts
+@edition_shortcuts
 @click.pass_context
-def venue(ctx, event_id, city=None):
+def venue(ctx, event_id, city=None, edition_id=None):
     """Read venue address, directions, arrival times, help contacts and accessibility notes.
 
     EVENT_ID is an event ID or a city (london, san-francisco). Omit it in a terminal to pick one.
+    --london-2027 (or --london-2026, --sf-2027) picks that edition.
     """
     from .interactive import require_event_id
 
-    event_id = event_or_city(ctx, event_id, city)
+    event_id = edition_id or event_or_city(ctx, event_id, city)
     dispatch(ctx, dict(operation="venue", event_id=require_event_id(ctx, event_id)))
 
 
@@ -762,15 +899,18 @@ def live_cmd(ctx, event_id=None, refresh=30, at=None, once=False, city=None):
 @main.command()
 @click.argument("event_id", required=False)
 @city_shortcuts
+@edition_shortcuts
 @click.pass_context
-def tickets(ctx, event_id, city=None):
-    """Read the published registration status (London is fully booked).
+def tickets(ctx, event_id, city=None, edition_id=None):
+    """Read the published registration status, ticket tiers and registration link.
 
     EVENT_ID is an event ID or a city (london, san-francisco). Omit it in a terminal to pick one.
+    --london-2027 (or --london-2026, --sf-2027) picks that edition. Live availability is
+    confirmed only on the registration page.
     """
     from .interactive import require_event_id
 
-    event_id = event_or_city(ctx, event_id, city)
+    event_id = edition_id or event_or_city(ctx, event_id, city)
     dispatch(ctx, dict(operation="tickets", event_id=require_event_id(ctx, event_id)))
 
 
@@ -825,10 +965,15 @@ def ask(ctx, query, event_id, engine):
 
 
 @main.command()
+@click.argument("event_id", required=False)
+@edition_shortcuts
 @click.pass_context
-def participate(ctx):
-    """Find organizer contact and guidance for talk/event ideas."""
-    dispatch(ctx, dict(operation="participate"))
+def participate(ctx, event_id=None, edition_id=None):
+    """Find organizer contact and guidance for talk/event ideas.
+
+    EVENT_ID is optional; --london-2027 adds that edition's speaking policy.
+    """
+    dispatch(ctx, dict(operation="participate", event_id=edition_id or event_id))
 
 
 def city_choice(ctx, param, value):
@@ -855,9 +1000,17 @@ def discover(ctx, city):
     "--organiser", "--organizer", "section", flag_value="organiser", help="Only the organiser."
 )
 @click.option("--connect", "section", flag_value="connect", help="Only how to connect agents.")
+@edition_shortcuts
 @click.pass_context
-def about(ctx, section):
-    """What Agent Engineering is, who runs it, and how to connect your agent."""
+def about(ctx, section, edition_id=None):
+    """What Agent Engineering is, who runs it, and how to connect your agent.
+
+    --london-2027 (or --london-2026, --sf-2027) reads that edition's overview instead,
+    the same answer as `agenteng event agenteng-london-2027`.
+    """
+    if edition_id and not section:
+        dispatch(ctx, dict(operation="event", event_id=edition_id))
+        return
     dispatch(ctx, dict(operation="about", section=section))
 
 
@@ -940,7 +1093,7 @@ def bingo(ctx, event_id, size, seed, output_format, output, play, city=None):
         format=output_format or "json",
     )
     if play:
-        if not (stdout_is_tty() and stdin_is_tty()):
+        if not interactive_allowed(ctx):
             raise click.ClickException(
                 "--play needs a terminal; use --format text to print a card."
             )
@@ -1382,6 +1535,167 @@ def acp_stdio(ctx, coding, mode):
         settings = replace(settings, catalogue_path=ctx.obj["catalogue"])
     service = Service(settings)
     asyncio.run(run_acp_stdio(service, coding=coding, mode=mode))
+
+
+EXIT_CODES = {
+    "0": "Success. Lists with no matches also exit 0 (Result status not_found, empty data).",
+    "1": "The answer is not ok (unknown ID, unavailable, error) or the command failed.",
+    "2": "Usage error: unknown command or option, invalid value, missing argument.",
+    "130": "Interrupted (Ctrl-C) or a cancelled coding turn.",
+}
+ENVIRONMENT = {
+    "AGENTENG_OUTPUT": "json forces Result JSON; text keeps cards on a terminal even in an agent shell.",
+    "AGENTENG_NO_INPUT": "1 never opens menus or pickers (same as --no-input).",
+    "AGENTENG_AGENT": "1 marks an agent shell; 0 ignores the agent variables below.",
+    "AI_AGENT, CLAUDECODE, CURSOR_AGENT, GEMINI_CLI, CODEX_SANDBOX, OPENCODE, COPILOT_CLI, "
+    "ANTIGRAVITY_AGENT": "Set by AI coding agents: Result JSON, JSON errors and no prompts.",
+    "AGENTENG_PUBLIC_URL": "Public origin used by `verify a2a` with no target and by `serve`.",
+    "AGENTENG_OPERATOR_TOKEN": "Optional bearer token sent with --remote.",
+    "NO_COLOR": "Disables colour in terminal cards.",
+}
+
+
+def _param_spec(param: click.Parameter) -> dict:
+    spec: dict = {"name": param.name, "kind": param.param_type_name}
+    if isinstance(param, click.Option):
+        spec["flags"] = [*param.opts, *param.secondary_opts]
+        spec["is_flag"] = bool(param.is_flag)
+        if param.help:
+            spec["help"] = param.help
+    else:
+        spec["required"] = bool(param.required)
+        spec["nargs"] = param.nargs
+    if isinstance(param.type, click.Choice):
+        spec["choices"] = list(param.type.choices)
+    elif not (isinstance(param, click.Option) and param.is_flag):
+        spec["type"] = param.type.name
+    if param.multiple:
+        spec["multiple"] = True
+    default = param.default
+    if isinstance(default, (str, int, float)) and not isinstance(default, bool) and default != "":
+        spec["default"] = default
+    return spec
+
+
+def _command_spec(name: str, command: click.Command) -> dict:
+    params = [
+        p
+        for p in command.params
+        if not getattr(p, "hidden", False) and p.name not in {"help"} and p.expose_value
+    ]
+    spec = {
+        "name": name,
+        "summary": command.get_short_help_str(limit=200),
+        "arguments": [_param_spec(p) for p in params if isinstance(p, click.Argument)],
+        "options": [_param_spec(p) for p in params if isinstance(p, click.Option)],
+    }
+    if isinstance(command, click.Group):
+        spec["subcommands"] = [
+            _command_spec(f"{name} {sub}", c)
+            for sub, c in sorted(command.commands.items())
+            if not c.hidden
+        ]
+    return spec
+
+
+@main.command()
+@click.option("--schema", is_flag=True, help="Include the Result and Request JSON Schemas.")
+@click.pass_context
+def capabilities(ctx, schema):
+    """Machine-readable description of every command, option, exit code and output contract.
+
+    Always prints JSON. Agents can read this once instead of parsing --help text.
+    """
+    root = ctx.find_root().command
+    payload = {
+        "name": "agenteng",
+        "version": __version__,
+        "output": {
+            "default": "Result JSON when stdout is not a terminal, with --json (before or "
+            "after the command), AGENTENG_OUTPUT=json, or in an AI agent shell; cards otherwise.",
+            "result_fields": list(Result.model_fields),
+            "fields_option": "--fields answer,data keeps only those top-level fields.",
+            "errors": "With --json, AGENTENG_OUTPUT=json or an agent shell, errors are one JSON "
+            "object on stderr: {status, error: {code, message, exit_code, hint, command}}.",
+            "stdout": "Data only. Diagnostics and errors go to stderr.",
+        },
+        "interaction": "No prompts when stdin or stdout is not a terminal, with --no-input, "
+        "AGENTENG_NO_INPUT=1, --json or in an agent shell. Commands are read-only.",
+        "pagination": "tools takes --limit and --offset; data.next_offset is null on the last "
+        "page. Listing commands take --limit.",
+        "exit_codes": EXIT_CODES,
+        "environment": ENVIRONMENT,
+        "global_options": [
+            _param_spec(p)
+            for p in root.params
+            if isinstance(p, click.Option) and not p.hidden and p.name not in {"help", "version"}
+        ],
+        "commands": [
+            _command_spec(name, command)
+            for name, command in sorted(root.commands.items())
+            if not command.hidden
+        ],
+        "protocols": {
+            "mcp": "agenteng mcp (stdio) or https://mcp.agentengineering.world (Streamable HTTP)",
+            "a2a": "https://a2a.agentengineering.world/.well-known/agent-card.json",
+            "acp": "agenteng acp (stdio) or https://acp.agentengineering.world",
+            "http": "POST /v1/query with the Request JSON used by `agenteng query`",
+        },
+        "docs": "https://superagenticai.github.io/agenteng/AGENT-CLI/",
+    }
+    if schema:
+        payload["schemas"] = {
+            "Result": Result.model_json_schema(),
+            "Request": Request.model_json_schema(),
+        }
+    click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+
+
+def _set_local_json(ctx, _param, value):
+    if value:
+        ctx.ensure_object(dict)
+        ctx.obj["as_json"] = True
+    return value
+
+
+def _set_local_fields(ctx, _param, value):
+    if value:
+        ctx.ensure_object(dict)
+        ctx.obj["fields"] = parse_fields(value)
+        ctx.obj["as_json"] = True
+    return value
+
+
+def _add_agent_options(command: click.Command) -> None:
+    """`agenteng events --json` works like `agenteng --json events` (and --fields)."""
+    names = {opt for p in command.params for opt in getattr(p, "opts", [])}
+    if "--json" not in names:
+        command.params.append(
+            click.Option(
+                ["--json", "local_json"],
+                is_flag=True,
+                expose_value=False,
+                callback=_set_local_json,
+                help="Print Result JSON (same as agenteng --json).",
+            )
+        )
+    if "--fields" not in names:
+        command.params.append(
+            click.Option(
+                ["--fields", "local_fields"],
+                expose_value=False,
+                callback=_set_local_fields,
+                help="Only these top-level Result fields, comma-separated (implies --json).",
+            )
+        )
+    if isinstance(command, click.Group):
+        for sub in command.commands.values():
+            _add_agent_options(sub)
+
+
+for _command in main.commands.values():
+    if _command.name not in {"serve", "mcp", "acp", "code", "capabilities"}:
+        _add_agent_options(_command)
 
 
 if __name__ == "__main__":

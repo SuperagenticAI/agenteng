@@ -2,7 +2,8 @@
 
 Every visible `agenteng` command and subcommand, with its main options and one
 real example. It is built from the CLI's own help text for 0.0.31, and a test checks
-that every visible command and option is listed here.
+that every visible command and option is listed here. Agents should read
+[Using agenteng from an AI agent](AGENT-CLI.md) and `agenteng capabilities`.
 Run `agenteng COMMAND --help` for the same text in your terminal.
 
 `ae` is a short alias for developers in their own terminal: `ae talks` is the same
@@ -16,7 +17,9 @@ agenteng [GLOBAL OPTIONS] COMMAND [ARGS]...
 
 | Option | Meaning |
 | --- | --- |
-| `--json` | Print the shared Result JSON. Put it **before** the command: `agenteng --json talks`. |
+| `--json` | Print the shared Result JSON. It works before or after the command: `agenteng --json talks` or `agenteng talks --json`. |
+| `--fields`, `--fields LIST` | Only these top-level Result fields in JSON, comma-separated, for example `--fields answer,data`. Implies JSON. Works before or after the command. |
+| `--no-input` | Never open menus or pickers (same as `AGENTENG_NO_INPUT=1`). |
 | `--remote URL` | Send the request to a hosted AgentEng server, for example `https://a2a.agentengineering.world`, instead of the bundled offline catalogue. |
 | `--catalogue FILE` | Use a local public catalogue JSON file. |
 | `--version` | Print `agenteng, version 0.0.31` as plain text. |
@@ -35,7 +38,8 @@ City shortcuts: commands that take a city also accept the website wording
 On a terminal, commands print cards and tables. Agents and scripts get the
 **Result JSON** in any of three ways:
 
-- `agenteng --json talks` (the global flag, before the command);
+- `agenteng --json talks` or `agenteng talks --json`;
+- an AI agent shell: `AI_AGENT`, `CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI`, `CODEX_SANDBOX`, `OPENCODE`, `COPILOT_CLI` or `ANTIGRAVITY_AGENT` is set (`AGENTENG_AGENT=1` marks one yourself, `AGENTENG_AGENT=0` ignores them, `AGENTENG_OUTPUT=text` keeps cards on a terminal);
 - `AGENTENG_OUTPUT=json agenteng talks`;
 - piping stdout, for example `agenteng talks | jq .`.
 
@@ -68,6 +72,7 @@ These print something other than Result JSON:
 | `agenteng live` | A full-screen board on a terminal; with `--json` or piped, one Result JSON snapshot. |
 | `agenteng inbox list`, `agenteng inbox review` | Plain JSON records for the organizer, not a Result. |
 | `agenteng mcp`, `agenteng serve` | Long-running servers. |
+| `agenteng capabilities` | Always JSON: every command, option, choice, exit code and the output contract. `--schema` adds the Result and Request JSON Schemas. |
 
 ## Exit codes
 
@@ -283,7 +288,7 @@ Read venue address, directions, arrival times, help contacts and accessibility n
 
 For London this includes how to get there from Canary Wharf Elizabeth line station, the walk video and where registration was. Before and on the day it also shows doors, arrival and start times and the published help contacts; once the event is over (16 October 2026) those are hidden and the day guide is labelled as an archive.
 
-EVENT_ID is an event ID or a city (london, san-francisco). Omit it in a terminal to pick one.
+EVENT_ID is an event ID or a city (london, san-francisco). Omit it in a terminal to pick one. `--london-2027`, `--london-2026` and `--sf-2027` pick that edition, as the website writes them.
 
 ```text
 agenteng venue [OPTIONS] [EVENT_ID]
@@ -291,6 +296,7 @@ agenteng venue [OPTIONS] [EVENT_ID]
 
 ```sh
 agenteng venue london
+agenteng venue --london-2027
 ```
 
 ### agenteng sponsors
@@ -342,11 +348,11 @@ agenteng themes --disciplines
 
 ### agenteng tickets
 
-Read the published registration status (London is fully booked).
+Read the published registration status, ticket tiers and registration link.
 
-London was fully booked. Before the event this printed the site's wording and pointed to the day guide; since 16 October 2026 it prints "The event was fully booked." with no guide pointer. It never lists prices or a registration link for London. For an event with open registration it shows the published price window and the official registration link. Event cards label the link of a past event "Event page:" instead of "Register:".
+London 2026 was fully booked and since 16 October 2026 prints "The event was fully booked." London 2027 shows the published tiers (Early bird, Regular, Late bird) and the Luma registration link; live availability is confirmed only on that page. Event cards label the link of a past event "Event page:" instead of "Register:".
 
-EVENT_ID is an event ID or a city (london, san-francisco). Omit it in a terminal to pick one.
+EVENT_ID is an event ID or a city (london, san-francisco). Omit it in a terminal to pick one. `--london-2027`, `--london-2026` and `--sf-2027` pick that edition.
 
 ```text
 agenteng tickets [OPTIONS] [EVENT_ID]
@@ -354,6 +360,7 @@ agenteng tickets [OPTIONS] [EVENT_ID]
 
 ```sh
 agenteng tickets london
+agenteng tickets --london-2027
 ```
 
 ### agenteng recordings
@@ -553,6 +560,26 @@ agenteng query [OPTIONS] PAYLOAD
 agenteng query '{"operation":"events","city":"London","upcoming":true}'
 ```
 
+## Agent capabilities
+
+### agenteng capabilities
+
+Machine-readable description of every command, option, exit code and output contract.
+
+Always prints JSON. Agents can read this once instead of parsing `--help` text.
+
+```text
+agenteng capabilities [OPTIONS]
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--schema` | Include the Result and Request JSON Schemas. |  |
+
+```sh
+agenteng capabilities --schema
+```
+
 ## Agent Engineering HQ and discovery
 
 ### agenteng about
@@ -568,6 +595,7 @@ agenteng about [OPTIONS]
 | `--chair` | Only the conference chair. |  |
 | `--organiser`, `--organizer` | Only the organiser. |  |
 | `--connect` | Only how to connect agents. |  |
+| `--london-2027`, `--london-2026`, `--sf-2027` | Read that edition's overview, the same answer as `agenteng event agenteng-london-2027`. |  |
 
 ```sh
 agenteng about --connect
@@ -607,12 +635,15 @@ agenteng discover --city 'San Francisco'
 
 Find organizer contact and guidance for talk/event ideas.
 
+EVENT_ID is optional. `agenteng participate --london-2027` (or `agenteng participate agenteng-london-2027`) adds that edition's speaking policy as the site publishes it: speaking is by invitation.
+
 ```text
-agenteng participate [OPTIONS]
+agenteng participate [OPTIONS] [EVENT_ID]
 ```
 
 ```sh
 agenteng participate
+agenteng participate --london-2027
 ```
 
 ## Tool directory and learning hub
@@ -649,7 +680,7 @@ agenteng disciplines [OPTIONS]
 agenteng disciplines
 ```
 
-Lists all site disciplines from `disciplines.ts`, in site order, plus the documented curated overrides (Frontier and Verification Engineering, both before Decision), with listed and total tool counts from the tool directory. Factory Engineering (`factory`), Frontier Engineering (`frontier`), Verification Engineering (`verification`) and Decision Engineering (`decision`) have no tool listings yet: their `tool_count` is `null` and they carry `"note": "no tool listings yet"`. `tools --discipline frontier` (and factory, verification or decision) returns that clean answer with status `ok`, not an error; for verification it also points at `agenteng tools --discipline eval`. When a discipline has `principles` or an `origin` credit (`label` and source link), both appear in the table, in JSON, and in the MCP and A2A answer text. Those fields are optional and are omitted when neither the site nor a curated override supplies them. Ask routing resolves `frontier` and `frontier engineering` to this discipline, so questions such as "what is frontier engineering" return its definition, principles and origin. `tools --discipline` accepts the twelve disciplines that have listings, plus factory, decision, frontier and verification for the empty listing answer. Also runs as `agenteng themes --disciplines`, `agenteng --themes` and `agenteng --list-disciplines`.
+Lists all site disciplines from `disciplines.ts`, in site order, plus the Verification Engineering principles, which the site does not publish yet, with listed and total tool counts from the tool directory. Factory Engineering (`factory`), Frontier Engineering (`frontier`), Goal Engineering (`goal`), Verification Engineering (`verification`) and Decision Engineering (`decision`) have no tool listings yet: their `tool_count` is `null` and they carry `"note": "no tool listings yet"`. `tools --discipline frontier` (and factory, goal, verification or decision) returns that clean answer with status `ok`, not an error; for verification it also points at `agenteng tools --discipline eval`. When a discipline has `principles` or an `origin` credit (`label` and source link), both appear in the table, in JSON, and in the MCP and A2A answer text. Those fields are optional and are omitted when neither the site nor a curated override supplies them. Ask routing resolves `frontier` and `frontier engineering` to this discipline, so questions such as "what is frontier engineering" return its definition, principles and origin. `tools --discipline` accepts the twelve disciplines that have listings, plus factory, decision, frontier, goal and verification for the empty listing answer. Also runs as `agenteng themes --disciplines`, `agenteng --themes` and `agenteng --list-disciplines`.
 
 ### agenteng tools
 
@@ -758,8 +789,10 @@ Read-only check of an A2A agent card from an HTTPS URL or a local JSON file.
 
 A bare origin such as `https://agent.example` checks `/.well-known/agent-card.json`. One GET, no credentials or cookies, no redirects, 10 second timeout, 256 KiB cap. Plain HTTP is allowed only for localhost. Nothing is stored or logged. Checks: JSON object, required A2A 1.0 fields, `supportedInterfaces`, HTTPS interface URLs, complete and unique skills, input and output modes, provider, and declared security schemes. Prints the card's `sha256` digest and skill ids. Exits 1 when any check fails. Runs only in the local CLI: it refuses `--remote`, and `{"operation":"verify","section":"a2a"}` over REST, MCP or A2A returns `unavailable` because the hosted service makes no outbound requests.
 
+TARGET is optional and defaults to the public AgentEng A2A agent (`AGENTENG_PUBLIC_URL`, `https://a2a.agentengineering.world` unless set), as the website writes `agenteng verify a2a`.
+
 ```text
-agenteng verify a2a [OPTIONS] TARGET
+agenteng verify a2a [OPTIONS] [TARGET]
 ```
 
 ```sh
@@ -878,7 +911,10 @@ agenteng code --agent claude "summarise talk agenteng-london-2026-2 in three bul
 
 | Variable | What it does |
 | --- | --- |
-| `AGENTENG_OUTPUT=json` | Always print Result JSON, as `--json` does. |
+| `AGENTENG_OUTPUT=json` | Always print Result JSON, as `--json` does. `AGENTENG_OUTPUT=text` keeps cards on a terminal even in an agent shell. |
+| `AGENTENG_NO_INPUT=1` | Never open menus or pickers, as `--no-input` does. |
+| `AGENTENG_AGENT` | `1` marks an agent shell (JSON, JSON errors, no prompts); `0` ignores the agent variables below. |
+| `AI_AGENT`, `CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI`, `CODEX_SANDBOX`, `OPENCODE`, `COPILOT_CLI`, `ANTIGRAVITY_AGENT` | Set by AI coding agents. They select Result JSON, JSON errors on stderr and no prompts. |
 | `AGENTENG_CONFIG_DIR` | Folder for `agenteng code` logs. Default `$XDG_CONFIG_HOME/agenteng`, else `~/.config/agenteng`. |
 
 Installer variables are listed under [installer options](index.md#installer-options).

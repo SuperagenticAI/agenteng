@@ -66,6 +66,8 @@ DISCIPLINES = {
     "graph": "Graph Engineering",
     "search": "Search Engineering",
 }
+# Site disciplines with no tool listings yet: `tools --discipline` answers with an empty page.
+SITE_ONLY_DISCIPLINES = ("factory", "decision", "frontier", "goal", "verification")
 
 
 def clean_text(value: str) -> str:
@@ -266,10 +268,7 @@ class ToolDirectory(Model):
                 "directory": metadata,
             }
             answer = f"{len(page)} of {len(rows)} matching listings."
-            if (
-                request.discipline in {"factory", "decision", "frontier", "verification"}
-                and not rows
-            ):
+            if request.discipline in SITE_ONLY_DISCIPLINES and not rows:
                 answer = (
                     f"0 directory tool listings yet for {request.discipline} engineering. "
                     f"Run `agenteng learn {request.discipline}` for architecture practices and conference resources."

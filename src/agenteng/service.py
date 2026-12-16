@@ -817,7 +817,8 @@ class Service:
                 f"{r['name']} principles: {r['principles']}" for r in with_principles
             )
 
-    SITE_ONLY_DISCIPLINES = ("factory", "decision", "frontier", "verification")
+    from .tool_directory import SITE_ONLY_DISCIPLINES
+
     AMBIGUOUS_DISCIPLINE_IDS = {
         "code",
         "search",
@@ -830,8 +831,44 @@ class Service:
         "protocol",
     }
 
+    def participate_event(self, event_id: str, email: str, contact_id: str) -> Result:
+        """Speaking policy and organiser contact for one edition (`participate --london-2027`)."""
+        event = self.events.get(event_id)
+        if event is None:
+            return self.result(
+                f"Unknown event_id {event_id}. List event IDs with `agenteng events`.",
+                {},
+                status="not_found",
+            )
+        speaking = self.sources.get("speaking-" + event_id)
+        policy = (
+            speaking.text
+            if speaking
+            else "No speaking policy is published for this edition in this snapshot."
+        )
+        answer = (
+            f"{event.title}: {policy} AgentEng provides public information only and accepts "
+            "no submissions; contact the organizer yourself."
+        )
+        if not speaking:
+            answer += f" Organizer contact: {email}."
+        return self.result(
+            answer,
+            {
+                "event_id": event_id,
+                "speaker_submission_status": event.speaker_submission_status,
+                "speaking_policy": speaking.text if speaking else None,
+                "organizer_email": email,
+                "contact_url": "mailto:" + email,
+                "automated_submission_available": False,
+                "privacy_guidance": "Share only the information needed for a reply. Keep private "
+                "proposals and contact details out of public GitHub issues.",
+            },
+            [*([speaking.id] if speaking else []), contact_id, *event.source_ids],
+        )
+
     def discipline_aliases(self) -> dict[str, str]:
-        """Directory IDs plus site-only IDs (factory, decision, frontier) and common aliases."""
+        """Directory IDs plus site-only IDs (factory, decision, frontier, goal, verification) and aliases."""
         from .tool_directory import DISCIPLINES
 
         aliases = {
@@ -840,6 +877,7 @@ class Service:
             "coding": "code",
             "factories": "factory",
             "decisions": "decision",
+            "goals": "goal",
             **{d: d for d in DISCIPLINES},
             **{d: d for d in self.SITE_ONLY_DISCIPLINES},
         }
@@ -1380,6 +1418,8 @@ class Service:
                     status="unavailable",
                 )
             email = address.group()
+            if request.event_id:
+                return self.participate_event(request.event_id, email, contact.id)
             return self.result(
                 f"To discuss a talk or event idea, contact the organizer yourself at {email}. "
                 "Ideas are for possible consideration; no review deadline, response, acceptance "

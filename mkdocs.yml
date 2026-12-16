@@ -58,6 +58,7 @@ exclude_docs: |
   **
   !/index.md
   !/COMMANDS.md
+  !/AGENT-CLI.md
   !/INTEGRATIONS.md
   !/ACP.md
   !/TOOLS.md
@@ -81,6 +82,7 @@ exclude_docs: |
 nav:
   - 🚀 Start here: index.md
   - ⌨️ Commands: COMMANDS.md
+  - 🦾 For AI agents: AGENT-CLI.md
   - 🤖 MCP & A2A: INTEGRATIONS.md
   - 🤝 ACP client (experimental): ACP.md
   - 🧰 Tool directory: TOOLS.md

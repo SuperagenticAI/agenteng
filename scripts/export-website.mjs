@@ -665,50 +665,14 @@ const siteDisciplines = constant('disciplines').map(d => ({
   ...(d.principles ? {principles: clean(d.principles)} : {}),
   ...(d.origin && d.origin.label && d.origin.href ? {origin: {label: d.origin.label, href: d.origin.href}} : {}),
 }));
-// Frontier Engineering curated override (scripts/curated/frontier-engineering.json):
-// site main does not yet list this discipline. Draft site PR #24 does. Drift guards
-// keep the override honest and print a note once the site publishes the same entry.
-const curatedFrontierText = fs.readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), 'curated', 'frontier-engineering.json'),
-  'utf8',
-);
-hash.update('scripts/curated/frontier-engineering.json').update(curatedFrontierText);
-const curatedFrontier = JSON.parse(curatedFrontierText);
-const frontierHint = 'Review scripts/curated/frontier-engineering.json and docs/SITE-SYNC.md (Frontier Engineering curated override).';
-if (curatedFrontier.id !== 'frontier' || curatedFrontier.title !== 'Frontier Engineering') {
-  throw new Error('Frontier Engineering override has the wrong id or title. ' + frontierHint);
-}
-const siteFrontier = siteDisciplines.find(d => d.id === curatedFrontier.id);
-const frontierEntry = {
-  id: curatedFrontier.id,
-  title: curatedFrontier.title,
-  short: curatedFrontier.short,
-  description: clean(curatedFrontier.description),
-  ...(curatedFrontier.principles ? {principles: clean(curatedFrontier.principles)} : {}),
-  ...(curatedFrontier.origin && curatedFrontier.origin.label && curatedFrontier.origin.href
-    ? {origin: {label: curatedFrontier.origin.label, href: curatedFrontier.origin.href}} : {}),
-};
-function sameFrontier(a, b) {
-  return a.title === b.title && a.description === b.description
-    && (a.principles || '') === (b.principles || '')
-    && JSON.stringify(a.origin || null) === JSON.stringify(b.origin || null);
-}
-if (siteFrontier) {
-  if (sameFrontier(siteFrontier, frontierEntry)) {
-    console.log('NOTE Frontier Engineering: the site now publishes the same entry. The override is redundant; confirm and retire it.');
-  } else {
-    const diffs = ['title', 'description', 'principles', 'origin'].filter(k => JSON.stringify(siteFrontier[k] || null) !== JSON.stringify(frontierEntry[k] || null));
-    console.log('NOTE Frontier Engineering: using the site entry, which differs from the curated override (' + diffs.join(', ') + '). ' + frontierHint);
-  }
-} else {
-  const at = siteDisciplines.findIndex(d => d.id === 'decision');
-  if (at >= 0) siteDisciplines.splice(at, 0, frontierEntry);
-  else siteDisciplines.push(frontierEntry);
-  console.log('NOTE Frontier Engineering: curated override added; the site does not yet list this discipline.');
+// Frontier Engineering was a curated override until site main published the same entry
+// (site commit 3e0a479). The override is retired; the site entry is the source now.
+if (!siteDisciplines.find(d => d.id === 'frontier')) {
+  throw new Error('disciplines.ts drift: Frontier Engineering is no longer listed. Restore a curated override or drop it from agenteng.');
 }
 // Verification Engineering curated discipline (scripts/curated/verification-engineering.json).
-// The site does not list it yet. Drift guards keep the override honest and print a note
-// once the site publishes the same entry so the override can be retired.
+// The site lists it (title, short, description); the site text wins. The override still
+// supplies the principles, which the site does not publish yet.
 {
   const file = 'verification-engineering.json';
   const text = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'curated', file), 'utf8');
@@ -873,7 +837,19 @@ if (siteSpeakers.length === curated.speakers.length && siteSpeakers.length > 0) 
   console.log(`NOTE London 2027: curated override supplies ${curated.speakers.length} confirmed speakers; the site lists ${siteSpeakers.length}.`);
 }
 const siteFaqs = constant('london2027Faqs');
-console.log(`NOTE London 2027: ${siteFaqs.length} site FAQs are replaced by ${curated.faqs.length} curated FAQs (the site FAQs still carry the stale venue, talk counts and sponsor text).`);
+// The site FAQs now carry the Crowne Plaza venue, the date and the ticket tiers, so they are
+// exported as published. Curated FAQs were retired at site commit 3e0a479.
+if (curated.faqs) throw new Error('London 2027 FAQs come from the site now; remove faqs from the override. ' + overrideHint);
+if (!siteFaqs.length || siteFaqs.some(f => /Everyman|Canary Wharf/.test(f.question + ' ' + f.answer))) {
+  throw new Error('London 2027 FAQ drift: the site FAQs are empty or name the London 2026 venue. ' + overrideHint);
+}
+console.log(`NOTE London 2027: ${siteFaqs.length} site FAQs exported.`);
+// Speaking policy, as the site words it on the page, in the FAQ and in llms.txt.
+const london2027Speaking = [
+  constant('LONDON_2027_SPEAKER_INVITE'),
+  constant('LONDON_2027_SPEAKER_POLICY'),
+  constant('LONDON_2027_SPEAKER_CONTACT'),
+].map(clean).join(' ');
 const london2027Src = source(london2027Id, london2027Url, curated.source_text, london2027Id, 'event');
 events.push({
   id: london2027Id,
@@ -924,7 +900,8 @@ for (const c of curated.speakers) {
     speakers.push({id: c.id, name: c.name, role: c.role, company: c.company, ...details, event_ids: [london2027Id], source_ids: [sid]});
   }
 }
-for (const [i, f] of curated.faqs.entries()) {
+source('speaking-' + london2027Id, london2027Url + '#connect', london2027Speaking, london2027Id, 'document');
+for (const [i, f] of siteFaqs.entries()) {
   const sid = source('london2027-faq-' + i, london2027Url + '#faq', f.question + '\n' + f.answer, london2027Id, 'faq');
   faqs.push({id: 'london2027-faq-' + i, question: clean(f.question), answer: clean(f.answer), event_id: london2027Id, source_ids: [sid]});
 }
