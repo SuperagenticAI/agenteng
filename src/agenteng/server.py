@@ -30,6 +30,14 @@ from .auth import bearer
 from .discovery import featured_events, html_page, llms_text
 from .mcp import create_mcp, create_mcp_http_app, publish_catalogue_updates
 from .models import Request, Result
+from .server_card import (
+    AI_CATALOG_MEDIA_TYPE,
+    SERVER_CARD_MEDIA_TYPE,
+    ai_catalog,
+    negotiated_media_type,
+    server_card,
+    server_card_enabled,
+)
 from .service import Service
 from .tool_directory import DisciplineID, ToolKind
 from .tool_pages import tool_page
@@ -326,9 +334,50 @@ def create_app(service: Service | None = None):
                 },
                 "catalogue_version": service.catalogue.version,
                 "published_at": service.catalogue.published_at.isoformat(),
+                **({"server_card": f"{base}/mcp/server-card"} if server_card_enabled() else {}),
             },
             headers={"Cache-Control": "public, max-age=300"},
         )
+
+    mcp_server_card = server_card_enabled()
+    if mcp_server_card:
+        # MCP Server Cards (beta extension, opt-in): GET <streamable-http-url>/server-card.
+        def _card_response(payload: dict, accept: str | None, specific: str) -> JSONResponse:
+            return JSONResponse(
+                payload,
+                media_type=negotiated_media_type(accept, specific),
+                headers={"Cache-Control": "public, max-age=300", "Vary": "Accept"},
+            )
+
+        @app.get("/mcp/server-card", include_in_schema=False)
+        async def mcp_server_card_route(request: HTTPRequest):
+            base = service.settings.public_url.rstrip("/")
+            return _card_response(
+                server_card(mcp, f"{base}/mcp"),
+                request.headers.get("accept"),
+                SERVER_CARD_MEDIA_TYPE,
+            )
+
+        @app.get("/server-card", include_in_schema=False)
+        async def mcp_host_server_card(request: HTTPRequest):
+            # On the mcp.* host the Streamable HTTP endpoint is the origin root.
+            host = (request.headers.get("host") or "").split(":")[0].lower()
+            if not host.startswith("mcp."):
+                return JSONResponse({"error": "Not found"}, status_code=404)
+            return _card_response(
+                server_card(mcp, f"https://{host}"),
+                request.headers.get("accept"),
+                SERVER_CARD_MEDIA_TYPE,
+            )
+
+        @app.get("/.well-known/ai-catalog.json", include_in_schema=False)
+        async def ai_catalog_route(request: HTTPRequest):
+            base = service.settings.public_url.rstrip("/")
+            return _card_response(
+                ai_catalog(f"{base}/mcp/server-card"),
+                request.headers.get("accept"),
+                AI_CATALOG_MEDIA_TYPE,
+            )
 
     @app.get("/.well-known/acp.json", include_in_schema=False)
     async def acp_discovery():

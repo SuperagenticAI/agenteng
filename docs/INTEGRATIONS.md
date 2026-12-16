@@ -121,6 +121,41 @@ Use the same single MCP tool for `disciplines`, `tools` and `tool`:
 
 A2A data parts and HTTP bodies use the inner object. Continue with `next_offset` and unchanged filters. Plain “List memory tools” questions route to directory browsing. Names, aliases, categories and links are bundled offline; no model call or third-party installation is needed. See [full directory usage and attribution](TOOLS.md).
 
+## MCP Server Card (beta extension, opt-in)
+
+The hosted MCP server can publish an **MCP Server Card**: static metadata a client can read
+before it connects. It follows the official Server Cards extension
+([modelcontextprotocol/ext-server-card](https://github.com/modelcontextprotocol/ext-server-card),
+SEP-2127), which the [MCP extensions overview](https://modelcontextprotocol.io/extensions/overview)
+lists as **Beta**; its `v1` schema is still pre-release. The pinned `mcp` 2.3.0 SDK has no Server
+Card support, so AgentEng generates the card from the same name, title, description, version and
+website the MCP server reports at runtime.
+
+Set `AGENTENG_MCP_SERVER_CARD=1` on the service to enable it (default off). Then:
+
+| Path | Document |
+| --- | --- |
+| `GET /mcp/server-card` | Server Card for the `/mcp` Streamable HTTP endpoint (the extension's reserved `<streamable-http-url>/server-card` location) |
+| `GET /server-card` on the `mcp.` host | Server Card for the origin-root endpoint, for example `https://mcp.agentengineering.world/server-card` |
+| `GET /.well-known/ai-catalog.json` | AI Catalog with one `application/mcp-server-card+json` entry pointing at the card |
+
+Both documents are `application/json` unless the request's `Accept` header asks for
+`application/mcp-server-card+json` (or `application/ai-catalog+json`), and both send
+`Vary: Accept`. The card lists `supportedProtocolVersions` `2026-07-28` (`server/discover`) and
+`2025-11-25` (`initialize`). Like the extension says, it omits tools, resources and prompts,
+and it is advisory: clients still negotiate over `server/discover` or `initialize`.
+`/.well-known/mcp.json` gains a `server_card` link when the card is enabled. MCP clients are
+otherwise unaffected.
+
+**Not implemented yet.** Two other official extensions are Beta but not in the Python SDK AgentEng
+pins, so AgentEng waits rather than hand-rolling new MCP methods:
+
+- **Skills over MCP** (`io.modelcontextprotocol/skills`, `skills/list`, `skills/get`): merged in
+  the Python SDK but not released (the latest `mcp` on PyPI is 2.3.0).
+- **Events** (`io.modelcontextprotocol/events`, SEP-3415, `events/list`, `events/poll`,
+  `events/stream`, `events/subscribe`): SEP Final, extension Beta, no Python SDK support in 2.3.0.
+  Catalogue changes keep using `notifications/resources/updated` on subscribed resources.
+
 ## Discovery surfaces
 
 The hosted service provides crawlable HTML at `/` and `/events/EVENT_ID`, individual event JSON-LD, `/events.json`, `/llms.txt`, `/robots.txt` and `/sitemap.xml`. The tool directory adds `/tools`, `/tools/TOOL_ID` and the full `/tools.json` export. Human-readable pages link to the official registration source; JSON includes catalogue freshness and supporting evidence.
