@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.0.44 - 2026-12-16
+
 - Behaviour change: an unknown ID or no single match (Result `status` `not_found`) now exits `3` instead of `1`, for example `agenteng event nope` or `agenteng talk zzqxv`. Empty but valid lists still exit `0`; unavailable features and errors still exit `1`. `agenteng capabilities` lists the new code. Scripts that test for exit `1` on a missing ID should accept `3`.
 - New `agenteng decision` commands: `decision system1`, `decision system2` and `decision route` (the website's decision preview). `route --confidence X [--threshold T] [--stakes high]` applies a deterministic rule: high stakes or confidence below the threshold (default 0.8) go to System 2. No model calls. Also over REST, MCP and A2A as `{"operation":"decision"}` and a new `agenteng-decision` A2A skill.
 - New `agenteng factory` commands: `factory init DIR` writes `factory.yaml` (roles planner, coder, reviewer), an example spec and a local log into DIR only, and never overwrites without `--force`; with no DIR it is a dry run. `factory up`, `status` and `logs` read and update those local files only. No agents are started, no model is called and nothing leaves the machine. Over REST, MCP and A2A, `{"operation":"factory"}` returns the template; the file commands report `unavailable`.
