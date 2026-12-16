@@ -140,7 +140,7 @@ def test_cli_directory_json_text_and_unknown_ids():
     assert "memory" in runner.invoke(main, ["disciplines"]).output
     alias = runner.invoke(main, ["--json", "tool", "letta-memory"])
     assert json.loads(alias.output)["data"]["tool"]["id"] == "letta"
-    assert runner.invoke(main, ["tool", "unknown"]).exit_code == 1
+    assert runner.invoke(main, ["tool", "unknown"]).exit_code == 3
 
 
 @pytest.mark.asyncio

@@ -236,8 +236,12 @@ def show(ctx, request, result, output=None, *, quiet=False):
 
         render_result(result, request.operation)
     if result.status != "ok" and not empty_ok:
-        ctx.exit(1)
+        # 3: unknown ID or no single match (not_found). 1: unavailable or error.
+        ctx.exit(EXIT_NOT_FOUND if result.status == "not_found" else 1)
     return result
+
+
+EXIT_NOT_FOUND = 3
 
 
 def result_json(result: Result, fields: tuple[str, ...] | None = None) -> str:
@@ -1539,8 +1543,9 @@ def acp_stdio(ctx, coding, mode):
 
 EXIT_CODES = {
     "0": "Success. Lists with no matches also exit 0 (Result status not_found, empty data).",
-    "1": "The answer is not ok (unknown ID, unavailable, error) or the command failed.",
+    "1": "The answer is unavailable or an error, or the command failed.",
     "2": "Usage error: unknown command or option, invalid value, missing argument.",
+    "3": "Not found: unknown ID or no single match (Result status not_found). Was 1 in 0.0.43 and earlier.",
     "130": "Interrupted (Ctrl-C) or a cancelled coding turn.",
 }
 ENVIRONMENT = {

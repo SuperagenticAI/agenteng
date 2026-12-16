@@ -155,7 +155,7 @@ def test_cli_output_and_calendar(tmp_path):
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)["engine"] == "lookup"
     result = runner.invoke(main, ["--json", "tickets", "missing"])
-    assert result.exit_code == 1 and json.loads(result.output)["status"] == "not_found"
+    assert result.exit_code == 3 and json.loads(result.output)["status"] == "not_found"
     path = tmp_path / "agenda.ics"
     result = runner.invoke(
         main, ["agenda", "agenteng-london-2026", "--format", "ics", "--output", str(path)]

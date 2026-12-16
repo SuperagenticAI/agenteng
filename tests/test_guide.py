@@ -98,14 +98,14 @@ def test_guide_section_argument_aliases_and_list():
     assert [s["id"] for s in listing.data["sections"]] == ["facts", *SECTIONS]
     assert json.loads(run("guide", "--list").output)["data"]["sections"][0]["id"] == "facts"
     missing = run("guide", "karaoke")
-    assert missing.exit_code == 1
+    assert missing.exit_code == 3
     assert "arriving" in json.loads(missing.output)["answer"]
 
 
 def test_guide_is_london_only():
     assert run("guide", "--london").exit_code == 0
-    assert run("guide", "--sf").exit_code == 1
-    assert run("guide", "--event", "sf-code-engineering-2026").exit_code == 1
+    assert run("guide", "--sf").exit_code == 3
+    assert run("guide", "--event", "sf-code-engineering-2026").exit_code == 3
 
 
 @pytest.mark.parametrize(

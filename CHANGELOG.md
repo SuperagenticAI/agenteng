@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Behaviour change: an unknown ID or no single match (Result `status` `not_found`) now exits `3` instead of `1`, for example `agenteng event nope` or `agenteng talk zzqxv`. Empty but valid lists still exit `0`; unavailable features and errors still exit `1`. `agenteng capabilities` lists the new code. Scripts that test for exit `1` on a missing ID should accept `3`.
+
 ## 0.0.43 - 2026-12-16
 
 - Catalogue re-exported from website main `3e0a479`. The 21 London 2027 FAQs and the speaking policy ("Speaking is by invitation") now come from the site. The Frontier Engineering override is retired because the site publishes the same entry; the Verification Engineering principles stay curated.
