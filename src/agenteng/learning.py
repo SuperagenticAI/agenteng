@@ -167,6 +167,20 @@ DISCIPLINE_GUIDES: dict[str, dict] = {
         ],
         "protocols": ["MCP", "A2A 1.0", "ACP"],
     },
+    "goal": {
+        "primitives": [
+            "Reviewable Goal Scoping",
+            "Expert Knowledge Capture",
+            "Review Interfaces",
+            "Feedback Loops",
+        ],
+        "practices": [
+            "Scope each goal so a person can review the work and give feedback easily.",
+            "Capture the expert knowledge a long-running agent needs that is not written down yet.",
+            "Design review interfaces for agent output so feedback flows back into the next run.",
+        ],
+        "protocols": ["MCP", "A2A 1.0"],
+    },
     "verification": {
         "primitives": [
             "Sealed Held-Out Task Sets",
@@ -264,6 +278,7 @@ def learn(service: Service, request: Request) -> Result:
         "factories": "factory",
         "decisions": "decision",
         "frontiers": "frontier",
+        "goals": "goal",
         "verify": "verification",
         "verifications": "verification",
         "harnesses": "harness",

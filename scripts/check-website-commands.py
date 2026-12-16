@@ -23,14 +23,29 @@ rows = json.loads(
         text=True,
     )
 )
+# Website terminal animations labelled as previews of commands that are not in the CLI.
+# Each entry must stay labelled "preview" on the site; drop it here once the CLI ships it.
+PREVIEW_COMMANDS = {
+    "agenteng factory init",
+    "agenteng factory up",
+    "agenteng factory status",
+    "agenteng factory logs",
+    "agenteng decision system1",
+    "agenteng decision system2",
+    "agenteng decision route",
+}
 errors = []
 executed = 0
+previews = 0
 with tempfile.TemporaryDirectory(prefix="agenteng-command-check-") as temporary:
     # Commands such as `bingo --output bingo.html` write files: keep them out of the checkout.
     os.chdir(temporary)
     runner = CliRunner(env={"AGENTENG_OUTPUT": "json", "AGENTENG_CONFIG_DIR": temporary})
     for row in rows:
         command = row["command"]
+        if command in PREVIEW_COMMANDS:
+            previews += 1
+            continue
         argv = shlex.split(command)[1:]
         if any(flag in argv for flag in ["--help", "-h"]):
             outcome = runner.invoke(main, argv)
@@ -70,5 +85,5 @@ with tempfile.TemporaryDirectory(prefix="agenteng-command-check-") as temporary:
 if errors:
     raise SystemExit("\n".join(errors))
 print(
-    f"Verified {len(rows)} distinct website command literals; {executed} public lookups/setup commands executed successfully. Server/coding commands were parsed without launching them."
+    f"Verified {len(rows)} distinct website command literals; {executed} public lookups/setup commands executed successfully. Server/coding commands were parsed without launching them. Skipped {previews} site-labelled preview commands that are not in the CLI."
 )

@@ -25,7 +25,10 @@ function scan(directory) {
     function visit(node) {
       // Accessible labels ("agenteng terminal demo") describe UI, they are not commands.
       const label = node.parent && ts.isJsxAttribute(node.parent) && /^(?:aria-label|alt|title)$/.test(node.parent.name.getText());
-      if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !label) {
+      // Terminal animations show output lines under `out: [...]`; those are not commands.
+      const outputLine = node.parent && ts.isArrayLiteralExpression(node.parent) && node.parent.parent &&
+        ts.isPropertyAssignment(node.parent.parent) && node.parent.parent.name.getText() === 'out';
+      if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !label && !outputLine) {
         if (node.text.includes('\n')) {
           // Multi-line code blocks: each line is its own command. An environment prefix
           // (AGENTENG_OUTPUT=json) is dropped and a pipe into another tool (| jq) is cut.

@@ -57,7 +57,7 @@
 
 ## Why AgentEng?
 
-**AgentEng** brings [Agent Engineering HQ](https://agentengineering.world) to your terminal and coding agent. It is an offline-capable Python CLI, MCP server, A2A 1.0 agent and ACP coding-agent companion for conferences, meetups and events in **London** and **San Francisco**, including **Agent Engineering London 2027 (Builders Edition, 24 February 2027, Limited spaces)** and **Agent Engineering San Francisco 2027 (June 2027, date TBC)**, plus a learning hub and tool directory across **14 agent engineering disciplines**.
+**AgentEng** brings [Agent Engineering HQ](https://agentengineering.world) to your terminal and coding agent. It is an offline-capable Python CLI, MCP server, A2A 1.0 agent and ACP coding-agent companion for conferences, meetups and events in **London** and **San Francisco**, including **Agent Engineering London 2027 (Builders Edition, 24 February 2027, Limited spaces)** and **Agent Engineering San Francisco 2027 (June 2027, date TBC)**, plus a learning hub and tool directory across **17 agent engineering disciplines**.
 
 Explore the bundled catalogue with **no provider key or model calls**. Read cards and tables in your terminal, or use the same structured results through CLI JSON, MCP, A2A and HTTP.
 
@@ -136,7 +136,7 @@ agenteng tool langgraph
 agenteng --json tools --discipline code --limit 25
 ```
 
-**The 16 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Frontier · Verification · Decision. `agenteng verify` adds Verification Engineering checklists, release gates and plans. `agenteng learn` covers all 16 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings. Frontier and Verification Engineering are curated overrides until the site publishes the same entries.
+**The 17 disciplines:** Prompt · Context · Harness · Eval · Memory · Inference · Loop · Agentic · Code · Protocol · Graph · Search · Factory · Frontier · Goal · Decision · Verification. `agenteng verify` adds Verification Engineering checklists, release gates and plans. `agenteng learn` covers all 17 disciplines with production practices and matching conference talks; `agenteng tools` covers the 12 disciplines with directory listings. All 17 come from the site; the Verification Engineering principles are still a curated addition until the site publishes them. Agents can start with `agenteng capabilities` and [the agent guide](docs/AGENT-CLI.md).
 
 See the [tool directory guide](docs/TOOLS.md) for filters, pagination and attribution.
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
@@ -49,29 +48,17 @@ PRODUCTIVITY_CLAIM = re.compile(
 
 
 def _frontier_texts() -> list[str]:
-    curated = json.loads(CURATED.read_text())
     live = next(d for d in load_catalogue().disciplines if d.id == "frontier")
     return [
-        json.dumps(curated, ensure_ascii=False),
-        curated["description"],
-        curated["principles"],
-        curated["origin"]["label"],
         live.description,
         live.principles or "",
         live.origin.label if live.origin else "",
     ]
 
 
-def test_curated_override_matches_catalogue_and_is_hashed_into_docs():
-    curated = json.loads(CURATED.read_text())
-    assert curated["id"] == "frontier"
-    assert curated["title"] == "Frontier Engineering"
-    assert curated["short"] == "Frontier"
-    assert curated["description"] == DESCRIPTION
-    assert curated["principles"] == PRINCIPLES
-    assert curated["origin"] == {"label": ORIGIN_LABEL, "href": ORIGIN_HREF}
-    assert "retire" in curated["_note"].casefold()
-
+def test_curated_override_is_retired_and_the_site_entry_is_used():
+    # Site main published the same Frontier entry, so the override was retired.
+    assert not CURATED.exists()
     live = next(d for d in load_catalogue().disciplines if d.id == "frontier")
     assert live.title == "Frontier Engineering"
     assert live.description == DESCRIPTION
@@ -82,10 +69,9 @@ def test_curated_override_matches_catalogue_and_is_hashed_into_docs():
 
     ids = [d.id for d in load_catalogue().disciplines]
     assert ids[-5:] == ["factory", "frontier", "goal", "decision", "verification"]
-    assert "goal" in ids
     exporter = (ROOT / "scripts" / "export-website.mjs").read_text()
-    assert "scripts/curated/frontier-engineering.json" in exporter
-    assert "The override is redundant; confirm and retire it." in exporter
+    assert "scripts/curated/frontier-engineering.json" not in exporter
+    assert "Frontier Engineering was a curated override" in exporter
     sync = (ROOT / "docs" / "SITE-SYNC.md").read_text()
     assert "Frontier Engineering curated override" in sync
 

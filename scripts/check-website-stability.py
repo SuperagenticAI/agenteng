@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory(prefix="agenteng-export-stability-") as directo
     l27_original = l27.read_text()
     curated = json.loads((exporter.parent / "curated" / "london-2027.json").read_text())
     stale = curated["expect_site"]["venue_name"]
-    assert f'name: "{stale}"' in l27_original, "London 2027 fixture no longer has the stale venue"
+    curated_name = curated["venue_details"]["name"]
     ok = export("l27-base.json")
     london27 = next(e for e in ok["events"] if e["id"] == "agenteng-london-2027")
     assert curated["venue"] == london27["venue"] and "Everyman" not in json.dumps(london27)
@@ -79,24 +79,36 @@ with tempfile.TemporaryDirectory(prefix="agenteng-export-stability-") as directo
         assert old_text in l27_original, old_text
         l27.write_text(l27_original.replace(old_text, new_text, 1))
 
-    mutate(f'name: "{stale}"', f'name: "{curated["venue_details"]["name"]}"')
+    # The site publishes the curated venue now; the historical Everyman value is still accepted.
     caught_up = subprocess.run(
         ["node", str(exporter), str(root), str(root / "l27-venue.json")],
         capture_output=True,
         text=True,
     )
-    assert caught_up.returncode == 0 and "venue override is redundant" in caught_up.stdout
-    mutate(f'name: "{stale}"', 'name: "Somewhere Else"')
+    assert caught_up.returncode == 0
+    if f'name: "{curated_name}"' in l27_original:
+        assert "venue override is redundant" in caught_up.stdout
+        mutate(f'name: "{curated_name}"', f'name: "{stale}"')
+        historical = subprocess.run(
+            ["node", str(exporter), str(root), str(root / "l27-old-venue.json")],
+            capture_output=True,
+            text=True,
+        )
+        assert historical.returncode == 0 and "overrides the site venue" in historical.stdout
+    mutate(f'name: "{curated_name}"', 'name: "Somewhere Else"')
     assert "London 2027 venue drift" in export("l27-bad-venue.json", False).stderr
     mutate('date: "2027-02-24"', 'date: "2027-03-17"')
     assert "London 2027 date drift" in export("l27-bad-date.json", False).stderr
+    l27.write_text(l27_original)  # undo the date drift before the speaker check
+    l27 = root / "src/data/london-2027-speakers.ts"
+    l27_original = l27.read_text()
     mutate(
-        "export const london2027Speakers: London2027Speaker[] = [];",
-        "export const london2027Speakers: London2027Speaker[] = "
-        '[{ slug: "x", name: "Someone New", role: "Engineer", company: "Acme" }];',
+        "export const london2027ConfirmedSpeakers: London2027Speaker[] = [",
+        "export const london2027ConfirmedSpeakers: London2027Speaker[] = ["
+        ' { slug: "x", name: "Someone New", role: "Engineer", company: "Acme" },',
     )
     assert "London 2027 speaker drift" in export("l27-bad-speaker.json", False).stderr
     l27.write_text(l27_original)
     print(
-        "Full exporter stability check passed: running-order reversal retains session/source IDs; duplicate IDs fail before writing; the London 2027 curated override fails on venue, date and speaker drift and notes when the site catches up."
+        "Full exporter stability check passed: running-order reversal retains session/source IDs; duplicate IDs fail before writing; the London 2027 curated override fails on venue, date and speaker drift and accepts the curated and historical venues."
     )

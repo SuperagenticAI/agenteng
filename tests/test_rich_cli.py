@@ -121,6 +121,7 @@ def test_env_forces_json_even_if_tty(monkeypatch):
     with (
         patch("agenteng.cli.stdout_is_tty", return_value=True),
         patch("agenteng.output.stdout_is_tty", return_value=True),
+        patch("agenteng.output.stdin_is_tty", return_value=True),
     ):
         result = runner.invoke(main, ["events", "--past"], env={"AGENTENG_OUTPUT": "json"})
     assert result.exit_code == 0, result.output
@@ -132,6 +133,7 @@ def test_tty_uses_rich_not_raw_json():
     with (
         patch("agenteng.cli.stdout_is_tty", return_value=True),
         patch("agenteng.output.stdout_is_tty", return_value=True),
+        patch("agenteng.output.stdin_is_tty", return_value=True),
     ):
         result = runner.invoke(main, ["events", "--past"])
     assert result.exit_code == 0, result.output
@@ -179,8 +181,8 @@ def test_interactive_menu_quit(monkeypatch):
     with (
         patch("agenteng.cli.stdout_is_tty", return_value=True),
         patch("agenteng.cli.stdin_is_tty", return_value=True),
-        patch("agenteng.interactive.stdout_is_tty", return_value=True),
-        patch("agenteng.interactive.stdin_is_tty", return_value=True),
+        patch("agenteng.output.stdout_is_tty", return_value=True),
+        patch("agenteng.output.stdin_is_tty", return_value=True),
         patch("agenteng.interactive._select", side_effect=fake_select),
     ):
         result = runner.invoke(main, [], input="\n")
@@ -215,9 +217,8 @@ def test_interactive_browse_event_overview(monkeypatch):
     with (
         patch("agenteng.cli.stdout_is_tty", return_value=True),
         patch("agenteng.cli.stdin_is_tty", return_value=True),
-        patch("agenteng.interactive.stdout_is_tty", return_value=True),
-        patch("agenteng.interactive.stdin_is_tty", return_value=True),
         patch("agenteng.output.stdout_is_tty", return_value=True),
+        patch("agenteng.output.stdin_is_tty", return_value=True),
         patch("agenteng.interactive._select", side_effect=fake_select),
     ):
         result = runner.invoke(main, [])
