@@ -19,7 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import HTMLResponse, JSONResponse, Response
 
 from . import __version__
-from .a2a import add_a2a
+from .a2a import CARD_PATHS, A2ALiveMiddleware, add_a2a, card_media_type, live_enabled
 from .acp_server import (
     ACP_CONNECTION_HEADER,
     ACP_SESSION_HEADER,
@@ -208,6 +208,10 @@ def create_app(service: Service | None = None):
             {"error": "Invalid AgentEng request; check the published schema."}, status_code=422
         )
 
+    a2a_live = live_enabled()
+    if a2a_live:
+        # Innermost, so body size, rate, host and origin limits apply first (A2A 1.1 RC preview).
+        app.add_middleware(A2ALiveMiddleware, service=service)
     app.add_middleware(McpSlashMiddleware)
     app.add_middleware(LimitsMiddleware)
     app.add_middleware(
@@ -259,6 +263,13 @@ def create_app(service: Service | None = None):
             "/.well-known/acp.json",
         }:
             response.headers["Cache-Control"] = "public, max-age=300"
+            if request.url.path in CARD_PATHS:
+                # A2A 1.1 RC section 8.1: the card media type is negotiated, so caches must vary.
+                response.headers["Vary"] = "Accept"
+                if response.status_code == 200 and request.method in {"GET", "HEAD"}:
+                    response.headers["Content-Type"] = card_media_type(
+                        request.headers.get("accept")
+                    )
         elif request.method == "POST":
             response.headers["Cache-Control"] = "no-store"
         if (
@@ -455,6 +466,7 @@ def create_app(service: Service | None = None):
             "acp_enabled": True,
             "a2a_protocol_version": "1.0",
             "a2a_bindings": ["JSONRPC", "HTTP+JSON"],
+            "a2a_live_preview": a2a_live,
         }
 
     @app.get("/catalogue.json")
@@ -482,7 +494,8 @@ def create_app(service: Service | None = None):
     mount_acp_http(app, acp_server)
     app.mount("/mcp", mcp_http_app)
     # A2A tenant catch-all routes must be registered after our named routes.
-    app.state.agent_card = add_a2a(app, service)
+    app.state.agent_card = add_a2a(app, service, live=a2a_live)
+    app.state.a2a_live = a2a_live
     app.state.service = service
     app.state.mcp = mcp
     app.state.acp_server = acp_server

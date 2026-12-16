@@ -129,6 +129,51 @@ These surfaces make the service accessible to crawlers and agents. They do not g
 
 The website already maintains its own metadata, sitemap and `llms.txt`. Release staging adds an **AgentEng agent guide** and an **event feed** for website publication. Link the guide from the website and its existing `llms.txt` after the service is deployed; preserve the site's existing event and organizer identities.
 
+## A2A 1.1 preview (experimental)
+
+AgentEng speaks **A2A 1.0** by default. It also carries a small, opt-in subset of the
+**A2A 1.1 release candidate** (spec tag [`v1.1.0-rc`](https://github.com/a2aproject/A2A/releases/tag/v1.1.0-rc),
+29 October 2026). The RC can still change before 1.1 is final, so treat this as experimental.
+a2a-sdk 1.4.1 has no 1.1 support; the subset is hand-written in `src/agenteng/a2a.py`.
+
+**Agent Card media type (always on).** Following RC section 8.1, the card at
+`/.well-known/agent-card.json` (and the legacy `/.well-known/agent.json`) is served as
+`application/a2a-agent-card+json` only when the request's `Accept` header asks for it at
+least as strongly as `application/json`. Every other client keeps `application/json`, and
+both responses send `Vary: Accept`. The card body is identical.
+
+**SendLiveMessage (off by default).** Set `AGENTENG_A2A_LIVE=1` on the service to enable it.
+The card then appends 1.1 entries for JSON-RPC (`/`) and HTTP+JSON (`/a2a`) after the 1.0
+interfaces, which stay first, and declares `capabilities.streaming: true` (the RC requires it
+for SendLiveMessage, and it also turns on the SDK's 1.0 `SendStreamingMessage`).
+
+| Binding | Call | Response |
+| --- | --- | --- |
+| HTTP+JSON | `POST /a2a/message:live` with a `StreamRequest` body | `text/event-stream`, one `StreamResponse` per `data:` line |
+| JSON-RPC | `POST /` with method `SendLiveMessage` and a `StreamRequest` as `params` | `text/event-stream`, each `data:` line a JSON-RPC result wrapping a `StreamResponse` |
+
+Requests must send `A2A-Version: 1.1` (header, or `?A2A-Version=1.1`); other versions get
+`VersionNotSupportedError` (HTTP 400 with `VERSION_NOT_SUPPORTED`, or JSON-RPC `-32009`).
+
+AgentEng answers with immediate messages and keeps no tasks, so each live call is one shot:
+
+- `sendMessage` as the first request streams a single `{"message": ...}` reply, then closes.
+  The request uses the same parts as `SendMessage` (one JSON data part or text).
+- `subscribe` streams a `StreamError` with code `NOT_FOUND` and the requested `taskId`, then closes.
+- A `sendMessage` naming a `taskId`, an invalid AgentEng request or an unknown payload kind
+  streams a `StreamError` (`NOT_FOUND` or `INVALID_ARGUMENT`, with `referenceId` set to the
+  rejected `messageId` when known), then closes.
+
+```bash
+curl -N https://a2a.agentengineering.world/a2a/message:live \
+  -H 'Content-Type: application/json' -H 'A2A-Version: 1.1' \
+  -d '{"sendMessage":{"message":{"messageId":"m1","role":"ROLE_USER","parts":[{"data":{"operation":"venue"}}]}}}'
+```
+
+The example works only on a deployment with `AGENTENG_A2A_LIVE=1`. Not implemented: task
+snapshots, task timelines and `generation`, `TaskMessageUpdateEvent`, client-written artifacts,
+long-lived duplex sessions and 1.1 semantics on the 1.0 methods. 1.0 clients are unaffected.
+
 ## Website A2A chat
 
 The conference website's native **Talk to AgentEng A2A** panel discovers the

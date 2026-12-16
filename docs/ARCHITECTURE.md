@@ -12,7 +12,7 @@ The CLI, MCP and A2A adapters share the same validated `Request`, `Result` and c
 
 ## Protocols and HTTP service
 
-MCP exposes one typed `agenteng` tool over stdio or stateless Streamable HTTP. The default tool is read-only. When an operator enables optional inference, tool annotations reflect its external provider interaction. A2A 1.0 uses official SDK routes, advertises no streaming or push notifications and returns immediate messages. Named HTTP/MCP routes are registered before A2A tenant routes.
+MCP exposes one typed `agenteng` tool over stdio or stateless Streamable HTTP. The default tool is read-only. When an operator enables optional inference, tool annotations reflect its external provider interaction. A2A 1.0 uses official SDK routes, advertises no streaming or push notifications by default and returns immediate messages. An experimental, opt-in A2A 1.1 RC subset (Agent Card media type negotiation and a one-shot `SendLiveMessage` behind `AGENTENG_A2A_LIVE=1`) is hand-written beside the SDK; see Connect your agent. Named HTTP/MCP routes are registered before A2A tenant routes.
 
 The HTTP server checks allowed hosts and origins, caps request bodies at 64 KiB and limits writes to 300 requests per minute per process. Operators need edge quotas for limits spanning replicas. The default process retains no durable conversation, attendee database or proposal inbox. Crawlable HTML, JSON-LD, event feeds and agent/crawler guides describe source-backed London/San Francisco events. Search aliases identify the conference and organizer without changing published event titles.
 
