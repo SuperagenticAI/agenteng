@@ -904,7 +904,7 @@ agenteng factory init ./my-factory
 
 ### agenteng factory up
 
-Validate `factory.yaml` and record each role as ready in `.agenteng-factory/state.json`, with one log line per role. It starts nothing: "ready" means the role is declared and valid. DIRECTORY defaults to the current directory. Exits non-zero with `status` `not_found` when there is no `factory.yaml`.
+Validate `factory.yaml` and record each role as ready in `.agenteng-factory/state.json`, with one log line per role. It starts nothing: "ready" means the role is declared and valid. DIRECTORY defaults to the current directory. Exits `3` with `status` `not_found` when there is no `factory.yaml`, like `factory status` and `factory logs`.
 
 ```text
 agenteng factory up [OPTIONS] [DIRECTORY]

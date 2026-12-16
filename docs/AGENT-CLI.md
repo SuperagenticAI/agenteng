@@ -92,4 +92,4 @@ returns the chosen mode in `data.decision.mode`. `agenteng factory init DIR`
 writes files only into DIR and refuses to overwrite without `--force`; with no
 DIR it is a dry run. `factory up`, `status` and `logs` read and update local
 files only, start no processes and refuse `--remote`. A missing `factory.yaml`
-gives `status` `not_found`.
+gives `status` `not_found` and exits `3`.

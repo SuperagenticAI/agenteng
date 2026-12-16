@@ -105,7 +105,7 @@ def test_init_refuses_symlinks_and_files(tmp_path):
 def test_missing_factory_is_not_found(tmp_path):
     for command in ("up", "status", "logs"):
         outcome, body = run(tmp_path, "factory", command, str(tmp_path / "none"))
-        assert outcome.exit_code != 0
+        assert outcome.exit_code == 3
         assert body["status"] == "not_found"
     assert not (tmp_path / "none").exists()
 
